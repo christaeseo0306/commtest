@@ -178,7 +178,7 @@ class Stars{
       y:-R-i*R*1.6-Math.random()*h*.5,
       vx:(Math.random()-.5)*.8,vy:1.5+Math.random()*1.5,
       spin:SPINS[(Math.random()*SPINS.length)|0]*Math.PI/180,
-      delay:i*4,held:i>=this.white,a:1}));
+      delay:i*4,held:i>=this.white,a:1,tint:0}));
     this.steps=0;
     const keepY=this.released,keepF=this.fade;
     this.released=0;this.fade=-1;
@@ -212,6 +212,10 @@ class Stars{
       p.a=a;p.held=(a<=0);
       if(was&&!p.held)this.launch(p);
     }
+    /* the stars that are left are the growth, so they light up acid yellow
+       as the 2023 stars under them go */
+    const m=this.yellow,mspan=m+3;
+    for(let k=0;k<m;k++)this.stars[n+k].tint=clamp(f*mspan-k,0,1);
     if(reduceMotion)this.settle();
   }
   settle(){for(let n=this.count*4+1200;n--;)this.step(1);this.draw();
@@ -243,13 +247,17 @@ class Stars{
     }
   }
   draw(){
-    const ctx=this.ctx;ctx.clearRect(0,0,this.w,this.h);
+    const ctx=this.ctx,ok=im=>im.complete&&im.naturalWidth;
+    ctx.clearRect(0,0,this.w,this.h);
     for(let i=0;i<this.stars.length;i++){
       const p=this.stars[i];if(p.held||p.y<=-R)continue;
-      const im=i<this.white?art.white:art.yellow;
-      if(!im.complete||!im.naturalWidth)continue;
-      ctx.save();ctx.globalAlpha=p.a;ctx.translate(p.x,p.y);ctx.rotate(p.spin);
-      ctx.drawImage(im,-R,-R,STAR,STAR);ctx.restore();
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.spin);
+      const t=i<this.white?0:p.tint;
+      /* yellow underneath at full strength, white over it at 1-t, so the two
+         read as a straight blend with no background showing through mid-change */
+      if(t>0&&ok(art.yellow)){ctx.globalAlpha=p.a;ctx.drawImage(art.yellow,-R,-R,STAR,STAR)}
+      if(t<1&&ok(art.white)){ctx.globalAlpha=p.a*(1-t);ctx.drawImage(art.white,-R,-R,STAR,STAR)}
+      ctx.restore();
     }
   }
   tick(t){
