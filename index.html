@@ -83,7 +83,7 @@ const BAND2=[
  ['Transportation and Warehousing',1,2,'+0.3%'],
  ['Wholesale Trade',1,5,'+3.9%']];
 
-const STAR=40, R=STAR/2, SEP=R*2.35, EDGE=R, SPINS=[9.79,9.79,9.79,9.79,9.79,31.44,-28.29];
+const STAR=40, R=STAR/2, PER_ROW=4, ROW_H=42, SPINS=[9.79,9.79,9.79,9.79,9.79,31.44,-28.29];
 const DROP=3400;
 /* scroll is split into: yellow falls in, a beat, then the white 2023 stars drain
    away and the growth figures appear. */
@@ -174,20 +174,18 @@ class Stars{
     this.ctx.setTransform(px,0,0,px,0,0);
     if(same&&this.stars){this.draw();return}       // only the backing store changed
     this.stars=Array.from({length:this.count},(_,i)=>({
-      x:EDGE+Math.random()*(w-2*EDGE),
-      y:-R-i*R*1.6-Math.random()*h*.5,
-      vx:(Math.random()-.5)*.8,vy:1.5+Math.random()*1.5,
+      x:null,y:-R-Math.random()*h*.35,vy:1.2+Math.random(),
       spin:SPINS[(Math.random()*SPINS.length)|0]*Math.PI/180,
-      delay:i*4,held:i>=this.white,a:1,tint:0}));
+      delay:i*5,held:i>=this.white,a:1,tint:0,slot:-1,landed:false}));
     this.steps=0;
     const keepY=this.released,keepF=this.fade;
     this.released=0;this.fade=-1;
     this.setYellow(reduceMotion?this.yellow:keepY);
     this.setFade(reduceMotion?1:keepF);
-    if(reduceMotion)this.settle();
+    if(reduceMotion)this.snap();
   }
-  launch(p){p.x=EDGE+Math.random()*(this.w-2*EDGE);p.y=-R-Math.random()*this.h*.4;
-    p.vx=(Math.random()-.5)*.8;p.vy=1.5+Math.random()*1.5;p.delay=0;p.held=false}
+  launch(p){p.x=null;p.y=-R-Math.random()*this.h*.35;p.vy=1.2+Math.random();
+    p.delay=0;p.held=false;p.landed=false}
   setYellow(n){
     if(!this.stars)return;
     n=clamp(n,0,this.yellow);
@@ -197,7 +195,7 @@ class Stars{
       if(k<n){if(p.held)this.launch(p)}else p.held=true;
     }
     this.released=n;
-    if(reduceMotion)this.settle();
+    if(reduceMotion)this.snap();
   }
   /* f = how far the 2023 stars have drained away, 0..1. They fade out one by one
      from the bottom of the pile, so the yellow stars above settle into the space. */
@@ -216,34 +214,41 @@ class Stars{
        as the 2023 stars under them go */
     const m=this.yellow,mspan=m+3;
     for(let k=0;k<m;k++)this.stars[n+k].tint=clamp(f*mspan-k,0,1);
-    if(reduceMotion)this.settle();
+    if(reduceMotion)this.snap();
   }
-  settle(){for(let n=this.count*4+1200;n--;)this.step(1);this.draw();
-    artReady.then(()=>{if(this.live&&reduceMotion)this.draw()})}
+  /* Every star that is currently showing takes the next place in the stack,
+     filling four to a row from the bottom left. When a star is taken away the
+     ones above inherit its place and slide down into it. */
+  assign(){let n=0;for(const p of this.stars)p.slot=p.held?-1:n++}
+  slotX(s){return (s%PER_ROW+.5)*(this.w/PER_ROW)}
+  slotY(s){return this.h-(Math.floor(s/PER_ROW)+.5)*ROW_H}
+  snap(){
+    this.assign();
+    for(const p of this.stars){
+      if(p.held)continue;
+      p.x=this.slotX(p.slot);p.y=this.slotY(p.slot);p.vy=0;p.landed=true;
+    }
+    this.draw();artReady.then(()=>{if(this.live&&reduceMotion)this.draw()});
+  }
   step(dt){
-    const w=this.w,h=this.h;this.steps++;
-    for(let i=0;i<this.stars.length;i++){
-      const p=this.stars[i];
+    this.steps++;this.assign();
+    for(const p of this.stars){
       if(p.held||this.steps<p.delay)continue;
-      p.vx=clamp(p.vx*.997,-7,7);
-      p.vy=clamp((p.vy+.25*dt)*.997,-7,7);
-      p.x+=p.vx*dt;p.y+=p.vy*dt;
-      const lo=EDGE,hiX=w-EDGE,hiY=h-EDGE;
-      if(p.y>hiY){p.y=hiY;p.vy*=-.3;p.vx*=.94}
-      if(p.x<lo||p.x>hiX){p.x=clamp(p.x,lo,hiX);p.vx*=-.5}
-      for(let j=0;j<i;j++){
-        const o=this.stars[j];if(o.held)continue;
-        const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy);
-        if(d>0&&d<SEP){
-          const nx=dx/d,ny=dy/d,shift=(SEP-d)/2;
-          p.x+=nx*shift;o.x-=nx*shift;p.y+=ny*shift;o.y-=ny*shift;
-          const rel=(p.vx-o.vx)*nx+(p.vy-o.vy)*ny;
-          if(rel<0){const im=-rel*.5;p.vx+=im*nx;p.vy+=im*ny;o.vx-=im*nx;o.vy-=im*ny}
-          const sc=(Math.random()-.5)*.25;
-          p.vx-=ny*sc;p.vy+=nx*sc;o.vx+=ny*sc;o.vy-=nx*sc;
+      const tx=this.slotX(p.slot),ty=this.slotY(p.slot);
+      if(p.x===null)p.x=tx;
+      if(p.landed){                       // already placed: ease to its place
+        const k=Math.min(1,.14*dt);
+        p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k;
+      }else{                              // still falling in
+        p.x+=(tx-p.x)*Math.min(1,.25*dt);
+        p.vy=Math.min(p.vy+.6*dt,15);
+        p.y+=p.vy*dt;
+        if(p.y>=ty){
+          p.y=ty;
+          if(p.vy>2.5)p.vy=-p.vy*.25;     // one small bounce as it lands
+          else{p.vy=0;p.landed=true}
         }
       }
-      p.x=clamp(p.x,lo,hiX);if(p.y>hiY)p.y=hiY;
     }
   }
   draw(){
