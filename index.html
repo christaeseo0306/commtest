@@ -2,7 +2,7 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Usage in Business by Industries</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&display=swap');
-:root{--blue:#0052fe;color-scheme:dark}
+:root{--blue:#0052fe;--acid:#E5FF50;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--blue);font-family:'Anonymous Pro',monospace;color:#fff}
 
@@ -16,12 +16,14 @@ html,body{margin:0;background:var(--blue);font-family:'Anonymous Pro',monospace;
 .bar{position:absolute;left:0;top:0;width:1440px;height:60px;border-bottom:1px solid #fff;
      display:flex;align-items:center;justify-content:space-between;padding:10px 30px}
 .title{flex:none;margin:0;font-weight:700;font-size:24px;line-height:30px;text-transform:uppercase;white-space:nowrap}
-.yr{position:relative;display:inline-block;width:4ch;height:30px;overflow:hidden;vertical-align:bottom}
-.yr span{display:block;line-height:30px}
-.yr .y25{position:absolute;left:0;top:0}
-.key{display:flex;align-items:center;gap:10px;flex:none}
+.key{display:flex;align-items:center;gap:10px;flex:none;font-size:20px;line-height:30px}
 .key img{width:20px;height:20px;display:block;transform:rotate(9.79deg)}
-.key span{font-size:20px}
+
+/* a line of type that rolls over to replace itself */
+.roll{position:relative;display:inline-block;height:30px;overflow:hidden;vertical-align:bottom}
+.roll>span{display:block;line-height:30px}
+.roll>.alt{position:absolute;left:0;top:0}
+.yr{width:4ch}.suf{width:28ch}.eq{width:1ch}
 
 .rule{position:absolute;left:0;top:547px;width:1439px;height:1px;background:#fff}
 
@@ -29,12 +31,15 @@ html,body{margin:0;background:var(--blue);font-family:'Anonymous Pro',monospace;
 #band1{left:102px;top:61px;width:1252px;height:486px}
 #band2{left:62px;top:547px;width:1332px;height:486px}
 
-.col{height:486px;display:flex;flex-direction:column;gap:1px;flex:1 0 0;min-width:0;
-     border-right:1px solid #fff}
+.col{height:486px;display:flex;flex-direction:column;gap:1px;flex:1 0 0;min-width:0;border-right:1px solid #fff}
 .col:first-child{border-left:1px solid #fff}
 #band2 .col:first-child{flex:none;width:166.5px}
 .well{flex:1 0 0;min-height:0;width:100%;overflow:hidden;position:relative}
 .well canvas{display:block;width:100%;height:100%}
+.pct{position:absolute;left:0;right:0;text-align:center;font-weight:700;font-size:24px;line-height:normal;
+     color:var(--acid);text-transform:uppercase;white-space:nowrap;opacity:0;pointer-events:none}
+#band1 .pct{top:149px}
+#band2 .pct{top:139px}
 .label{height:53px;flex:none;width:100%;border-top:1px solid #fff;display:flex;align-items:center;
        justify-content:center;padding:0 10px;text-align:center}
 .label span{font-size:16px;line-height:1.17;
@@ -47,8 +52,8 @@ html,body{margin:0;background:var(--blue);font-family:'Anonymous Pro',monospace;
   <div class="pin">
     <div class="stage" id="stage">
       <div class="bar">
-        <h1 class="title"><span class="yr"><span class="y23" id="y23">2023</span><span class="y25" id="y25">2025</span></span> AI Usage in Business by Industries</h1>
-        <div class="key"><img src="dithered-star-white.svg" alt=""><span>= 1%</span></div>
+        <h1 class="title"><span class="roll yr"><span id="y23">2023</span><span class="alt" id="y25">2025</span></span> AI Usage in Business <span class="roll suf"><span id="suf1">by Industries</span><span class="alt" id="suf2">Growth Between 2023 and 2025</span></span></h1>
+        <div class="key"><img src="dithered-star-white.svg" alt=""><span class="roll eq"><span id="eq1">=</span><span class="alt" id="eq2">&#8776;</span></span><span>1%</span></div>
       </div>
       <div class="rule"></div>
       <div class="band" id="band1"></div>
@@ -59,62 +64,75 @@ html,body{margin:0;background:var(--blue);font-family:'Anonymous Pro',monospace;
 <p class="sr" id="srsummary"></p>
 
 <script>
-/* name, stars in 2023, stars in 2025 (one star = 1% of businesses) */
+/* name, stars in 2023, stars in 2025, growth label. One star = 1%. */
 const BAND1=[
- ['Accommodation and Food Services',1,2],
- ['Administrative and Support and Waste Management and Remediation Services',2,10],
- ['Arts, Entertainment, and Recreation',4,6],
- ['Construction',1,4],
- ['Educational Services',5,17],
- ['Finance and Insurance',4,17],
- ['Health Care and Social Assistance',3,11]];
+ ['Accommodation and Food Services',1,2,'+0.6%'],
+ ['Administrative and Support and Waste Management and Remediation Services',2,10,'+7.3%'],
+ ['Arts, Entertainment, and Recreation',4,6,'+1.9%'],
+ ['Construction',1,4,'+3.5%'],
+ ['Educational Services',5,17,'+11.4%'],
+ ['Finance and Insurance',4,17,'+12.4%'],
+ ['Health Care and Social Assistance',3,11,'+7.7%']];
 const BAND2=[
- ['Information Technology',13,29],
- ['Manufacturing',1,4],
- ['Other Services',1,4],
- ['Professional, Scientific, and Technical Services',8,23],
- ['Real Estate and Rental and Leasing',6,14],
- ['Retail Trade',2,6],
- ['Transportation and Warehousing',1,2],
- ['Wholesale Trade',1,5]];
+ ['Information Technology',13,29,'+15.4%'],
+ ['Manufacturing',1,4,'+2.8%'],
+ ['Other Services',1,4,'+2.1%'],
+ ['Professional, Scientific, and Technical Services',8,23,'+15%'],
+ ['Real Estate and Rental and Leasing',6,14,'+8.1%'],
+ ['Retail Trade',2,6,'+3.7%'],
+ ['Transportation and Warehousing',1,2,'+0.3%'],
+ ['Wholesale Trade',1,5,'+3.9%']];
 
 const STAR=40, R=STAR/2, SEP=R*2.35, EDGE=R, SPINS=[9.79,9.79,9.79,9.79,9.79,31.44,-28.29];
-const DROP=2000;
+const DROP=3400;
+/* scroll is split into: yellow falls in, a beat, then the white 2023 stars drain
+   away and the growth figures appear. */
+const P1_END=.42, P2_START=.52;
+
 const art={white:new Image(),yellow:new Image()};
 art.white.src='dithered-star-white.svg';art.yellow.src='dithered-star-yellow.svg';
 const artReady=Promise.all([art.white,art.yellow].map(i=>i.complete&&i.naturalWidth?null:new Promise(d=>{i.onload=d;i.onerror=d})));
 
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const stage=document.getElementById('stage'),scrolly=document.getElementById('scrolly');
-const y23=document.getElementById('y23'),y25=document.getElementById('y25');
+const $=id=>document.getElementById(id);
+const stage=$('stage'),scrolly=$('scrolly');
+const y23=$('y23'),y25=$('y25'),suf1=$('suf1'),suf2=$('suf2'),eq1=$('eq1'),eq2=$('eq2');
 const reduceQuery=matchMedia('(prefers-reduced-motion: reduce)');
-let reduceMotion=reduceQuery.matches,scale=1,cols=[],progress=0;
+let reduceMotion=reduceQuery.matches,scale=1,cols=[],pcts=[];
 
 /* ---------- build ---------- */
 function build(){
-  cols.forEach(c=>c.stop());cols=[];
+  cols.forEach(c=>c.stop());cols=[];pcts=[];
   for(const [id,rows] of [['band1',BAND1],['band2',BAND2]]){
-    const band=document.getElementById(id);band.replaceChildren();
-    for(const [name,a,b] of rows){
+    const band=$(id);band.replaceChildren();
+    for(const [name,a,b,growth] of rows){
       const col=document.createElement('div');col.className='col';
-      col.innerHTML='<div class="well"><canvas aria-hidden="true"></canvas></div><div class="label"><span></span></div>';
+      col.innerHTML='<div class="well"><canvas aria-hidden="true"></canvas><div class="pct" aria-hidden="true"></div></div><div class="label"><span></span></div>';
       col.querySelector('.label span').textContent=name;
       col.querySelector('.label').title=name;
+      col.querySelector('.pct').textContent=growth;
       band.append(col);
+      pcts.push(col.querySelector('.pct'));
       cols.push(new Stars(col.querySelector('canvas'),a,Math.max(0,b-a)));
     }
   }
-  document.getElementById('srsummary').textContent=
-    'Share of businesses using AI, by industry. '+
-    BAND1.concat(BAND2).map(r=>r[0]+': '+r[1]+'% in 2023, '+r[2]+'% in 2025').join('. ')+'.';
+  $('srsummary').textContent='Share of businesses using AI, by industry. '+
+    BAND1.concat(BAND2).map(r=>r[0]+': '+r[1]+'% in 2023, '+r[2]+'% in 2025, a change of '+r[3]).join('. ')+'.';
 }
 
 /* ---------- scroll choreography ---------- */
+function roll(a,b,t){a.style.transform='translateY('+(-100*t)+'%)';b.style.transform='translateY('+(100*(1-t))+'%)'}
 function apply(p){
-  const t=clamp((p-.4)/.2,0,1);
-  y23.style.transform='translateY('+(-100*t)+'%)';
-  y25.style.transform='translateY('+(100*(1-t))+'%)';
-  for(const c of cols)c.setYellow(Math.round(p*c.yellow));
+  const p1=clamp(p/P1_END,0,1), p2=clamp((p-P2_START)/(1-P2_START),0,1);
+  roll(y23,y25,clamp((p1-.4)/.2,0,1));
+  const sufT=clamp((p2-.15)/.2,0,1);
+  roll(suf1,suf2,sufT);roll(eq1,eq2,sufT);
+  const fade=clamp(p2/.75,0,1), show=clamp((p2-.5)/.3,0,1);
+  for(let i=0;i<cols.length;i++){
+    cols[i].setYellow(Math.round(p1*cols[i].yellow));
+    cols[i].setFade(fade);
+    pcts[i].style.opacity=show;
+  }
 }
 function layout(){
   scale=Math.min(innerWidth/1440,innerHeight/1033,1.6);
@@ -125,8 +143,7 @@ function layout(){
 function measure(){
   if(reduceMotion){apply(1);return}
   const range=scrolly.offsetHeight-innerHeight;
-  progress=range>0?clamp((scrollY-scrolly.offsetTop)/range,0,1):0;
-  apply(progress);
+  apply(range>0?clamp((scrollY-scrolly.offsetTop)/range,0,1):0);
 }
 let ticking=false;
 addEventListener('scroll',()=>{if(reduceMotion||ticking)return;ticking=true;
@@ -138,8 +155,9 @@ reduceQuery.addEventListener('change',e=>{reduceMotion=e.matches;build();layout(
 class Stars{
   constructor(canvas,white,yellow){
     this.c=canvas;this.ctx=canvas.getContext('2d');
-    this.white=white;this.yellow=yellow;this.count=white+yellow;this.released=0;
-    this.live=true;this.visible=true;this.frame=0;this.last=0;this.w=0;this.h=0;
+    this.white=white;this.yellow=yellow;this.count=white+yellow;
+    this.released=0;this.fade=0;
+    this.live=true;this.frame=0;this.last=0;this.w=0;this.h=0;
     this.tick=this.tick.bind(this);
     this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(canvas);
     this.resize();this.start();
@@ -154,15 +172,18 @@ class Stars{
     this.w=w;this.h=h;
     this.c.width=Math.round(w*px);this.c.height=Math.round(h*px);
     this.ctx.setTransform(px,0,0,px,0,0);
-    if(same&&this.stars){this.draw();return}        // only the backing store changed
+    if(same&&this.stars){this.draw();return}       // only the backing store changed
     this.stars=Array.from({length:this.count},(_,i)=>({
       x:EDGE+Math.random()*(w-2*EDGE),
       y:-R-i*R*1.6-Math.random()*h*.5,
       vx:(Math.random()-.5)*.8,vy:1.5+Math.random()*1.5,
       spin:SPINS[(Math.random()*SPINS.length)|0]*Math.PI/180,
-      delay:i*4,held:i>=this.white}));
+      delay:i*4,held:i>=this.white,a:1}));
     this.steps=0;
-    const keep=this.released;this.released=0;this.setYellow(reduceMotion?this.yellow:keep);
+    const keepY=this.released,keepF=this.fade;
+    this.released=0;this.fade=-1;
+    this.setYellow(reduceMotion?this.yellow:keepY);
+    this.setFade(reduceMotion?1:keepF);
     if(reduceMotion)this.settle();
   }
   launch(p){p.x=EDGE+Math.random()*(this.w-2*EDGE);p.y=-R-Math.random()*this.h*.4;
@@ -176,6 +197,21 @@ class Stars{
       if(k<n){if(p.held)this.launch(p)}else p.held=true;
     }
     this.released=n;
+    if(reduceMotion)this.settle();
+  }
+  /* f = how far the 2023 stars have drained away, 0..1. They fade out one by one
+     from the bottom of the pile, so the yellow stars above settle into the space. */
+  setFade(f){
+    if(!this.stars)return;
+    f=clamp(f,0,1);
+    if(f===this.fade)return;
+    this.fade=f;
+    const n=this.white,span=n+3;
+    for(let k=0;k<n;k++){
+      const p=this.stars[k],a=clamp(1-(f*span-k),0,1),was=p.held;
+      p.a=a;p.held=(a<=0);
+      if(was&&!p.held)this.launch(p);
+    }
     if(reduceMotion)this.settle();
   }
   settle(){for(let n=this.count*4+1200;n--;)this.step(1);this.draw();
@@ -212,7 +248,7 @@ class Stars{
       const p=this.stars[i];if(p.held||p.y<=-R)continue;
       const im=i<this.white?art.white:art.yellow;
       if(!im.complete||!im.naturalWidth)continue;
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.spin);
+      ctx.save();ctx.globalAlpha=p.a;ctx.translate(p.x,p.y);ctx.rotate(p.spin);
       ctx.drawImage(im,-R,-R,STAR,STAR);ctx.restore();
     }
   }
