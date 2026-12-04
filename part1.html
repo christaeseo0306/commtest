@@ -80,6 +80,77 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
                clip-path:inset(158px 0 0 420px)}
 #part1 .tstar{position:absolute;top:0;left:0;will-change:transform;
               image-rendering:pixelated}
+/* --- the job-employment charts ----------------------------------------
+   Figma's job frames are 1440x1320.  The stage is 970, so the value axis
+   is squeezed to 25.5px per million (Figma: 34) while the full width, the
+   48px buildings, their 84px spacing and every type size stay at Figma
+   scale.  Nothing is distorted: a shorter building simply carries fewer
+   rows of windows, because a row is drawn at a fixed 8px, never stretched.
+   ---------------------------------------------------------------------- */
+#part1 .sweep{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#part1 .jobs{position:absolute;left:50%;top:50%;margin:-485px 0 0 -720px;z-index:2;
+             opacity:0;pointer-events:none;background:transparent}
+#part1 .jhead{position:absolute;left:0;top:0;width:1440px;height:158px;
+              border-bottom:1px solid #000}
+#part1 .jttlwrap{position:absolute;left:30px;top:38.5px;height:80px}
+#part1 .jttl{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;
+             font-size:64px;line-height:80px;color:var(--blue);opacity:0}
+#part1 .jleg{position:absolute;right:30px;top:78.5px;transform:translateY(-50%);
+             display:flex;gap:8px;align-items:center;opacity:0}
+#part1 .jleg span{font-size:15px;color:#000;white-space:nowrap}
+#part1 .jleg2 span{font-family:'Anonymous Pro',monospace}
+#part1 .sw1{position:relative;flex:none;width:20px;height:20px;background:#1a2b78}
+#part1 .sw1::after{content:'';position:absolute;left:5px;top:5px;width:10px;height:10px;
+                   background:#a9c8ff}
+#part1 .sw2{position:relative;flex:none;width:28px;height:12px;background:#22379a}
+#part1 .sw2::after{content:'';position:absolute;left:4px;top:2px;width:20px;height:8px;
+                   background:linear-gradient(90deg,#ffd21f 0 8px,transparent 8px 12px,
+                                                    #ffd21f 12px 20px)}
+#part1 .jplot{position:absolute;left:0;top:0;width:1440px;height:970px}
+#part1 .grid{position:absolute;left:122.565px;width:1256px;height:1px;background:#ccc}
+#part1 .jtick{position:absolute;left:0;width:114.565px;text-align:right;font-size:15px;
+              line-height:15px;color:var(--blue);transform:translateY(-50%)}
+#part1 .jbase{position:absolute;left:120.565px;width:1258px;height:2px;background:#1a2b78}
+#part1 .jname{position:absolute;white-space:nowrap;font-size:13px;line-height:16px;color:#000;
+              transform-origin:100% 0;transform:rotate(-45deg)}
+/* one building.  Its colours ride on custom properties so a scene can lift
+   it out of the crowd without rebuilding anything. */
+#part1 .bld{position:absolute;top:0;width:48px;height:970px;
+            --b:#22379a;--s:#121f5a;--d:#738ed7;--w:#a9c8ff;--hw:#ffd21f}
+#part1 .shaft{position:absolute;left:0;width:48px;background:var(--b);overflow:visible}
+#part1 .shade{position:absolute;right:0;top:0;width:4px;height:100%;background:var(--s)}
+#part1 .door{position:absolute;left:18px;bottom:0;width:10px;height:14px;background:var(--d)}
+/* The window grid is one element, not hundreds: two repeating gradients of
+   the body colour lie over a flat sheet of window colour, so a lit window
+   is only where both gutters are clear.  Windows stay 8px whatever the
+   building's height, which is what lets the axis compress without squashing
+   them. */
+#part1 .wins,#part1 .hot{position:absolute;left:8px;width:32px}
+#part1 .wins{background-image:
+   repeating-linear-gradient(to right,transparent 0 8px,var(--b) 8px 12px),
+   repeating-linear-gradient(to bottom,transparent 0 8px,var(--b) 8px 16px),
+   linear-gradient(var(--w),var(--w))}
+#part1 .hot{background-image:
+   repeating-linear-gradient(to right,transparent 0 8px,var(--b) 8px 12px),
+   repeating-linear-gradient(to bottom,transparent 0 8px,var(--b) 8px 16px),
+   linear-gradient(var(--hw),var(--hw))}
+#part1 .cr{position:absolute;background:var(--b)}
+#part1 .ant{position:absolute;background:var(--s)}
+#part1 .antl{position:absolute;background:#ff5a5a}
+#part1 .jlab{position:absolute;left:-86px;width:220px;text-align:center}
+#part1 .jv{font-weight:600;font-size:15px;line-height:18px;color:var(--blue)}
+#part1 .jd{display:flex;flex-direction:column;align-items:center;gap:2px}
+#part1 .jd b{font-weight:600;font-size:20px;line-height:24px}
+#part1 .jd i{display:flex;gap:4px;align-items:center;font-style:normal;
+             font-family:'Anonymous Pro',monospace;font-size:13px;line-height:13px}
+#part1 .jd u{width:0;height:0;border-left:4px solid transparent;
+             border-right:4px solid transparent;text-decoration:none}
+#part1 .jd.up u{border-bottom:8px solid currentColor}
+#part1 .jd.dn u{border-top:8px solid currentColor}
+#part1 .jcard{position:absolute;left:60px;top:322px;width:1320px;height:360px;
+              background:var(--blue);display:flex;align-items:center;justify-content:center;
+              padding:0 40px;opacity:0}
+#part1 .jcard div{font-weight:600;font-size:64px;line-height:80px;text-align:center;color:#fff}
 </style>
 
 <section class="track" id="part1">
@@ -102,6 +173,19 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
           <div class="legend"><img src="assets/star-sm-white.png" alt=""><span>&#8776; 1%</span></div>
         </div>
       </div>
+    </div>
+    <canvas class="sweep"></canvas>
+    <div class="stage jobs">
+      <div class="jhead">
+        <div class="jttlwrap">
+          <div class="jttl">Job Employment in 2023</div>
+          <div class="jttl">Job Employment in 2025</div>
+        </div>
+        <div class="jleg jleg1"><i class="sw1"></i><span>light on = jobs</span></div>
+        <div class="jleg jleg2"><i class="sw2"></i><span>windows lit = jobs added</span></div>
+      </div>
+      <div class="jplot"></div>
+      <div class="jcard"><div>But, can you tell there are<br>correlation?</div></div>
     </div>
   </div>
 </section>
@@ -131,6 +215,38 @@ function dropIn(p,a,b,ord,tot,ramp){
 function stag(p,a,b,i,n,frac){
   const hold=(b-a)*frac, step=n>1?((b-a)-hold)/(n-1):0, s=a+step*i;
   return seg(p,s,s+hold);
+}
+
+/* mix two #rrggbb colours */
+function mix(a,b,t){
+  const h=c=>[parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)];
+  const A=h(a),B=h(b);
+  return 'rgb('+Math.round(lerp(A[0],B[0],t))+','+Math.round(lerp(A[1],B[1],t))+','+
+                Math.round(lerp(A[2],B[2],t))+')';
+}
+
+/* ---- dithered sweep ---------------------------------------------------
+   The same Bayer-8 edge the intro uses to flood the page blue, run the
+   other way: one band is baked once per size, then blitted at the moving
+   edge.  Here it paints onto transparency, so the blue world simply gets
+   eaten away from the bottom up. */
+const BAYER=[[0,32,8,40,2,34,10,42],[48,16,56,24,50,18,58,26],
+             [12,44,4,36,14,46,6,38],[60,28,52,20,62,30,54,22],
+             [3,35,11,43,1,33,9,41],[51,19,59,27,49,17,57,25],
+             [15,47,7,39,13,45,5,37],[63,31,55,23,61,29,53,21]];
+const BAND=240, CELL=4;
+function makeBand(w,r,g,b){
+  const c=document.createElement('canvas');c.width=w;c.height=BAND;
+  const x=c.getContext('2d'),img=x.createImageData(w,BAND),d=img.data;
+  for(let y=0;y<BAND;y++){
+    const t=y/BAND;
+    for(let px=0;px<w;px++){
+      if((BAYER[(y/CELL|0)&7][(px/CELL|0)&7]+.5)/64 < t){
+        const i=(y*w+px)*4; d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255;
+      }
+    }
+  }
+  x.putImageData(img,0,0);return c;
 }
 
 let actx=null,muted=false,armed=false,silent=true;
@@ -299,6 +415,207 @@ tbl.appendChild(slayer);                         /* above every row */
 const OFFR=1620;                                 /* where a star comes in from */
 const LANDED=.92;                                /* far enough in to count as arrived */
 
+/* ======================================================================
+   JOB EMPLOYMENT  --  three skyscraper charts and the closing card.
+   ====================================================================== */
+/* The axis: Figma puts 0M at y=1066 and 24M at y=250 inside a 1320-tall
+   frame, 34px to the million.  Fitted to the 970 stage with the width and
+   every type size untouched, that becomes 25.5px to the million, 0M at
+   y=835, which leaves 135px under the baseline for the slanted names and
+   room above the tallest 2025 bar for its label. */
+const JBASE=835, PPM=25.5, JW=48;
+const JX=[0,83,167,251,335,418,502,586,670,753,837,921,1005,1088,1172];
+const JX0=140.565;
+/* four roof silhouettes, straight out of Figma, in building-local pixels */
+const CROWN={
+ A:{c:[[4,-4,40,4],[12,-10,24,6],[20,-16,8,6]], a:[22,-28,4,12], l:[22,-32,4,4], h:32},
+ B:{c:[[4,-6,40,6],[12,-12,24,6],[18,-16,12,4]],a:null,         l:null,         h:16},
+ C:{c:[[8,-6,32,6]],                            a:[22,-24,4,18],l:[22,-28,4,4], h:28},
+ D:{c:[[6,-10,18,10]],                          a:[32,-14,4,14],l:[32,-18,4,4], h:18}
+};
+/*  name                         2023   label    delta   pct      roof  */
+const JOBS=[
+ ['Health Care & Social',        21.28,'21.3M',  1.72, '8.09%', 'A'],
+ ['Retail Trade',                15.54,'15.5M', -0.14, '0.89%', 'B'],
+ ['Accommodation & Food',        13.95,'14.0M',  0.15, '1.10%', 'C'],
+ ['Manufacturing',               12.89,'12.9M', -0.29, '2.24%', 'D'],
+ ['Professional, Sci. & Tech.',  10.79,'10.7M',  0.01, '0.13%', 'B'],
+ ['Admin & Waste Services',       9.31,'9.3M',  -0.31, '3.34%', 'C'],
+ ['Construction',                 8.00,'8.0M',   0.30, '3.78%', 'A'],
+ ['Transportation',               6.42,'6.4M',   0.18, '2.74%', 'D'],
+ ['Finance & Insurance',          6.28,'6.3M',   0.02, '0.39%', 'C'],
+ ['Wholesale Trade',              6.06,'6.1M',  -0.06, '1.06%', 'B'],
+ ['Other Services',               4.59,'4.6M',   0.11, '2.39%', 'D'],
+ ['Educational Services',         3.08,'3.1M',   0.12, '3.96%', 'A'],
+ ['Information',                  3.03,'3.0M',  -0.13, '4.29%', 'C'],
+ ['Arts & Recreation',            2.52,'2.5M',   0.18, '7.28%', 'B'],
+ ['Real Estate',                  2.38,'2.4M',   0.02, '0.89%', 'D']
+];
+const LIVE={b:'#22379a',d:'#738ed7'}, FORE={b:'#0052ff',d:'#6599ff'};
+/* a row of windows is always 8px tall on a 16px pitch, and the block is
+   anchored 22px above the pavement, so a shorter building just gets fewer
+   rows -- the same rule Figma's own frames follow */
+const nRows=h=>Math.max(0,Math.floor((h-38)/16)+1);
+
+const jobsEl=sec.querySelector('.jobs'), jplot=sec.querySelector('.jplot'),
+      jhead=sec.querySelector('.jhead'), jcard=sec.querySelector('.jcard'),
+      jttls=sec.querySelectorAll('.jttl'), jlegs=sec.querySelectorAll('.jleg'),
+      sweep=sec.querySelector('.sweep'), sctx=sweep.getContext('2d');
+let bandWhite=null;
+
+(function(){                                     /* the axis, once */
+  for(let m=0;m<=24;m+=2){
+    const y=JBASE-m*PPM;
+    const t=document.createElement('div');
+    t.className='jtick';t.style.top=y+'px';t.textContent=m+'M';
+    jplot.appendChild(t);
+    if(m>0){const g=document.createElement('div');
+            g.className='grid';g.style.top=y+'px';jplot.appendChild(g);}
+  }
+  const bl=document.createElement('div');
+  bl.className='jbase';bl.style.top=(JBASE-2)+'px';jplot.appendChild(bl);
+})();
+
+const blds=JOBS.map(function(j,i){
+  const cx=JX0+JX[i]+JW/2, cr=CROWN[j[5]], up=j[3]>=0;
+  const el=document.createElement('div');
+  el.className='bld';
+  el.style.left=(JX0+JX[i])+'px';
+
+  const shaft=document.createElement('div');
+  shaft.className='shaft';
+  shaft.style.bottom=(H-JBASE)+'px';
+  const wins=document.createElement('div');wins.className='wins';
+  const hot =document.createElement('div');hot.className='hot';
+  const shade=document.createElement('div');shade.className='shade';
+  const door=document.createElement('div');door.className='door';
+  shaft.appendChild(wins);shaft.appendChild(hot);
+  shaft.appendChild(shade);shaft.appendChild(door);
+  cr.c.forEach(function(c){
+    const d=document.createElement('div');d.className='cr';
+    d.style.cssText='left:'+c[0]+'px;top:'+c[1]+'px;width:'+c[2]+'px;height:'+c[3]+'px';
+    shaft.appendChild(d);
+  });
+  if(cr.a){
+    const a=document.createElement('div');a.className='ant';
+    a.style.cssText='left:'+cr.a[0]+'px;top:'+cr.a[1]+'px;width:'+cr.a[2]+'px;height:'+cr.a[3]+'px';
+    const l=document.createElement('div');l.className='antl';
+    l.style.cssText='left:'+cr.l[0]+'px;top:'+cr.l[1]+'px;width:'+cr.l[2]+'px;height:'+cr.l[3]+'px';
+    shaft.appendChild(a);shaft.appendChild(l);
+  }
+  el.appendChild(shaft);
+
+  const v=document.createElement('div');
+  v.className='jlab jv';v.textContent=j[2];
+  const dl=document.createElement('div');
+  dl.className='jlab jd '+(up?'up':'dn');
+  dl.style.color=up?'#00ab1c':'#f0383b';
+  dl.innerHTML='<b></b><i><u></u><em style="font-style:normal"></em></i>';
+  dl.querySelector('b').textContent=(up?'+':'−')+Math.abs(j[3]).toFixed(2)+'M';
+  dl.querySelector('em').textContent=j[4];
+  el.appendChild(v);el.appendChild(dl);
+  jplot.appendChild(el);
+
+  const nm=document.createElement('div');
+  nm.className='jname';nm.textContent=j[0];
+  nm.style.right=(W-(cx+8))+'px';nm.style.top=(JBASE+10)+'px';
+  jplot.appendChild(nm);
+
+  return {el:el,shaft:shaft,wins:wins,hot:hot,door:door,v:v,dl:dl,
+          v23:j[1],d:j[3],dec:j[3]<0,crown:cr.h,top23:JBASE-j[1]*PPM};
+});
+
+let swLast=-1;
+function paintSweep(level){
+  if(level<=0&&swLast<=0)return;        /* nothing to rub out while the tables play */
+  swLast=level;
+  const vw=sweep.width,vh=sweep.height;
+  sctx.clearRect(0,0,vw,vh);
+  if(level<=0||!bandWhite)return;
+  const front=Math.round(vh-level*(vh+BAND));
+  if(front+BAND<vh)sctx.fillStyle='#ffffff',sctx.fillRect(0,front+BAND,vw,vh-front-BAND);
+  sctx.drawImage(bandWhite,0,front);
+}
+
+function jframe(p){
+  /* --- scene 10: the blue table is eaten away, the white page arrives --- */
+  paintSweep(ease(seg(p,11.00,12.25)));
+  jobsEl.style.opacity=seg(p,11.55,12.30).toFixed(3);
+
+  /* --- the header: one title hands over to the next, as in the tables --- */
+  jtitle(0, 11.95,12.35,  14.60,14.95);
+  jtitle(1, 14.75,15.10,  99,99);
+  jlegs[0].style.opacity=band(p,11.95,12.35,14.60,14.95).toFixed(3);
+  jlegs[1].style.opacity=seg(p,14.75,15.10).toFixed(3);
+
+  /* --- the chart leaves, the closing card arrives ----------------------- */
+  const bye=ease(seg(p,19.45,20.05));
+  jhead.style.opacity=jplot.style.opacity=(1-bye).toFixed(3);
+  const cin=seg(p,19.85,20.45);
+  jcard.style.opacity=cin.toFixed(3);
+  jcard.style.transform='translateY('+((1-ease(cin))*24).toFixed(1)+'px)';
+
+  /* how far each scene has carried every building */
+  const recede = ease(seg(p,14.65,15.25));      /* 12: the shrinking trades dim */
+  const flip   = ease(seg(p,17.05,17.65));      /* 13: they step forward, the rest dim */
+
+  for(let i=0;i<blds.length;i++){
+    const b=blds[i];
+    const rise  = easeOut(dropIn(p,12.45,14.45,i,blds.length,.45));
+    const grow  = ease(stag(p,15.05,16.55,i,blds.length,.45));
+    const drop  = ease(stag(p,17.45,18.95,i,blds.length,.45));
+    const move  = b.dec?drop:grow;
+    const h=Math.max(0,(b.v23+b.d*move)*rise*PPM);
+
+    b.shaft.style.height=h.toFixed(2)+'px';
+    b.el.style.visibility=h<1?'hidden':'visible';
+    b.door.style.display=h<20?'none':'block';
+
+    /* windows: a fixed 8px row on a 16px pitch, block anchored 22px up */
+    const n=nRows(h), wh=n>0?(n-1)*16+8:0, wtop=h-30-16*(n-1);
+    b.wins.style.display=n>0?'block':'none';
+    b.wins.style.top=wtop.toFixed(2)+'px';
+    b.wins.style.height=wh+'px';
+    /* the lit floors: the top floors the change is worth, yellow where a
+       trade gained them and red where it has just gone dark.  A change
+       smaller than one floor still lights one, as Figma does, so no trade
+       reports a number with nothing lit to show for it. */
+    const k=(n>0&&move>.04)?Math.min(n,Math.max(1,Math.round(Math.abs(b.d)*PPM/16))):0;
+    b.hot.style.display=k>0?'block':'none';
+    if(k>0){
+      b.hot.style.top=wtop.toFixed(2)+'px';
+      b.hot.style.height=((k-1)*16+8)+'px';
+      b.hot.style.setProperty('--hw',b.dec?'#f0383b':'#ffd21f');
+    }
+
+    /* a trade that is losing jobs fades back with the rest in scene 12,
+       then comes forward in brand blue while everyone else recedes */
+    let op;
+    if(b.dec){op=lerp(lerp(1,.3,recede),1,flip);
+              b.el.style.setProperty('--b',mix(LIVE.b,FORE.b,flip));
+              b.el.style.setProperty('--d',mix(LIVE.d,FORE.d,flip));}
+    else      op=lerp(1,.2,flip);
+    b.el.style.opacity=op.toFixed(3);
+
+    /* the label sits 10px clear of the roof, whichever roof it is */
+    const top=JBASE-h, lb=top-b.crown-10;
+    const din=clamp(((b.dec?drop:grow)-.30)/.50,0,1);
+    b.v.style.top=(lb-18).toFixed(1)+'px';
+    b.v.style.opacity=(clamp((rise-.5)*2,0,1)*(1-din)).toFixed(3);
+    b.dl.style.top=(lb-39).toFixed(1)+'px';
+    b.dl.style.opacity=din.toFixed(3);
+  }
+}
+function jtitle(i,in0,in1,out0,out1){
+  const el=jttls[i], op=band(P,in0,in1,out0,out1);
+  let ty=0;
+  if(P<in1)      ty=(1-seg(P,in0,in1))*26;
+  else if(P>out0)ty=-seg(P,out0,out1)*26;
+  el.style.opacity=op.toFixed(3);
+  el.style.transform='translateY('+ty.toFixed(1)+'px)';
+}
+function sweepSize(w,h){sweep.width=w;sweep.height=h;bandWhite=makeBand(w,255,255,255);swLast=-1;}
+
 /* ---- scenes -----------------------------------------------------------
    Scroll no longer drives the motion directly; it only says which scene you
    have reached.  Each scene then plays itself, start to finish, on its own
@@ -306,8 +623,10 @@ const LANDED=.92;                                /* far enough in to count as ar
    turning, and nothing is left frozen in mid-air when the wheel stops.
    B holds the timeline span of each scene, D how long it takes in seconds.
    Scene 0 has no span: it is the opening frame, held until you scroll on. */
-const B=[0, 0,    1.95, 3.40, 4.20, 5.50, 6.60, 7.80, 8.30, 9.80, 11];
-const D=[   0,    2.0,  2.6,  1.3,  2.8,  1.5,  3.0,  0.6,  2.4,  1.2];
+const B=[0, 0,    1.95, 3.40, 4.20, 5.50, 6.60, 7.80, 8.30, 9.80, 11,
+         12.4, 14.6, 17.0, 19.4, 20.8];
+const D=[   0,    2.0,  2.6,  1.3,  2.8,  1.5,  3.0,  0.6,  2.4,  1.2,
+         1.6,  2.4,  2.6,  2.6,  1.6];
 const NST=D.length;
 let stage=-1, t0=0, lastP=-1;
 
@@ -321,6 +640,19 @@ function locate(f01){
   else if(f<stage-.04)   k=Math.max(0,Math.floor(f));
   if(k!==stage){stage=k;t0=performance.now();}
 }
+/* How far down the part the reader is allowed to be.  While a scene plays
+   the limit sits just inside locate()'s own slack, so the page stops and
+   the scene keeps its place; the moment it finishes the limit opens by
+   enough to carry them one scene on, and no further.  Scenes are therefore
+   handed over one at a time however hard the wheel is turned, and nothing
+   is ever skipped: every star lands and every building rises in full view. */
+function cap(){
+  if(stage<0)return null;
+  const ms=D[stage]*1000;
+  const done=!(ms>0)||(performance.now()-t0)>=ms;
+  return Math.min(1,(stage+(done?1.20:1.03))/NST);
+}
+function invalidate(){lastP=-1;}
 function tick(now){
   if(stage<0)return;
   const ms=D[stage]*1000, u=ms>0?clamp((now-t0)/ms,0,1):1;
@@ -438,9 +770,12 @@ function frame(p){
     if(d25>=LANDED && !(r.rung&2)){r.rung|=2;if(!jump)ting(r.r25,.05);}
     if(d25<LANDED-.05)r.rung&=~2;
   }
+
+  jframe(p);
 }
 
-return {el:sec,stages:NST,locate:locate,tick:tick,frame:frame};
+return {el:sec,stages:NST,locate:locate,tick:tick,frame:frame,
+        cap:cap,sweepSize:sweepSize,invalidate:invalidate};
 })();
 
 /* ======================================================================
@@ -450,7 +785,10 @@ const PARTS=[PART1];
 function layout(){
   const sc=Math.min(innerWidth/W,innerHeight/H);
   PARTS.forEach(function(part){
-    part.el.querySelector('.stage').style.transform='scale('+sc+')';
+    const st=part.el.querySelectorAll('.stage');
+    for(let i=0;i<st.length;i++)st[i].style.transform='scale('+sc+')';
+    if(part.sweepSize)part.sweepSize(innerWidth,innerHeight);
+    if(part.invalidate)part.invalidate();
     part.el.style.height=(part.stages*innerHeight+innerHeight)+'px';
   });
   measure();
@@ -462,11 +800,42 @@ function measure(){
     part.locate(range>0?clamp((scrollY-part.el.offsetTop)/range,0,1):0);
   });
 }
+/* ---- the hold ---------------------------------------------------------
+   A scene that is still playing keeps the page where it is, so a fast
+   wheel cannot carry the reader past stars that have not landed yet.  The
+   wheel is swallowed at the limit so there is nothing to snap back from;
+   the clamp below catches the scrollbar, the keyboard and anything else.
+   Scrolling back up is never blocked.                                    */
+function limit(part){
+  if(!part.cap)return null;
+  const range=part.el.offsetHeight-innerHeight;
+  if(range<=0||scrollY<part.el.offsetTop)return null;   /* not in this part yet */
+  const c=part.cap();
+  return c==null?null:part.el.offsetTop+c*range;
+}
+function gate(){
+  for(let i=0;i<PARTS.length;i++){
+    const y=limit(PARTS[i]);
+    if(y!=null&&scrollY>y+1){scrollTo(0,Math.round(y));return;}
+  }
+}
+function held(){
+  for(let i=0;i<PARTS.length;i++){
+    const y=limit(PARTS[i]);
+    if(y!=null&&scrollY>=y-1)return true;
+  }
+  return false;
+}
 function loop(now){
   PARTS.forEach(function(part){part.tick(now);});
+  gate();
   requestAnimationFrame(loop);
 }
-addEventListener('scroll',measure,{passive:true});
+/* the clamp runs first: it pulls the page back to where the scene it is
+   playing allows, and only then is that position reported */
+addEventListener('scroll',function(){gate();measure();},{passive:true});
+addEventListener('wheel',function(e){if(e.deltaY>0&&held())e.preventDefault();},{passive:false});
+addEventListener('touchmove',function(e){if(held())e.preventDefault();},{passive:false});
 addEventListener('resize',layout);
 layout();
 requestAnimationFrame(loop);
