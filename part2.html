@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is AI Really Stealing Our Jobs? — Comparison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;1,14..32,400&display=swap" rel="stylesheet">
+<style>
+/* ======================================================================
+   SHARED SKELETON — identical in every part, kept once when they merge.
+   ====================================================================== */
+:root{--blue:#0052fe;--yellow:#e5ff50}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-serif;
+     -webkit-font-smoothing:antialiased}
+.track{position:relative}
+.pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;
+     align-items:center;justify-content:center;background:#fff}
+.stage{position:relative;width:1440px;height:970px;flex:none;overflow:hidden;
+       transform-origin:center center}
+
+/* ======================================================================
+   PART 2 — "Comparison".  Every rule is scoped to #part2 so the part can
+   be dropped into the full page beside the others without any collision.
+   ====================================================================== */
+#part2 .stage>*{position:absolute;left:0;top:0}
+#part2 .lay{position:absolute;left:0;top:0;width:1440px;height:970px}
+
+/* --- the building, drawn once and reused at 203 / 60 / 30 / 18 px ------ */
+#part2 .bart{position:absolute;left:0;top:0;width:203px;height:234.23px;
+             transform-origin:0 0}
+#part2 .bart i{position:absolute;display:block;background:#22379a}
+#part2 .b-ant {left:47.488%;width:4.236%; top:18.273%;height:7.983%}
+#part2 .b-up  {left:22.660%;width:53.892%;top:26.256%;height:9.222%}
+#part2 .b-bod {left:9.163%; width:80.887%;top:35.478%;height:47.944%}
+#part2 .bart i.b-w{width:8.522%;height:9.222%;background:#ffd21f}
+#part2 .bart i.b-door{left:43.251%;width:12.759%;top:70.529%;height:12.893%;background:#a9c8ff}
+
+/* --- the two travelling icons ----------------------------------------- */
+#part2 .ico{position:absolute;left:0;top:0;transform-origin:0 0;width:0;height:0}
+#part2 .sart{position:absolute;left:0;top:0;width:96.33px;height:96.33px}
+#part2 .sart img{width:100%;height:100%;display:block;image-rendering:pixelated}
+#part2 .biglab{position:absolute;font-style:italic;font-weight:400;font-size:48px;
+               line-height:40px;letter-spacing:-.96px;color:#000;text-align:center}
+#part2 .bico .biglab{left:-23px;top:254.23px;width:249px}
+#part2 .sico .biglab{left:-46.83px;top:116.33px;width:190px}
+
+/* --- the axis labels the icons turn into ------------------------------ */
+#part2 .slab{position:absolute;display:flex;align-items:center;gap:10px;
+             white-space:nowrap;opacity:0}
+#part2 .slab b{font-weight:600;font-size:20px;line-height:24px;color:#000}
+#part2 .slab s{font-weight:500;font-size:12px;line-height:24px;text-decoration:none}
+#part2 .up s{color:#009e75}
+#part2 .dn s{color:#f0383b}
+#part2 .ailab{align-items:center}
+#part2 .ailab b{display:block;width:84px;text-align:center;white-space:normal}
+#part2 .ailab u{flex:none;width:0;height:0;text-decoration:none;
+                border-left:4px solid transparent;border-right:4px solid transparent;
+                border-bottom:8px solid #1c36e0;opacity:0}
+
+/* --- plot furniture ---------------------------------------------------- */
+#part2 .grid{opacity:0}
+#part2 .grid i{position:absolute;display:block;background:#f6f6f6}
+#part2 .ax{position:absolute;background:#666}
+#part2 .ax i{position:absolute;display:block;width:0;height:0}
+#part2 .xax{height:1px;opacity:0}
+#part2 .xax i{right:-8px;top:-3.5px;border-top:4px solid transparent;
+              border-bottom:4px solid transparent;border-left:8px solid #666}
+#part2 .yax{width:1px;opacity:0}
+#part2 .yax i{left:-3.5px;top:-8px;border-left:4px solid transparent;
+              border-right:4px solid transparent;border-bottom:8px solid #666}
+#part2 .tick{position:absolute;font-size:15px;line-height:16px;color:#666;opacity:0}
+#part2 .xtick{text-align:center;transform:translateX(-50%)}
+#part2 .ytick{left:0;width:75px;text-align:right}
+
+/* --- the fifteen rows -------------------------------------------------- */
+#part2 .star{position:absolute;width:24px;height:24px;image-rendering:pixelated}
+#part2 .glyph{position:absolute;left:79px;width:18px;height:20.77px}
+#part2 .lv{position:absolute;width:1px;
+           background:repeating-linear-gradient(to bottom,rgba(0,82,254,.55) 0 4px,
+                                                transparent 4px 8px)}
+#part2 .lh{position:absolute;height:1px}
+#part2 .lh.pos{background:repeating-linear-gradient(to right,rgba(0,158,117,.5) 0 4px,
+                                                    transparent 4px 8px)}
+#part2 .lh.neg{background:repeating-linear-gradient(to right,rgba(240,56,59,.33) 0 4px,
+                                                    transparent 4px 8px)}
+#part2 .dot{position:absolute;width:14px;height:14px;border-radius:50%;
+            background:#1c36e0;transform:translate(-50%,-50%)}
+#part2 .dot u{position:absolute;left:1px;top:1px;width:12px;height:12px;border-radius:50%;
+              background:var(--yellow);opacity:0;text-decoration:none}
+#part2 .pill{position:absolute;padding:5px 11px;border:1px solid var(--blue);
+             border-radius:40px;background:#fff;white-space:nowrap;
+             font-size:13.5px;line-height:16px;color:#333}
+
+/* --- the closing copy -------------------------------------------------- */
+#part2 .panel{position:absolute;width:500px;display:flex;flex-direction:column;
+              gap:10px;align-items:center;text-align:center;color:var(--blue);
+              opacity:0;pointer-events:none}
+#part2 .panel em{font-style:normal;font-weight:400;font-size:20px;line-height:20px;
+                 letter-spacing:-1px;white-space:nowrap}
+#part2 .panel p{margin:0;font-weight:600;font-size:32px;line-height:40px;
+                letter-spacing:-1.6px;white-space:pre-wrap}
+</style>
+
+<section class="track" id="part2">
+  <div class="pin">
+    <div class="stage cmp">
+      <div class="lay grid"></div>
+      <div class="lay aiside">
+        <div class="ax xax"><i></i></div>
+        <div class="lay xticks"></div>
+        <div class="lay row"></div>
+        <div class="ico sico">
+          <div class="sart"><img src="assets/star-sm-blue.png" alt=""></div>
+          <div class="biglab">AI usage<br>growth</div>
+        </div>
+        <div class="slab ailab"><b>AI usage growth</b><u></u></div>
+      </div>
+      <div class="lay jobside">
+        <div class="ax yax"><i></i></div>
+        <div class="lay yticks"></div>
+        <div class="lay glyphs"></div>
+        <div class="ico bico"><div class="biglab">Job growth</div></div>
+        <div class="slab up jlabT"><b>Job growth</b><s>&#9650;</s></div>
+        <div class="slab dn jlabB"><b>Job growth</b><s>&#9660;</s></div>
+      </div>
+      <div class="lay plot"></div>
+      <div class="lay copy"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+'use strict';
+/* ======================================================================
+   SHARED — helpers and stage layout.  One copy serves every part.
+   ====================================================================== */
+const W=1440, H=970;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const seg=(p,a,b)=>clamp((p-a)/(b-a),0,1);
+const band=(p,a,b,c,d)=>Math.min(seg(p,a,b),1-seg(p,c,d));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;              /* inOutQuad */
+const easeOut=t=>1-Math.pow(1-t,3);
+/* one item's own ramp inside a staggered window */
+function stag(p,a,b,i,n,frac){
+  const hold=(b-a)*frac, step=n>1?((b-a)-hold)/(n-1):0, s=a+step*i;
+  return seg(p,s,s+hold);
+}
+const px=v=>v.toFixed(2)+'px';
+
+/* ======================================================================
+   PART 2 — "Comparison"
+   ====================================================================== */
+const PART2=(function(){
+const sec=document.getElementById('part2');
+const q=s=>sec.querySelector(s);
+
+/* ---- the plot's own coordinates ---------------------------------------
+   Both axes come straight out of the two datasets this page has already
+   shown: x is the AI-usage growth rate from the star tables, y is the
+   change in employment from the building charts.  88px is 0% AI use,
+   554.5px is 0% job growth, and one percent is 46.25px across and
+   43.75px up.  Every dot, star, guide and gridline below is derived. */
+const PX0=88, SX=46.25, PY0=554.5, SY=43.75;
+const STARY=818;                       /* the row the AI stars stand on */
+const AX=p=>PX0+SX*p, AY=p=>PY0-SY*p;
+
+/* name, AI-usage growth %, job growth %, where its name tag sits */
+const IND=[
+ ['Information',             15.4, -4.29,'L'],
+ ['Professional & technical',15.0,  0.13,'DR'],
+ ['Finance & insurance',     12.4,  0.39,'U'],
+ ['Education',               11.4,  3.96,'R'],
+ ['Real estate',              8.1,  0.89,'D'],
+ ['Health care',              7.7,  8.09,'R'],
+ ['Admin & waste services',   7.3, -3.34,'R'],
+ ['Wholesale',                3.9, -1.06,'R'],
+ ['Retail',                   3.7, -0.89,'L'],
+ ['Construction',             3.5,  3.78,'R'],
+ ['Manufacturing',            2.8, -2.24,'R'],
+ ['Other services',           2.1,  2.39,'D'],
+ ['Arts & recreation',        1.9,  7.28,'R'],
+ ['Accommodation & food',     0.6,  1.10,'R'],
+ ['Transportation',           0.3,  2.74,'U']
+];
+const N=IND.length;
+/* left-to-right order, so every sweep reads with the AI axis */
+const ORD=IND.map((r,i)=>i).sort((a,b)=>IND[a][1]-IND[b][1]);
+const RANK=[]; ORD.forEach((i,k)=>RANK[i]=k);
+
+/* ---- the building, as one lump of markup reused at four sizes --------- */
+const BART='<i class="b-ant"></i><i class="b-up"></i><i class="b-bod"></i>'+
+  [[22.660,42.864],[45.369,42.864],[68.079,42.864],
+   [22.660,59.471],[45.369,59.471],[68.079,59.471]]
+   .map(w=>'<i class="b-w" style="left:'+w[0]+'%;top:'+w[1]+'%"></i>').join('')+
+  '<i class="b-door"></i>';
+function building(w){
+  return '<div class="bart" style="transform:scale('+(w/203)+')">'+BART+'</div>';
+}
+q('.bico').insertAdjacentHTML('afterbegin',building(203));
+
+/* ---- furniture --------------------------------------------------------- */
+const grid=q('.grid');
+grid.innerHTML=
+  [4,8,12].map(v=>'<i style="left:'+px(AX(v))+';top:117px;width:1px;height:700px"></i>').join('')+
+  [10,8,6,4,2,-2,-4,-6].map(v=>'<i style="left:88px;top:'+px(AY(v))+';width:740px;height:1px"></i>').join('');
+q('.xticks').innerHTML=[4,8,12,16].map(v=>
+  '<div class="tick xtick" style="left:'+px(AX(v))+';top:837px">+'+v+'%</div>').join('');
+q('.yticks').innerHTML=[[8,'+8%'],[4,'+4%'],[0,'0%'],[-4,'&minus;4%']].map(v=>
+  '<div class="tick ytick" style="top:'+px(AY(v[0])-8)+'">'+v[1]+'</div>').join('');
+const xticks=[].slice.call(sec.querySelectorAll('.xtick'));
+const yticks=[].slice.call(sec.querySelectorAll('.ytick'));
+
+q('.row').innerHTML=IND.map(r=>
+  '<img class="star" src="assets/star-sm-blue.png" alt="" style="left:'+px(AX(r[1])-12)+
+  ';top:'+px(STARY-12)+'">').join('');
+q('.glyphs').innerHTML=IND.map(()=>'<div class="glyph">'+building(18)+'</div>').join('');
+
+q('.plot').innerHTML=IND.map(function(r,i){
+  const cx=AX(r[1]), cy=AY(r[2]), s=r[3];
+  let pos;
+  if(s==='L')       pos='left:'+px(cx-12)+';top:'+px(cy)+';transform:translate(-100%,-50%)';
+  else if(s==='R')  pos='left:'+px(cx+12)+';top:'+px(cy)+';transform:translate(0,-50%)';
+  else if(s==='U')  pos='left:'+px(cx)+';top:'+px(cy-25)+';transform:translate(-50%,-50%)';
+  else if(s==='D')  pos='left:'+px(cx)+';top:'+px(cy+25)+';transform:translate(-50%,-50%)';
+  else              pos='left:'+px(cx+17)+';top:'+px(cy+25)+';transform:translate(-100%,-50%)';
+  return '<div class="lv" style="left:'+px(cx)+'"></div>'+
+         '<div class="lh '+(r[2]<0?'neg':'pos')+'" style="left:88px;top:'+px(cy)+'"></div>'+
+         '<div class="dot" style="left:'+px(cx)+';top:'+px(cy)+'"><u></u></div>'+
+         '<div class="pill" style="'+pos+'">'+r[0]+'</div>';
+}).join('');
+const lv=[].slice.call(sec.querySelectorAll('.lv'));
+const lh=[].slice.call(sec.querySelectorAll('.lh'));
+const dots=[].slice.call(sec.querySelectorAll('.dot'));
+const marks=[].slice.call(sec.querySelectorAll('.dot u'));
+const pills=[].slice.call(sec.querySelectorAll('.pill'));
+const stars=[].slice.call(sec.querySelectorAll('.star'));
+const glyphs=[].slice.call(sec.querySelectorAll('.glyph'));
+
+/* ---- the three assumptions ------------------------------------------- */
+const COPY=[
+ [904,329,'Assumption 1','Information jobs dropped as AI use surged.  Is AI cutting knowledge-work jobs?',
+  [],['Information']],
+ [904,329,'Assumption 1','Not necessarily. \nEducation, finance, and professional services also saw big jumps in AI use, and their jobs still grew.',
+  ['Information'],['Education','Finance & insurance','Real estate']],
+ [904,329,'Assumption 2','Is physical labor generally decreasing in employment?',
+  [],['Manufacturing']],
+ [904,329,'Assumption 2','Not quite. Look at construction, for instance. Employment in that industry is actually rising.',
+  ['Manufacturing'],['Construction']],
+ [904,329,'Assumption 3','Are repetitive workflows being replaced by AI automation?',
+  [],['Retail','Wholesale','Manufacturing','Admin & waste services']],
+ [904,329,'Assumption 3','Construction employment grew by 3.78%.',
+  ['Retail','Wholesale','Manufacturing','Admin & waste services'],['Construction']],
+ [470,386,'So what?','High-skill, hands-on, or repetitive, no type of work follows a simple ‘more AI, fewer jobs’ rule.',
+  [],[]]
+];
+q('.copy').innerHTML=COPY.map(c=>
+  '<div class="panel" style="left:'+c[0]+'px;top:'+c[1]+'px"><em>'+c[2]+'</em><p>'+c[3]+'</p></div>').join('');
+const panels=[].slice.call(sec.querySelectorAll('.panel'));
+/* which industries each step keeps alight, as 1 / 0.2 per row */
+const LIT=COPY.map(function(c,k){
+  /* the closing card lets the whole plot sink behind it */
+  if(k===COPY.length-1)return IND.map(()=>0.1);
+  return IND.map(r=>(c[4].indexOf(r[0])>=0||c[5].indexOf(r[0])>=0)?1:0.2);
+});
+const MARK=COPY.map(function(c){ return IND.map(r=>c[5].indexOf(r[0])>=0?1:0); });
+
+/* ---- the journey the two icons make -----------------------------------
+   Each row is [timeline, left, top, scale] of the artwork itself; the
+   labels ride along inside the same box, so one transform carries both. */
+const BPOSE=[[0,386,1010,1],[1.6,386,804,1],[3.0,386,274,1],[4.8,110,32,1],
+             [6.2,83,0,60/203],[8.8,72.5,41,30/203]];
+const SPOSE=[[0,925.83,1010,1],[1.6,925.83,902,1],[3.0,925.83,372,1],[4.8,849.83,594,1],
+             [6.2,921,379,60/96.33],[8.8,793,441,30/96.33]];
+function pose(K,p){
+  if(p<=K[0][0])return [K[0][1],K[0][2],K[0][3]];
+  for(let i=1;i<K.length;i++) if(p<=K[i][0]){
+    const t=ease(seg(p,K[i-1][0],K[i][0]));
+    return [lerp(K[i-1][1],K[i][1],t),lerp(K[i-1][2],K[i][2],t),lerp(K[i-1][3],K[i][3],t)];
+  }
+  const z=K[K.length-1]; return [z[1],z[2],z[3]];
+}
+function place(el,P){
+  el.style.transform='translate('+px(P[0])+','+px(P[1])+') scale('+P[2].toFixed(4)+')';
+}
+const bico=q('.bico'), sico=q('.sico');
+const biglabs=[].slice.call(sec.querySelectorAll('.biglab'));
+const jlabT=q('.jlabT'), jlabB=q('.jlabB'), ailab=q('.ailab'), aimark=q('.ailab u');
+const jarrow=q('.jlabT s');
+jarrow.style.opacity='0';
+/* the second building, under the foot of the jobs axis, arrives with the plot */
+jlabB.insertAdjacentHTML('beforebegin','<div class="ico bico2" style="opacity:0;'+
+  'transform:translate(72.5px,849px) scale('+(30/203)+')">'+building(203)+'</div>');
+const bico2=q('.bico2');
+
+const xax=q('.xax'), yax=q('.yax');
+const aiside=q('.aiside'), jobside=q('.jobside'), row=q('.row'), glyphL=q('.glyphs');
+
+/* ---- scenes -----------------------------------------------------------
+   Scroll only says which scene you have reached; each scene then plays
+   itself on its own clock.  B is the timeline span of each scene, D how
+   long it takes in seconds — here the two are the same units, so the
+   timeline reads as seconds of story.                                   */
+const B=[0, 0, 1.6, 3.0, 4.8, 6.2, 8.8, 11.2, 14.0,
+         16.0, 17.4, 18.8, 20.2, 21.6, 23.0, 24.4, 26.2];
+const D=[0, 1.6, 1.4, 1.8, 1.4, 2.6, 2.4, 2.8, 2.0,
+         1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.8];
+const NST=D.length;
+const T=[16.0,17.4,18.8,20.2,21.6,23.0,24.4];   /* when each panel opens */
+let stage=-1, t0=0, lastP=-1;
+
+function locate(f01){
+  const f=f01*NST;
+  let k=stage;
+  if(stage<0)            k=clamp(Math.floor(f),0,NST-1);
+  else if(f>stage+1+.04) k=Math.min(NST-1,Math.floor(f));
+  else if(f<stage-.04)   k=Math.max(0,Math.floor(f));
+  if(k!==stage){stage=k;t0=performance.now();}
+}
+function cap(){
+  if(stage<0)return null;
+  const ms=D[stage]*1000;
+  const done=!(ms>0)||(performance.now()-t0)>=ms;
+  return Math.min(1,(stage+(done?1.20:1.03))/NST);
+}
+function invalidate(){lastP=-1;}
+function tick(now){
+  if(stage<0)return;
+  const ms=D[stage]*1000, u=ms>0?clamp((now-t0)/ms,0,1):1;
+  const p=lerp(B[stage],B[stage+1],u);
+  if(p!==lastP){lastP=p;frame(p);}
+}
+
+/* ---- the frame --------------------------------------------------------- */
+function frame(p){
+  /* --- the two icons travel, shrink and hand over to the axis labels --- */
+  place(bico,pose(BPOSE,p));
+  place(sico,pose(SPOSE,p));
+  const big=1-seg(p,4.9,5.8);
+  for(let i=0;i<biglabs.length;i++)biglabs[i].style.opacity=big.toFixed(3);
+
+  const small=seg(p,5.6,6.2);
+  const tj=ease(seg(p,6.2,8.8));
+  jlabT.style.opacity=small.toFixed(3);
+  jlabT.style.left=px(lerp(58,21,tj));
+  jlabT.style.top =px(lerp(89.23,79.615,tj));
+  ailab.style.opacity=small.toFixed(3);
+  ailab.style.left=px(lerp(909,757,tj));
+  ailab.style.top =px(lerp(459,475,tj));
+  /* the two direction marks are the last thing to arrive, once the axes
+     mean something: the triangle on the jobs label and the one on AI use */
+  const tips=seg(p,7.0,8.2).toFixed(3);
+  aimark.style.opacity=tips; jarrow.style.opacity=tips;
+  const foot=seg(p,6.6,8.0);
+  jlabB.style.opacity=foot.toFixed(3);
+  jlabB.style.left='21px'; jlabB.style.top='887.615px';
+  bico2.style.opacity=foot.toFixed(3);
+
+  /* --- the axes arrive, then settle onto the plot ---------------------- */
+  xax.style.opacity=seg(p,3.1,4.6).toFixed(3);
+  yax.style.opacity=seg(p,3.1,4.6).toFixed(3);
+  const a1=ease(seg(p,4.8,6.2)), a2=ease(seg(p,6.2,8.8));
+  const xy=lerp(lerp(854,545,a1),554.5,a2);
+  const xw=lerp(992.5,841,a2);
+  xax.style.top=px(xy); xax.style.width=px(xw);
+  const yx=lerp(39,88,a2), yt=lerp(-2,144,a2), yh=lerp(972,674,a2);
+  yax.style.left=px(yx); yax.style.top=px(yt); yax.style.height=px(yh);
+
+  /* --- the jobs side steps back while the AI axis fills in, then returns */
+  const chrome=lerp(1,.1,ease(seg(p,24.4,25.3)));
+  const jobOp=lerp(lerp(1,.2,ease(seg(p,6.4,8.0))),1,ease(seg(p,8.9,9.9)));
+  jobside.style.opacity=(jobOp*chrome).toFixed(3);
+  aiside.style.opacity=chrome.toFixed(3);
+  grid.style.opacity=(seg(p,6.4,8.4)*chrome).toFixed(3);
+  const xtO=seg(p,7.0,8.6), ytO=seg(p,8.9,10.2);
+  for(let i=0;i<xticks.length;i++)xticks[i].style.opacity=xtO.toFixed(3);
+  for(let i=0;i<yticks.length;i++)yticks[i].style.opacity=ytO.toFixed(3);
+
+  /* --- fifteen stars drop onto the AI axis ----------------------------- */
+  const gone=1-ease(seg(p,14.1,15.1));          /* both rows leave at S26 */
+  row.style.opacity=gone.toFixed(3);
+  glyphL.style.opacity=gone.toFixed(3);
+  for(let i=0;i<N;i++){
+    const d=easeOut(stag(p,6.3,8.6,RANK[i],N,.35));
+    stars[i].style.opacity=d.toFixed(3);
+    stars[i].style.transform='translateY('+px((1-d)*-46)+')';
+  }
+  /* --- fifteen buildings climb the jobs axis --------------------------- */
+  for(let i=0;i<N;i++){
+    const c=ease(stag(p,8.9,11.1,RANK[i],N,.40));
+    const cy=lerp(PY0,AY(IND[i][2]),c);
+    glyphs[i].style.top=px(cy-10.385);
+    glyphs[i].style.opacity=clamp(c*4,0,1).toFixed(3);
+  }
+
+  /* --- the guides run out from both axes and make the dot where they meet */
+  for(let i=0;i<N;i++){
+    const cx=AX(IND[i][1]), cy=AY(IND[i][2]);
+    const g=ease(stag(p,11.3,13.7,RANK[i],N,.38));
+    const fade=1-seg(p,14.0,15.0);
+    lv[i].style.top=px(STARY-(STARY-cy)*g);
+    lv[i].style.height=px((STARY-cy)*g);
+    lv[i].style.opacity=fade.toFixed(3);
+    lh[i].style.width=px((cx-PX0)*g);
+    lh[i].style.opacity=fade.toFixed(3);
+    const grow=easeOut(seg(g,.93,1));
+    dots[i].style.transform='translate(-50%,-50%) scale('+grow.toFixed(3)+')';
+  }
+
+  /* --- the name tags settle, then the assumptions pick rows out -------- */
+  let k=-1; for(let j=0;j<T.length;j++) if(p>=T[j]) k=j;
+  const u=k>=0?ease(seg(p,T[k],T[k]+.7)):0;
+  for(let i=0;i<N;i++){
+    let op=1, mk=0;
+    if(k>=0){
+      const was=k>0?LIT[k-1][i]:1;
+      op=lerp(was,LIT[k][i],u);
+      mk=lerp(k>0?MARK[k-1][i]:0,MARK[k][i],u);
+    }
+    dots[i].style.opacity=op.toFixed(3);
+    marks[i].style.opacity=mk.toFixed(3);
+    const s=stag(p,14.1,15.8,RANK[i],N,.45);
+    pills[i].style.opacity=(op*s).toFixed(3);
+  }
+  /* --- the copy ---------------------------------------------------------- */
+  for(let j=0;j<panels.length;j++){
+    /* a panel holds all the way to the end of its own scene and only lets
+       go once the next one has begun, so the reader never rests on a gap */
+    const in0=T[j]+.35, in1=T[j]+.95;
+    const out0=j<T.length-1?T[j+1]:1e9, out1=j<T.length-1?T[j+1]+.4:1e9;
+    panels[j].style.opacity=band(p,in0,in1,out0,out1).toFixed(3);
+    panels[j].style.transform='translateY('+px((1-ease(seg(p,in0,in1)))*18)+')';
+  }
+}
+
+return {el:sec,stages:NST,locate:locate,tick:tick,frame:frame,
+        cap:cap,invalidate:invalidate};
+})();
+
+/* ======================================================================
+   SHARED DRIVER — on the joined page this loop walks every part instead.
+   ====================================================================== */
+const PARTS=[PART2];
+function layout(){
+  const sc=Math.min(innerWidth/W,innerHeight/H);
+  PARTS.forEach(function(part){
+    const st=part.el.querySelectorAll('.stage');
+    for(let i=0;i<st.length;i++)st[i].style.transform='scale('+sc+')';
+    if(part.sweepSize)part.sweepSize(innerWidth,innerHeight);
+    if(part.invalidate)part.invalidate();
+    part.el.style.height=(part.stages*innerHeight+innerHeight)+'px';
+  });
+  measure();
+}
+function measure(){
+  PARTS.forEach(function(part){
+    const range=part.el.offsetHeight-innerHeight;
+    part.locate(range>0?clamp((scrollY-part.el.offsetTop)/range,0,1):0);
+  });
+}
+/* ---- the hold: a scene that is still playing keeps the page where it is */
+function limit(part){
+  if(!part.cap)return null;
+  const range=part.el.offsetHeight-innerHeight;
+  if(range<=0||scrollY<part.el.offsetTop)return null;
+  const c=part.cap();
+  return c==null?null:part.el.offsetTop+c*range;
+}
+function gate(){
+  for(let i=0;i<PARTS.length;i++){
+    const y=limit(PARTS[i]);
+    if(y!=null&&scrollY>y+1){scrollTo(0,Math.round(y));return;}
+  }
+}
+function held(){
+  for(let i=0;i<PARTS.length;i++){
+    const y=limit(PARTS[i]);
+    if(y!=null&&scrollY>=y-1)return true;
+  }
+  return false;
+}
+function loop(now){
+  PARTS.forEach(function(part){part.tick(now);});
+  gate();
+  requestAnimationFrame(loop);
+}
+addEventListener('scroll',function(){gate();measure();},{passive:true});
+addEventListener('wheel',function(e){if(e.deltaY>0&&held())e.preventDefault();},{passive:false});
+addEventListener('touchmove',function(e){if(held())e.preventDefault();},{passive:false});
+addEventListener('resize',layout);
+layout();
+requestAnimationFrame(loop);
+</script>
