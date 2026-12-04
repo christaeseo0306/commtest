@@ -314,12 +314,12 @@ const aiside=q('.aiside'), jobside=q('.jobside'), row=q('.row'), glyphL=q('.glyp
    itself on its own clock.  B is the timeline span of each scene, D how
    long it takes in seconds — here the two are the same units, so the
    timeline reads as seconds of story.                                   */
-const B=[0, 0.8, 1.6, 3.0, 4.8, 6.2, 8.8, 11.2, 14.0,
-         16.0, 17.4, 18.8, 20.2, 21.6, 23.0, 24.4, 26.2];
-const D=[0, 1.6, 1.4, 1.8, 1.4, 2.6, 2.4, 2.8, 2.0,
+const B=[0, 0.8, 1.6, 3.0, 4.8, 6.2, 8.8, 11.2, 15.0,
+         17.0, 18.4, 19.8, 21.2, 22.6, 24.0, 25.4, 27.2];
+const D=[0, 1.6, 1.4, 1.8, 1.4, 2.6, 2.4, 3.8, 2.0,
          1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.8];
 const NST=D.length;
-const T=[16.0,17.4,18.8,20.2,21.6,23.0,24.4];   /* when each panel opens */
+const T=[17.0,18.4,19.8,21.2,22.6,24.0,25.4];   /* when each panel opens */
 /* the three opening scenes answer the wheel directly: the two icons rise and
    settle in the middle exactly as far as the reader has scrolled.  Every
    scene after that plays itself on its own clock, as the other parts do. */
@@ -388,7 +388,7 @@ function frame(p){
   yax.style.left=px(yx); yax.style.top=px(yt); yax.style.height=px(yh);
 
   /* --- the jobs side steps back while the AI axis fills in, then returns */
-  const chrome=lerp(1,.1,ease(seg(p,24.4,25.3)));
+  const chrome=lerp(1,.1,ease(seg(p,25.4,26.3)));
   const jobOp=lerp(lerp(1,.2,ease(seg(p,6.4,8.0))),1,ease(seg(p,8.9,9.9)));
   jobside.style.opacity=(jobOp*chrome).toFixed(3);
   aiside.style.opacity=chrome.toFixed(3);
@@ -398,7 +398,7 @@ function frame(p){
   for(let i=0;i<yticks.length;i++)yticks[i].style.opacity=ytO.toFixed(3);
 
   /* --- fifteen stars drop onto the AI axis ----------------------------- */
-  const gone=1-ease(seg(p,14.1,15.1));          /* both rows leave at S26 */
+  const gone=1-ease(seg(p,15.1,16.1));          /* both rows leave at S26 */
   row.style.opacity=gone.toFixed(3);
   glyphL.style.opacity=gone.toFixed(3);
   for(let i=0;i<N;i++){
@@ -408,30 +408,33 @@ function frame(p){
   }
   /* --- fifteen buildings climb the jobs axis --------------------------- */
   for(let i=0;i<N;i++){
-    const c=ease(stag(p,8.9,11.1,RANK[i],N,.40));
-    const cy=lerp(PY0,AY(IND[i][2]),c);
-    glyphs[i].style.top=px(cy-10.385);
+    const c=stag(p,8.9,11.0,YRANK[i],N,.40);     /* top of the axis downwards */
+    glyphs[i].style.top=px(AY(IND[i][2])-10.385);
     glyphs[i].style.opacity=clamp(c*3,0,1).toFixed(3);
-    glyphs[i].style.transform='scale('+lerp(3.2,1,easeOut(c)).toFixed(3)+')';
+    glyphs[i].style.transform='scale('+backOut(c).toFixed(3)+')';
   }
 
   /* --- the guides run out from both axes and make the dot where they meet */
-  const GA=11.35, GB=13.35, GHOLD=(GB-GA)*.35, GSTEP=((GB-GA)-GHOLD)/(N-1);
+  const GA=11.35, GB=13.15, GHOLD=(GB-GA)*.35, GSTEP=((GB-GA)-GHOLD)/(N-1);
+  /* 0.6s of nothing between the last guide landing and the first dot, so the
+     fifteen crossings can be read before anything is drawn on them */
+  const DA=13.75, DHOLD=.44, DSTEP=.047;
   for(let i=0;i<N;i++){
     const cx=AX(IND[i][1]), cy=AY(IND[i][2]);
     const s0=GA+GSTEP*RANK[i];                  /* this row's own window */
     const g=ease(seg(p,s0,s0+GHOLD));
-    const fade=1-seg(p,14.0,15.0);
+    const fade=1-seg(p,15.0,16.0);
     lv[i].style.top=px(STARY-(STARY-cy)*g);
     lv[i].style.height=px((STARY-cy)*g);
     lv[i].style.opacity=fade.toFixed(3);
     lh[i].style.width=px((cx-PX0)*g);
     lh[i].style.opacity=fade.toFixed(3);
-    /* only once both guides have reached the crossing does the dot arrive */
-    GROW[i]=backOut(seg(p,s0+GHOLD,s0+GHOLD+.45));
+    /* only after the pause does the dot arrive on the crossing */
+    GROW[i]=backOut(seg(p,DA+DSTEP*RANK[i],DA+DSTEP*RANK[i]+DHOLD));
   }
 
   /* --- the name tags settle, then the assumptions pick rows out -------- */
+  const PA=15.1, PB=16.8, PHOLD=(PB-PA)*.40, PSTEP=((PB-PA)-PHOLD)/(N-1);
   let k=-1; for(let j=0;j<T.length;j++) if(p>=T[j]) k=j;
   const u=k>=0?ease(seg(p,T[k],T[k]+.7)):0;
   for(let i=0;i<N;i++){
@@ -447,9 +450,10 @@ function frame(p){
     let g=1;
     if(k>=0)g=lerp(k>0?(LIT[k-1][i]===1?1.3:1):1, LIT[k][i]===1?1.3:1, u);
     dots[i].style.transform='translate(-50%,-50%) scale('+(GROW[i]*g).toFixed(3)+')';
-    const s=ease(stag(p,14.1,15.8,YRANK[i],N,.40));   /* top of the plot down */
-    pills[i].style.opacity=(op*s).toFixed(3);
-    pills[i].style.transform=PBASE[i]+' scale('+g.toFixed(3)+')';
+    /* each tag pops out of its own dot, down the page, top row first */
+    const t0p=PA+PSTEP*YRANK[i], tt=seg(p,t0p,t0p+PHOLD);
+    pills[i].style.opacity=(op*clamp(tt*3,0,1)).toFixed(3);
+    pills[i].style.transform=PBASE[i]+' scale('+(backOut(tt)*g).toFixed(3)+')';
   }
   /* --- the copy ---------------------------------------------------------- */
   for(let j=0;j<panels.length;j++){
