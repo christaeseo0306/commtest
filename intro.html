@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is AI Really Stealing Our Jobs? — Intro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,600;1,14..32,400;1,14..32,600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0052fe}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-serif;
+     -webkit-font-smoothing:antialiased}
+
+/* ---- pinned stage -------------------------------------------------------
+   The design is a fixed 1440x970 frame. The whole frame is scaled to fit the
+   window so every position below is a literal Figma coordinate.            */
+.track{position:relative}
+.pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;
+     align-items:center;justify-content:center}
+.stage{position:relative;width:1440px;height:970px;flex:none;overflow:hidden;
+       transform-origin:center center;background:#fff}
+.stage>*{position:absolute}
+#sweep{left:0;top:0;width:1440px;height:970px}
+#bowl,#threads{left:0;top:0;width:1440px;height:970px;overflow:visible}
+
+/* ---- type ---------------------------------------------------------------*/
+.hero{margin:0;font-weight:600;font-size:128px;line-height:126px;letter-spacing:-12.8px;
+      color:#000;left:144px;width:792px}
+.t2{display:flex;flex-direction:column;justify-content:center}
+.t2 p{margin:0;font-weight:600;font-size:64px;line-height:80px;letter-spacing:0;color:#000}
+.c p{text-align:center}
+.t2 p b{font-weight:600;color:var(--blue)}
+.cite{font-weight:400;font-size:20px;line-height:1;color:#000;left:30px;top:30px}
+
+/* ---- stars --------------------------------------------------------------*/
+#starLayer{left:0;top:0;width:1440px;height:970px}
+.star{position:absolute;width:101px;height:101px;left:0;top:0;will-change:transform}
+.star .pulse{position:absolute;inset:0;animation:pulse var(--dur) ease-in-out var(--delay) infinite}
+.star img{position:absolute;inset:0;width:101px;height:101px;image-rendering:pixelated}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+#bigstar{left:812px;width:349px;height:349px;will-change:transform}
+#bigstar img{width:349px;height:349px;image-rendering:pixelated;display:block}
+
+/* ---- brand labels -------------------------------------------------------*/
+.brand{position:absolute;text-align:center;color:#000;opacity:0;transform:translateY(16px);
+       transition:opacity .5s ease,transform .5s ease}
+.brands.on .brand{opacity:1;transform:none}
+.brands.on .brand:nth-child(1){transition-delay:0s}
+.brands.on .brand:nth-child(2){transition-delay:.18s}
+.brands.on .brand:nth-child(3){transition-delay:.36s}
+.brands.on .brand:nth-child(4){transition-delay:.54s}
+.brand .n{font-weight:400;font-size:48px;line-height:40px;letter-spacing:-.96px}
+.brand .u{font-weight:400;font-style:italic;font-size:24px;line-height:40px;
+          letter-spacing:-.48px;margin-top:10px}
+
+/* ---- message card -------------------------------------------------------*/
+.card{left:60px;width:1320px;background:#fff;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;gap:64px;padding:100px}
+.card .title{font-weight:600;font-size:96px;line-height:126px;letter-spacing:-3.84px;
+             color:#000;text-align:center}
+.card .bullets{display:flex;flex-direction:column;align-items:center;gap:20px}
+.card .bullet{display:flex;align-items:center;gap:22px;font-weight:400;font-style:italic;
+              font-size:48px;line-height:40px;letter-spacing:-.96px;color:#000}
+.card .bullet img{display:block;image-rendering:pixelated}
+
+/* ---- news clippings -----------------------------------------------------*/
+.news img{position:absolute;display:block;opacity:0;transform:translateY(26px) scale(.97);
+          transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1)}
+.news.on img{opacity:1;transform:none}
+.news.on img:nth-child(1){transition-delay:0s}
+.news.on img:nth-child(2){transition-delay:.2s}
+.news.on img:nth-child(3){transition-delay:.4s}
+
+/* ---- sound ---------------------------------------------------------------*/
+#sound{position:fixed;right:18px;bottom:18px;z-index:10;appearance:none;cursor:pointer;
+       font:400 13px/1 Inter,sans-serif;letter-spacing:.02em;padding:9px 13px;border-radius:999px;
+       border:1px solid rgba(0,0,0,.22);background:rgba(255,255,255,.76);color:#000;
+       backdrop-filter:blur(6px);transition:opacity .3s}
+#sound:hover{border-color:rgba(0,0,0,.5)}
+</style>
+
+<div class="track" id="track">
+  <div class="pin">
+    <div class="stage" id="stage">
+
+      <canvas id="sweep" width="1440" height="970"></canvas>
+
+      <svg id="bowl" viewBox="0 0 1440 970" fill="none"><path id="bowlPath" fill="#0052fe"/></svg>
+
+      <svg id="threads" viewBox="0 0 1440 970" fill="none">
+        <g id="thrBlue" stroke="#0052fe" stroke-width="1"></g>
+        <g id="thrWhite" stroke="#ffffff" stroke-width="1"></g>
+      </svg>
+
+      <div id="starLayer"></div>
+
+      <h1 class="hero" id="hero">Is<br>AI<br>Really<br>Stealing<br>Our Jobs?</h1>
+      <div id="bigstar"><img src="assets/star-lg-blue.png" alt=""></div>
+
+      <div class="brands" id="brands">
+        <div class="brand" style="left:172px;top:554px;width:216px"><div class="n">ChatGPT</div><div class="u">Approx 100M Users</div></div>
+        <div class="brand" style="left:487px;top:454px;width:201px"><div class="n">Claude</div><div class="u">4M Monthly Users</div></div>
+        <div class="brand" style="left:760px;top:551px;width:217px"><div class="n">Perplexity</div><div class="u">10M Monthly Users</div></div>
+        <div class="brand" style="left:1050px;top:278px;width:217px"><div class="n">Copilot</div><div class="u">100M Bing Search</div></div>
+      </div>
+
+      <div class="t2 c" id="tRemember" style="left:287px;top:405px;width:865px;height:160px">
+        <p>Do you remember the 2023,<br>where it all began?</p></div>
+
+      <div class="t2" id="tBlue" style="left:100px;top:100px;width:1120px;height:240px;color:#fff">
+        <p style="color:#fff">As AI becomes more capable,<br>people are increasingly concerned<br>about what it means for their jobs.</p></div>
+
+      <div class="news" id="news">
+        <img src="assets/news-fortune.png"   alt="Fortune: Ford's Jim Farley on AI and jobs"              style="left:843px;top:381px;width:521px;height:275px">
+        <img src="assets/news-axios.png"     alt="Axios: AI is already taking jobs away from entry-level workers" style="left:410px;top:452px;width:402px;height:361px">
+        <img src="assets/news-investing.png" alt="Investing.com: Companies cutting jobs as investments shift toward AI" style="left:598px;top:616px;width:531px;height:314px">
+      </div>
+
+      <div class="t2 c" id="tConcerned" style="left:323px;top:226px;width:793px;height:160px">
+        <p>But,<br>should we be concerned?</p></div>
+
+      <div class="t2 c" id="tFirst" style="left:191px;top:288px;width:1056px;height:240px">
+        <p>First,<br>Is AI usage increasing?<br>How much has it been increasing?</p></div>
+
+      <div class="cite" id="cite">Data from US Census Bureau</div>
+
+      <div class="t2 c" id="t2023" style="left:191px;top:328px;width:1056px;height:160px">
+        <p>In 2023, only <b id="n2023">3.7%</b> of U.S.<br>businesses reported using AI</p></div>
+
+      <div class="t2 c" id="t2025" style="left:191px;top:328px;width:1056px;height:160px">
+        <p>By 2025, that number had<br>increased to <b id="n2025">10%</b>.</p></div>
+
+      <div class="card" id="cardA" style="top:203px">
+        <div class="title">The beginning was simple</div>
+        <div class="bullets">
+          <div class="bullet">writing emails <img src="assets/icon-mail.png" width="54" height="38" alt=""></div>
+          <div class="bullet">Summarizing information <img src="assets/icon-mail.png" width="54" height="38" alt=""></div>
+          <div class="bullet">reminding users <img src="assets/icon-bell.png" width="46" height="54" alt=""></div>
+        </div>
+      </div>
+
+      <div class="card" id="cardB" style="top:203px;align-items:flex-start">
+        <div class="title" style="text-align:left;font-size:64px;line-height:80px;letter-spacing:0">
+          Today, AI can automate workflows<br>and complete activities that<br>previously required human<br>involvement.</div>
+      </div>
+
+      <div class="card" id="cardC" style="top:524px">
+        <div class="title" style="font-size:64px;line-height:80px;letter-spacing:0">
+          Shouldn&rsquo;t that be different case for<br>different industries?</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<button id="sound" type="button" aria-pressed="false">&#9834; sound off</button>
+
+<script>
+'use strict';
+const W=1440, H=970, UNITS=15, BAND=240, CELL=4;   /* CELL = dither grain, to match Figma */
+
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const seg=(p,a,b)=>clamp((p-a)/(b-a),0,1);
+const band=(p,a,b,c,d)=>Math.min(seg(p,a,b),1-seg(p,c,d));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;             /* inOutQuad */
+function bounce(x){
+  const n=7.5625,d=2.75;
+  if(x<1/d)return n*x*x;
+  if(x<2/d)return n*(x-=1.5/d)*x+.75;
+  if(x<2.5/d)return n*(x-=2.25/d)*x+.9375;
+  return n*(x-=2.625/d)*x+.984375;
+}
+const IMPACT=1/2.75;                     /* where easeOutBounce first lands */
+const $=id=>document.getElementById(id);
+
+/* ------------------------------------------------------------------ stars */
+/* x / scene-1 y / locked y / descended y / bowl x / bowl y, all Figma units */
+const SMALL=[
+  {x:230, y1:840, yL:423, yD:723, bx:309, by:773},
+  {x:538, y1:739, yL:328, yD:628, bx:524, by:802},
+  {x:819, y1:840, yL:423, yD:723, bx:777, by:802},
+  {x:1109,y1:565, yL:148, yD:448, bx:992, by:773}
+];
+const EXTRA=[[208,750],[410,801],[650,802],[891,802],[1119,751],[1246,701]];
+const THREAD_TOP=[-31,-31,-47,-120];     /* where each thread stops growing */
+const GAP=38;                            /* thread stops short of the star  */
+
+const starLayer=$('starLayer'), stars=[];
+function makeStar(){
+  const el=document.createElement('div');
+  el.className='star';
+  el.style.setProperty('--dur',(2.2+Math.random()*2.6).toFixed(2)+'s');
+  el.style.setProperty('--delay',(-Math.random()*4).toFixed(2)+'s');
+  el.innerHTML='<div class="pulse">'+
+    '<img class="sb" src="assets/star-sm-blue.png" alt="">'+
+    '<img class="sw" src="assets/star-sm-white.png" alt="" style="opacity:0">'+
+    '</div>';
+  starLayer.appendChild(el);
+  return {el,sb:el.querySelector('.sb'),sw:el.querySelector('.sw'),rung:false};
+}
+for(let i=0;i<SMALL.length+EXTRA.length;i++)stars.push(makeStar());
+
+function placeStar(s,x,y,inv,op){
+  s.el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+  s.el.style.opacity=op;
+  s.sw.style.opacity=inv;
+  s.sb.style.opacity=1-inv;
+}
+
+/* ------------------------------------------------------- threads (4 lines) */
+const thrBlue=$('thrBlue'), thrWhite=$('thrWhite'), lines=[];
+for(let i=0;i<4;i++){
+  const a=document.createElementNS('http://www.w3.org/2000/svg','line');
+  const b=document.createElementNS('http://www.w3.org/2000/svg','line');
+  thrBlue.appendChild(a); thrWhite.appendChild(b);
+  lines.push([a,b]);
+}
+
+/* -------------------------------------------- dithered background sweep */
+/* One Bayer-8 band is baked per colour, then simply blitted at the moving
+   edge. Snapping the edge to the 8px grid keeps the ordered pattern stable. */
+const sweep=$('sweep'), sctx=sweep.getContext('2d');
+const BAYER=[[0,32,8,40,2,34,10,42],[48,16,56,24,50,18,58,26],
+             [12,44,4,36,14,46,6,38],[60,28,52,20,62,30,54,22],
+             [3,35,11,43,1,33,9,41],[51,19,59,27,49,17,57,25],
+             [15,47,7,39,13,45,5,37],[63,31,55,23,61,29,53,21]];
+function makeBand(r,g,b){
+  const c=document.createElement('canvas');c.width=W;c.height=BAND;
+  const x=c.getContext('2d'),img=x.createImageData(W,BAND),d=img.data;
+  for(let y=0;y<BAND;y++){
+    const t=y/BAND;
+    for(let px=0;px<W;px++){
+      if((BAYER[(y/CELL|0)&7][(px/CELL|0)&7]+.5)/64 < t){
+        const i=(y*W+px)*4; d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255;
+      }
+    }
+  }
+  x.putImageData(img,0,0);return c;
+}
+const bandBlue=makeBand(0,82,254), bandWhite=makeBand(255,255,255);
+
+function paintSweep(baseBlue,front){
+  sctx.fillStyle=baseBlue?'#0052fe':'#ffffff';
+  sctx.fillRect(0,0,W,H);
+  const f=Math.round(front);
+  if(f<H){
+    sctx.fillStyle=baseBlue?'#ffffff':'#0052fe';
+    const solid=f+BAND;
+    if(solid<H)sctx.fillRect(0,solid,W,H-solid);
+    sctx.drawImage(baseBlue?bandWhite:bandBlue,0,f);
+  }
+}
+
+/* ------------------------------------------------------------------ sound */
+let actx=null,muted=false,armed=false,silent=true;
+const NOTES=[1046.5,1318.5,1568,1760,2093,1174.7,2349.3,1396.9,2637,1864.7];
+function audio(){
+  if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;actx=new C();}
+  if(actx.state==='suspended')actx.resume();
+  return actx;
+}
+function ting(i){
+  if(muted||silent)return;
+  const c=actx; if(!c||c.state!=='running')return;
+  const t=c.currentTime, f=NOTES[i%NOTES.length]*(1+(Math.random()-.5)*.012);
+  const g=c.createGain();
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(.085,t+.003);
+  g.gain.exponentialRampToValueAtTime(.0001,t+.85);
+  g.connect(c.destination);
+  /* inharmonic partials give it a struck-metal edge rather than a beep */
+  [[1,1],[2.76,.3],[5.4,.12]].forEach(function(pr){
+    const o=c.createOscillator(),og=c.createGain();
+    o.type='sine';o.frequency.value=f*pr[0];og.gain.value=pr[1];
+    o.connect(og);og.connect(g);o.start(t);o.stop(t+.9);
+  });
+}
+const btn=$('sound');
+function label(){const on=armed&&!muted;btn.innerHTML=on?'&#9835; sound on':'&#9834; sound off';btn.setAttribute('aria-pressed',String(on));}
+btn.addEventListener('click',function(){
+  if(!armed){armed=true;muted=false;audio();}      /* first press turns it on */
+  else{muted=!muted;if(!muted)audio();}
+  label();
+});
+/* Browsers only let an AudioContext start from a real gesture, so the first
+   click or keypress anywhere arms it. The button is skipped here, or its own
+   handler would see itself as already armed and mute on the opening press. */
+['pointerdown','keydown'].forEach(function(ev){
+  addEventListener(ev,function(e){
+    if(e.target===btn||btn.contains(e.target))return;
+    if(!armed){armed=true;audio();label();}
+  },{passive:true});
+});
+
+/* --------------------------------------------------------------- timeline */
+const track=$('track'),stage=$('stage'),hero=$('hero'),bigstar=$('bigstar'),
+      bowlPath=$('bowlPath'),brands=$('brands'),news=$('news'),
+      tRemember=$('tRemember'),tBlue=$('tBlue'),tConcerned=$('tConcerned'),
+      tFirst=$('tFirst'),t2023=$('t2023'),t2025=$('t2025'),cite=$('cite'),
+      cardA=$('cardA'),cardB=$('cardB'),cardC=$('cardC'),
+      n2023=$('n2023'),n2025=$('n2025');
+
+function apply(p){
+  /* ---- background: blue floods in, then white takes it back ---- */
+  const phaseA = p<9.35;
+  const level  = phaseA ? seg(p,5.15,5.80) : seg(p,9.35,9.90);
+  const front  = H - level*(H+BAND);
+  paintSweep(!phaseA,front);
+  const blueAt = y => {const k=clamp((y-front)/BAND,0,1);return phaseA?k:1-k;};
+
+  /* ---- hero headline + big star scroll away, stars stay ---- */
+  const heroY = p<1 ? lerp(123,-251,ease(seg(p,0,1)))
+                    : lerp(-251,-661,ease(seg(p,1,2)));
+  hero.style.transform='translateY('+heroY.toFixed(1)+'px)';
+  bigstar.style.transform='translateY('+(heroY+139).toFixed(1)+'px)';
+
+  /* ---- the four stars: settle, hold, then drift down ---- */
+  const lock=ease(seg(p,0,1)), desc=ease(seg(p,5.15,6.00));
+  const dim =1-.78*band(p,2.50,2.85,3.30,3.60);   /* fade under the question */
+
+  /* ---- the bowl rises, then carries everything up at the end ---- */
+  let bowlTop=lerp(1140,673,ease(seg(p,11.25,11.60)));
+  bowlTop=lerp(bowlTop,6,ease(seg(p,13.45,13.90)));
+  const bowlOff=bowlTop-673;
+  bowlPath.setAttribute('d','M0,'+bowlTop.toFixed(1)+' A720,239 0 0,0 1440,'+bowlTop.toFixed(1)+
+                            ' L1440,'+H+' L0,'+H+' Z');
+
+  /* ---- threads grow upward out of a fixed star ---- */
+  const gA=ease(seg(p,3.25,3.95)), gB=ease(seg(p,3.95,4.85));
+  const thrOp=band(p,3.20,3.50,11.25,11.55);
+  thrBlue.style.opacity=thrWhite.style.opacity=thrOp;
+
+  let rang=0;
+  for(let i=0;i<4;i++){
+    const s=SMALL[i];
+    const baseY=lerp(lerp(s.y1,s.yL,lock),s.yD,desc);
+
+    /* thread */
+    const bot=baseY-GAP;
+    const top=gB<=0 ? bot-239*gA : lerp(bot-239,THREAD_TOP[i],gB);
+    const [lb,lw]=lines[i], cx=s.x+50.5;
+    for(const ln of [lb,lw]){
+      ln.setAttribute('x1',cx);ln.setAttribute('x2',cx);
+      ln.setAttribute('y1',top.toFixed(1));ln.setAttribute('y2',bot.toFixed(1));
+    }
+    const inv=blueAt((top+bot)/2);
+    lw.style.opacity=inv; lb.style.opacity=1-inv;
+
+    /* star: hangs, then drops into the bowl */
+    const d=bounce(seg(p,11.45+i*.05,11.85+i*.05));
+    const x=lerp(s.x,s.bx,Math.min(1,d*1.5));
+    const y=lerp(baseY,s.by+bowlOff,d);
+    placeStar(stars[i],x,y,blueAt(y+50),dim);
+
+    const dp=seg(p,11.45+i*.05,11.85+i*.05);
+    if(dp>=IMPACT&&!stars[i].rung){stars[i].rung=true;if(rang++<3)ting(i);}
+    else if(dp<IMPACT-.02)stars[i].rung=false;
+  }
+
+  /* ---- the six extra stars drop in from above the frame ---- */
+  for(let i=0;i<EXTRA.length;i++){
+    const s=stars[4+i],[bx,by]=EXTRA[i];
+    const a=12.45+i*.04, b=12.80+i*.04;
+    const dp=seg(p,a,b), d=bounce(dp);
+    const y=lerp(-140,by+bowlOff,d);
+    placeStar(s,bx,y,blueAt(y+50),p>12.40?1:0);
+    if(dp>=IMPACT&&!s.rung){s.rung=true;if(rang++<3)ting(4+i);}
+    else if(dp<IMPACT-.02)s.rung=false;
+  }
+
+  /* ---- copy ---- */
+  tRemember.style.opacity =band(p, 2.50, 2.85,  3.30, 3.60);
+  cardA.style.opacity     =band(p, 5.55, 5.90,  6.55, 6.90);
+  cardB.style.opacity     =band(p, 6.60, 6.95,  7.55, 7.90);
+  tBlue.style.opacity     =band(p, 7.60, 7.95,  9.20, 9.50);
+  news.style.opacity      =band(p, 8.45, 8.80,  9.20, 9.50);
+  tConcerned.style.opacity=band(p, 9.65, 9.95, 10.55,10.85);
+  tFirst.style.opacity    =band(p,10.60,10.95, 11.25,11.55);
+  cite.style.opacity      =band(p,11.70,12.00, 13.50,13.80);
+  t2023.style.opacity     =band(p,11.70,12.00, 12.55,12.90);
+  t2025.style.opacity     =band(p,12.70,13.00, 13.40,13.75);
+  cardC.style.opacity     =seg(p,13.70,14.00);
+
+  n2023.textContent=(3.7*ease(seg(p,11.70,12.00))).toFixed(1)+'%';
+  n2025.textContent=Math.round(10*ease(seg(p,12.70,13.05)))+'%';
+
+  /* staggered reveals run on their own clock, not on scroll distance */
+  brands.classList.toggle('on',p>4.30&&p<5.40);
+  news.classList.toggle('on',p>8.45&&p<9.50);
+}
+
+/* ------------------------------------------------------------------ drive */
+function layout(){
+  const s=Math.min(innerWidth/W,innerHeight/H);
+  stage.style.transform='scale('+s+')';
+  track.style.height=(UNITS*innerHeight+innerHeight)+'px';
+}
+function measure(){
+  const range=track.offsetHeight-innerHeight;
+  apply(range>0?clamp((scrollY-track.offsetTop)/range,0,1)*UNITS:0);
+}
+let ticking=false;
+addEventListener('scroll',function(){
+  if(ticking)return;ticking=true;
+  requestAnimationFrame(function(){ticking=false;measure();});
+},{passive:true});
+addEventListener('resize',function(){layout();measure();});
+
+layout();measure();label();
+/* let the first frame settle before any note can fire */
+requestAnimationFrame(function(){requestAnimationFrame(function(){silent=false;});});
+</script>
+</html>
