@@ -34,14 +34,21 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 .t2 p{margin:0;font-weight:600;font-size:64px;line-height:80px;letter-spacing:0;color:#000}
 .c p{text-align:center}
 .t2 p b{font-weight:600;color:var(--blue)}
+/* Threads hang behind the copy, so each line of these blocks carries a band of
+   the background colour. box-decoration-break clones it onto every wrapped
+   line, and the inline padding keeps the bands touching, leaving no gap for a
+   thread to show through between lines. */
+.shield p>span{background:#fff;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+               padding:5px 18px}
+.shield-blue p>span{background:var(--blue)}
 .cite{font-weight:400;font-size:20px;line-height:1;color:#000;left:30px;top:30px}
 
 /* ---- stars --------------------------------------------------------------*/
 #starLayer{left:0;top:0;width:1440px;height:970px}
 .star{position:absolute;width:101px;height:101px;left:0;top:0;will-change:transform}
-.star .pulse{position:absolute;inset:0;animation:pulse var(--dur) ease-in-out var(--delay) infinite}
+.star .spin{position:absolute;inset:0;animation:spin var(--dur) linear var(--delay) infinite}
 .star img{position:absolute;inset:0;width:101px;height:101px;image-rendering:pixelated}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes spin{to{transform:rotate(var(--turn))}}
 #bigstar{left:812px;width:349px;height:349px;will-change:transform}
 #bigstar img{width:349px;height:349px;image-rendering:pixelated;display:block}
 
@@ -107,11 +114,11 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
         <div class="brand" style="left:1050px;top:278px;width:217px"><div class="n">Copilot</div><div class="u">100M Bing Search</div></div>
       </div>
 
-      <div class="t2 c" id="tRemember" style="left:287px;top:405px;width:865px;height:160px">
-        <p>Do you remember the 2023,<br>where it all began?</p></div>
+      <div class="t2 c shield" id="tRemember" style="left:287px;top:405px;width:865px;height:160px">
+        <p><span>Do you remember the 2023,<br>where it all began?</span></p></div>
 
-      <div class="t2" id="tBlue" style="left:100px;top:100px;width:1120px;height:240px;color:#fff">
-        <p style="color:#fff">As AI becomes more capable,<br>people are increasingly concerned<br>about what it means for their jobs.</p></div>
+      <div class="t2 shield shield-blue" id="tBlue" style="left:100px;top:100px;width:1120px;height:240px;color:#fff">
+        <p style="color:#fff"><span>As AI becomes more capable,<br>people are increasingly concerned<br>about what it means for their jobs.</span></p></div>
 
       <div class="news" id="news">
         <img src="assets/news-fortune.png"   alt="Fortune: Ford's Jim Farley on AI and jobs"              style="left:843px;top:381px;width:521px;height:275px">
@@ -119,11 +126,11 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
         <img src="assets/news-investing.png" alt="Investing.com: Companies cutting jobs as investments shift toward AI" style="left:598px;top:616px;width:531px;height:314px">
       </div>
 
-      <div class="t2 c" id="tConcerned" style="left:323px;top:226px;width:793px;height:160px">
-        <p>But,<br>should we be concerned?</p></div>
+      <div class="t2 c shield" id="tConcerned" style="left:323px;top:226px;width:793px;height:160px">
+        <p><span>But,<br>should we be concerned?</span></p></div>
 
-      <div class="t2 c" id="tFirst" style="left:191px;top:288px;width:1056px;height:240px">
-        <p>First,<br>Is AI usage increasing?<br>How much has it been increasing?</p></div>
+      <div class="t2 c shield" id="tFirst" style="left:191px;top:288px;width:1056px;height:240px">
+        <p><span>First,<br>Is AI usage increasing?<br>How much has it been increasing?</span></p></div>
 
       <div class="cite" id="cite">Data from US Census Bureau</div>
 
@@ -147,7 +154,7 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
           Today, AI can automate workflows<br>and complete activities that<br>previously required human<br>involvement.</div>
       </div>
 
-      <div class="card" id="cardC" style="top:524px">
+      <div class="card" id="cardC" style="top:420px">
         <div class="title" style="font-size:64px;line-height:80px;letter-spacing:0">
           Shouldn&rsquo;t that be different case for<br>different industries?</div>
       </div>
@@ -160,7 +167,7 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 
 <script>
 'use strict';
-const W=1440, H=970, UNITS=15, BAND=240, CELL=4;   /* CELL = dither grain, to match Figma */
+const W=1440, H=970, UNITS=16, BAND=240, CELL=4;   /* CELL = dither grain, to match Figma */
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -193,9 +200,10 @@ const starLayer=$('starLayer'), stars=[];
 function makeStar(){
   const el=document.createElement('div');
   el.className='star';
-  el.style.setProperty('--dur',(2.2+Math.random()*2.6).toFixed(2)+'s');
-  el.style.setProperty('--delay',(-Math.random()*4).toFixed(2)+'s');
-  el.innerHTML='<div class="pulse">'+
+  el.style.setProperty('--dur',(17+Math.random()*18).toFixed(1)+'s');
+  el.style.setProperty('--delay',(-Math.random()*30).toFixed(1)+'s');
+  el.style.setProperty('--turn',Math.random()<.5?'360deg':'-360deg');
+  el.innerHTML='<div class="spin">'+
     '<img class="sb" src="assets/star-sm-blue.png" alt="">'+
     '<img class="sw" src="assets/star-sm-white.png" alt="" style="opacity:0">'+
     '</div>';
@@ -323,18 +331,18 @@ function apply(p){
 
   /* ---- the four stars: settle, hold, then drift down ---- */
   const lock=ease(seg(p,0,1)), desc=ease(seg(p,5.15,6.00));
-  const dim =1-.78*band(p,2.50,2.85,3.30,3.60);   /* fade under the question */
+  const dim =1-.78*band(p,2.30,2.52,3.55,3.75);   /* fade under the question */
 
   /* ---- the bowl rises, then carries everything up at the end ---- */
-  let bowlTop=lerp(1140,673,ease(seg(p,11.25,11.60)));
-  bowlTop=lerp(bowlTop,6,ease(seg(p,13.45,13.90)));
+  let bowlTop=lerp(1140,673,ease(seg(p,11.62,11.95)));
+  bowlTop=lerp(bowlTop,6,ease(seg(p,14.55,14.95)));
   const bowlOff=bowlTop-673;
   bowlPath.setAttribute('d','M0,'+bowlTop.toFixed(1)+' A720,239 0 0,0 1440,'+bowlTop.toFixed(1)+
                             ' L1440,'+H+' L0,'+H+' Z');
 
   /* ---- threads grow upward out of a fixed star ---- */
-  const gA=ease(seg(p,3.25,3.95)), gB=ease(seg(p,3.95,4.85));
-  const thrOp=band(p,3.20,3.50,11.25,11.55);
+  const gA=ease(seg(p,3.40,4.00)), gB=ease(seg(p,4.00,4.85));
+  const thrOp=band(p,3.35,3.60,11.64,11.86);
   thrBlue.style.opacity=thrWhite.style.opacity=thrOp;
 
   let rang=0;
@@ -354,12 +362,12 @@ function apply(p){
     lw.style.opacity=inv; lb.style.opacity=1-inv;
 
     /* star: hangs, then drops into the bowl */
-    const d=bounce(seg(p,11.45+i*.05,11.85+i*.05));
+    const d=bounce(seg(p,11.90+i*.045,12.30+i*.045));
     const x=lerp(s.x,s.bx,Math.min(1,d*1.5));
     const y=lerp(baseY,s.by+bowlOff,d);
     placeStar(stars[i],x,y,blueAt(y+50),dim);
 
-    const dp=seg(p,11.45+i*.05,11.85+i*.05);
+    const dp=seg(p,11.90+i*.045,12.30+i*.045);
     if(dp>=IMPACT&&!stars[i].rung){stars[i].rung=true;if(rang++<3)ting(i);}
     else if(dp<IMPACT-.02)stars[i].rung=false;
   }
@@ -367,33 +375,33 @@ function apply(p){
   /* ---- the six extra stars drop in from above the frame ---- */
   for(let i=0;i<EXTRA.length;i++){
     const s=stars[4+i],[bx,by]=EXTRA[i];
-    const a=12.45+i*.04, b=12.80+i*.04;
+    const a=13.05+i*.035, b=13.40+i*.035;
     const dp=seg(p,a,b), d=bounce(dp);
     const y=lerp(-140,by+bowlOff,d);
-    placeStar(s,bx,y,blueAt(y+50),p>12.40?1:0);
+    placeStar(s,bx,y,blueAt(y+50),p>13.00?1:0);
     if(dp>=IMPACT&&!s.rung){s.rung=true;if(rang++<3)ting(4+i);}
     else if(dp<IMPACT-.02)s.rung=false;
   }
 
   /* ---- copy ---- */
-  tRemember.style.opacity =band(p, 2.50, 2.85,  3.30, 3.60);
-  cardA.style.opacity     =band(p, 5.55, 5.90,  6.55, 6.90);
-  cardB.style.opacity     =band(p, 6.60, 6.95,  7.55, 7.90);
-  tBlue.style.opacity     =band(p, 7.60, 7.95,  9.20, 9.50);
-  news.style.opacity      =band(p, 8.45, 8.80,  9.20, 9.50);
-  tConcerned.style.opacity=band(p, 9.65, 9.95, 10.55,10.85);
-  tFirst.style.opacity    =band(p,10.60,10.95, 11.25,11.55);
-  cite.style.opacity      =band(p,11.70,12.00, 13.50,13.80);
-  t2023.style.opacity     =band(p,11.70,12.00, 12.55,12.90);
-  t2025.style.opacity     =band(p,12.70,13.00, 13.40,13.75);
-  cardC.style.opacity     =seg(p,13.70,14.00);
+  tRemember.style.opacity =band(p, 2.30, 2.52,  3.55, 3.75);
+  cardA.style.opacity     =band(p, 5.35, 5.57,  6.72, 6.90);
+  cardB.style.opacity     =band(p, 6.80, 7.00,  7.78, 7.96);
+  tBlue.style.opacity     =band(p, 7.85, 8.03,  9.25, 9.45);
+  news.style.opacity      =band(p, 8.30, 8.55,  9.25, 9.45);
+  tConcerned.style.opacity=band(p, 9.55, 9.75, 10.70,10.88);
+  tFirst.style.opacity    =band(p,10.82,11.00, 11.70,11.88);
+  cite.style.opacity      =band(p,11.95,12.15, 14.55,14.73);
+  t2023.style.opacity     =band(p,12.05,12.28, 13.15,13.33);
+  t2025.style.opacity     =band(p,13.30,13.50, 14.55,14.73);
+  cardC.style.opacity     =seg(p,14.75,14.98);
 
-  n2023.textContent=(3.7*ease(seg(p,11.70,12.00))).toFixed(1)+'%';
-  n2025.textContent=Math.round(10*ease(seg(p,12.70,13.05)))+'%';
+  n2023.textContent=(3.7*ease(seg(p,12.05,12.50))).toFixed(1)+'%';
+  n2025.textContent=Math.round(10*ease(seg(p,13.30,13.75)))+'%';
 
   /* staggered reveals run on their own clock, not on scroll distance */
-  brands.classList.toggle('on',p>4.30&&p<5.40);
-  news.classList.toggle('on',p>8.45&&p<9.50);
+  brands.classList.toggle('on',p>4.25&&p<5.45);
+  news.classList.toggle('on',p>8.30&&p<9.50);
 }
 
 /* ------------------------------------------------------------------ drive */
