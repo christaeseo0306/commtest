@@ -121,15 +121,6 @@ const band=(p,a,b,c,d)=>Math.min(seg(p,a,b),1-seg(p,c,d));
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;              /* inOutQuad */
 const easeOut=t=>1-Math.pow(1-t,3);
 const easeIn=t=>t*t;
-function bounce(x){                                           /* easeOutBounce */
-  const n=7.5625,d=2.75;
-  if(x<1/d)return n*x*x;
-  if(x<2/d)return n*(x-=1.5/d)*x+.75;
-  if(x<2.5/d)return n*(x-=2.25/d)*x+.9375;
-  return n*(x-=2.625/d)*x+.984375;
-}
-const IMPACT=1/2.75;                     /* where easeOutBounce first lands */
-
 /* one star's own drop inside a run of them, so they land in sequence */
 function dropIn(p,a,b,ord,tot,ramp){
   const step=tot>1?((b-a)-ramp)/(tot-1):0, s=a+step*ord;
@@ -306,7 +297,7 @@ const rows=ROWS.map(function(r,i){
 });
 tbl.appendChild(slayer);                         /* above every row */
 const OFFR=1620;                                 /* where a star comes in from */
-const ARC=30;                                    /* how far above its slot it arrives */
+const LANDED=.92;                                /* far enough in to count as arrived */
 
 /* ---- scenes -----------------------------------------------------------
    Scroll no longer drives the motion directly; it only says which scene you
@@ -431,24 +422,21 @@ function frame(p){
         const yel=stag(p,8.30,8.80,r.r25,rows.length,.5);
         s.src=yel>.5?'assets/star-sm-yellow.png':'assets/star-sm-white.png';
       }
-      /* It flies in from the right and arrives a little above its slot, then
-         settles into it with the same bounce the stars land on the bowl with
-         in the intro. */
-      const rest=rowTop+(ROWH-size)/2;
-      y=rest-ARC*(1-bounce(inn));
+      /* straight in from the right, slowing as it reaches its slot */
+      y=rowTop+(ROWH-size)/2;
       s.style.width=s.style.height=size.toFixed(2)+'px';
       s.style.opacity=op.toFixed(3);
       s.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
     }
 
-    /* one ting per row, struck as the row's last star first hits */
+    /* one ting per row, struck as the row's last star arrives */
     const d23=dropIn(p,4.20,5.50,r.o23+r.n23-1,TOT23,.07);
     const nAdd=r.n25-r.n23;
     const d25=nAdd>0?dropIn(p,6.60,7.80,r.o25+nAdd-1,TOT25,.05):0;
-    if(d23>=IMPACT && !(r.rung&1)){r.rung|=1;if(!jump)ting(r.r23,.05);}
-    if(d23<IMPACT-.05)r.rung&=~1;
-    if(d25>=IMPACT && !(r.rung&2)){r.rung|=2;if(!jump)ting(r.r25,.05);}
-    if(d25<IMPACT-.05)r.rung&=~2;
+    if(d23>=LANDED && !(r.rung&1)){r.rung|=1;if(!jump)ting(r.r23,.05);}
+    if(d23<LANDED-.05)r.rung&=~1;
+    if(d25>=LANDED && !(r.rung&2)){r.rung|=2;if(!jump)ting(r.r25,.05);}
+    if(d25<LANDED-.05)r.rung&=~2;
   }
 }
 
