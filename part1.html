@@ -72,6 +72,12 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 #part1 .pct{position:absolute;right:30px;top:0;height:54.13px;display:flex;
             align-items:center;font-family:'Anonymous Pro',monospace;font-size:20px;
             color:var(--yellow);opacity:0}
+/* Every star lives in one layer above the rows, so a falling star drops
+   THROUGH the rows above its own instead of being clipped by them.  The
+   layer is clipped to the table body: a star appears from under the header
+   and vanishes behind the label column on its way out. */
+#part1 .slayer{position:absolute;left:0;top:0;width:1440px;height:970px;
+               clip-path:inset(158px 0 0 420px)}
 #part1 .tstar{position:absolute;top:0;left:0;will-change:transform;
               image-rendering:pixelated}
 </style>
@@ -115,6 +121,20 @@ const band=(p,a,b,c,d)=>Math.min(seg(p,a,b),1-seg(p,c,d));
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;              /* inOutQuad */
 const easeOut=t=>1-Math.pow(1-t,3);
 const easeIn=t=>t*t;
+function bounce(x){                                           /* easeOutBounce */
+  const n=7.5625,d=2.75;
+  if(x<1/d)return n*x*x;
+  if(x<2/d)return n*(x-=1.5/d)*x+.75;
+  if(x<2.5/d)return n*(x-=2.25/d)*x+.9375;
+  return n*(x-=2.625/d)*x+.984375;
+}
+const IMPACT=1/2.75;                     /* where easeOutBounce first lands */
+
+/* one star's own drop inside a run of them, so they land in sequence */
+function dropIn(p,a,b,ord,tot,ramp){
+  const step=tot>1?((b-a)-ramp)/(tot-1):0, s=a+step*ord;
+  return seg(p,s,s+ramp);
+}
 
 /* one item's own ramp inside a staggered window */
 function stag(p,a,b,i,n,frac){
@@ -203,7 +223,7 @@ const SX=420;                                   /* where the star area starts */
 const L23={x0:36.8,  pitch:64, size:46.22};     /* 2023 table, straight from Figma */
 const L25={x0:38.2,  pitch:33, size:27.73};     /* 2025 table */
 const LG ={x0:33.7,  pitch:53, size:46.22};     /* growth table */
-const OFFR=1620, OFFL=-240;                     /* off-stage right / left */
+const OFFL=-240;                                /* where a star that is leaving goes */
 
 /* ---- connecting scenes ------------------------------------------------ */
 const RIM=[[208,83],[309,106],[410,134],[524,135],[650,135],
@@ -242,6 +262,23 @@ const cstars=RIM.map(function(r){
   return d;
 });
 
+/* Where each star sits in the order the table is filled: all of the first
+   row's stars, then the second row's, and so on down the table as it is
+   currently sorted.  Each phase has its own running order because the rows
+   are in a different order by then. */
+const byR23=[],byR25=[];
+ROWS.forEach(function(r){byR23[r[R23]]=r;byR25[r[R25]]=r;});
+const base23=[],base25=[];
+let acc=0;
+for(let i=0;i<ROWS.length;i++){base23[i]=acc;acc+=byR23[i][N23];}
+const TOT23=acc;
+acc=0;
+for(let i=0;i<ROWS.length;i++){base25[i]=acc;acc+=byR25[i][N25]-byR25[i][N23];}
+const TOT25=acc;
+
+const slayer=document.createElement('div');
+slayer.className='slayer';
+
 const rows=ROWS.map(function(r,i){
   const el=document.createElement('div');
   el.className='row';
@@ -259,14 +296,16 @@ const rows=ROWS.map(function(r,i){
     s.className='tstar';
     s.src='assets/star-sm-white.png';
     s.alt='';
-    el.appendChild(s);
+    slayer.appendChild(s);
     stars.push(s);
   }
   tbl.appendChild(el);
   return {el:el,pct:pct,stars:stars,
-          n23:r[N23],n25:r[N25],r23:r[R23],r25:r[R25],rG:r[RG],rung:0};
+          n23:r[N23],n25:r[N25],r23:r[R23],r25:r[R25],rG:r[RG],
+          o23:base23[r[R23]],o25:base25[r[R25]],rung:0};
 });
-const MAXN=Math.max.apply(null,ROWS.map(r=>r[N25]));
+tbl.appendChild(slayer);                         /* above every row */
+const FALL=140;                                  /* how far a star falls in */
 
 /* ---- timeline --------------------------------------------------------- */
 let P=0;
@@ -330,49 +369,52 @@ function frame(p){
   for(let i=0;i<rows.length;i++){
     const r=rows[i];
     const rank=lerp(lerp(r.r23,r.r25,m1),r.rG,m2);
-    r.el.style.transform='translateY('+(HEAD+ROWH*rank).toFixed(2)+'px)';
+    const rowTop=HEAD+ROWH*rank;
+    r.el.style.transform='translateY('+rowTop.toFixed(2)+'px)';
     r.pct.style.opacity=seg(p,9.75,10.15).toFixed(3);
 
-    /* this row's rank decides when it is reached, so the build always runs
-       down the table as it is currently sorted */
-    const rk23=r.r23, rk25=r.r25;
     for(let k=0;k<r.stars.length;k++){
       const s=r.stars[k];
-      let x,size,op;
+      let x,y,size,op,inn;
       if(k<r.n23){
-        /* a 2023 star: flies in, shrinks into the 2025 row, then leaves left */
-        const inn=stag(p,4.20,5.50,rk23+ k/(MAXN*2), rows.length+ .5, .45);
-        const out=stag(p,8.60,9.15,rk25,rows.length,.5);
-        const bx=lerp(SX+K*(L23.x0+L23.pitch*k), SX+K*(L25.x0+L25.pitch*k), m1);
-        x=lerp(lerp(OFFR,bx,easeOut(inn)), OFFL, easeIn(out));
+        /* a 2023 star: drops into place, shrinks into the 2025 row when the
+           table re-sorts, then leaves to the left behind the label column */
+        inn=dropIn(p,4.20,5.50,r.o23+k,TOT23,.12);
+        const out=stag(p,8.60,9.15,r.r25,rows.length,.5);
         size=K*lerp(L23.size,L25.size,m1);
-        op=(inn>0?1:0)*(1-out);
+        x=lerp(SX+K*(L23.x0+L23.pitch*k), SX+K*(L25.x0+L25.pitch*k), m1);
+        x=lerp(x,OFFL,easeIn(out));
+        op=clamp(inn/.15,0,1)*(1-out);
       }else{
-        /* a star 2025 added: flies in later, turns yellow, then re-lays out
-           as the growth table once the white ones have gone */
+        /* a star 2025 added: drops in later, turns yellow, then slides left
+           into the growth table once the white ones have gone */
         const j=k-r.n23;
-        const inn=stag(p,6.60,7.80,rk25+ k/(MAXN*2), rows.length+ .5, .45);
-        const bx=lerp(SX+K*(L25.x0+L25.pitch*k), SX+K*(LG.x0+LG.pitch*j), m2);
-        x=lerp(OFFR,bx,easeOut(inn));
+        inn=dropIn(p,6.60,7.80,r.o25+j,TOT25,.10);
         size=K*lerp(L25.size,LG.size,m2);
-        op=inn>0?1:0;
-        const yel=stag(p,8.30,8.80,rk25,rows.length,.5);
+        x=lerp(SX+K*(L25.x0+L25.pitch*k), SX+K*(LG.x0+LG.pitch*j), m2);
+        op=clamp(inn/.15,0,1);
+        const yel=stag(p,8.30,8.80,r.r25,rows.length,.5);
         s.src=yel>.5?'assets/star-sm-yellow.png':'assets/star-sm-white.png';
       }
+      /* It falls from FALL above its slot and bounces on landing — the same
+         bounce the stars land on the bowl with in the intro.  The short fade
+         over the first part of the drop keeps it from popping into being
+         halfway up the table. */
+      const rest=rowTop+(ROWH-size)/2;
+      y=lerp(rest-FALL,rest,bounce(inn));
       s.style.width=s.style.height=size.toFixed(2)+'px';
       s.style.opacity=op.toFixed(3);
-      s.style.transform='translate('+x.toFixed(1)+'px,'+((ROWH-size)/2).toFixed(2)+'px)';
+      s.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
     }
 
-    /* one ting per row, as its last star lands */
-    const last=r.stars.length-1;
-    const done23=stag(p,4.20,5.50,rk23+(r.n23-1)/(MAXN*2),rows.length+.5,.45);
-    const done25=stag(p,6.60,7.80,rk25+last/(MAXN*2),rows.length+.5,.45);
-    const want=(done23>.985?1:0)+(done25>.985?2:0);
-    if(want&1 && !(r.rung&1)){r.rung|=1;ting(r.r23,.05);}
-    if(!(done23>.9))r.rung&=~1;
-    if(want&2 && !(r.rung&2)){r.rung|=2;ting(r.r25,.05);}
-    if(!(done25>.9))r.rung&=~2;
+    /* one ting per row, struck as the row's last star first hits */
+    const d23=dropIn(p,4.20,5.50,r.o23+r.n23-1,TOT23,.12);
+    const nAdd=r.n25-r.n23;
+    const d25=nAdd>0?dropIn(p,6.60,7.80,r.o25+nAdd-1,TOT25,.10):0;
+    if(d23>=IMPACT && !(r.rung&1)){r.rung|=1;ting(r.r23,.05);}
+    if(d23<IMPACT-.03)r.rung&=~1;
+    if(d25>=IMPACT && !(r.rung&2)){r.rung|=2;ting(r.r25,.05);}
+    if(d25<IMPACT-.03)r.rung&=~2;
   }
 }
 
