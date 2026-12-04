@@ -97,15 +97,19 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
              font-size:64px;line-height:80px;color:var(--blue);opacity:0}
 #part1 .jleg{position:absolute;right:30px;top:78.5px;transform:translateY(-50%);
              display:flex;gap:8px;align-items:center;opacity:0}
+#part1 .jlegpair{position:absolute;right:30px;top:78.5px;transform:translateY(-50%);
+                 display:flex;gap:24px;align-items:center}
+#part1 .jlegpair .jleg{position:static;right:auto;top:auto;transform:none}
 #part1 .jleg span{font-size:15px;color:#000;white-space:nowrap}
-#part1 .jleg2 span{font-family:'Anonymous Pro',monospace}
+#part1 .jleg2 span,#part1 .jleg3 span{font-family:'Anonymous Pro',monospace}
 #part1 .sw1{position:relative;flex:none;width:20px;height:20px;background:#1a2b78}
 #part1 .sw1::after{content:'';position:absolute;left:5px;top:5px;width:10px;height:10px;
                    background:#a9c8ff}
 #part1 .sw2{position:relative;flex:none;width:28px;height:12px;background:#22379a}
-#part1 .sw2::after{content:'';position:absolute;left:4px;top:2px;width:20px;height:8px;
-                   background:linear-gradient(90deg,#ffd21f 0 8px,transparent 8px 12px,
-                                                    #ffd21f 12px 20px)}
+#part1 .sw2::after{content:'';position:absolute;left:4px;top:2px;width:6px;height:8px;
+                   background:var(--win);box-shadow:12px 0 0 var(--win)}
+#part1 .jleg2 .sw2{--win:#ffd21f}
+#part1 .jleg3 .sw2{--win:#f0383b}
 #part1 .jplot{position:absolute;left:0;top:0;width:1440px;height:970px}
 #part1 .grid{position:absolute;left:122.565px;width:1256px;height:1px;background:#ccc}
 #part1 .jtick{position:absolute;left:0;width:114.565px;text-align:right;font-size:15px;
@@ -182,7 +186,10 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
           <div class="jttl">Job Employment in 2025</div>
         </div>
         <div class="jleg jleg1"><i class="sw1"></i><span>light on = jobs</span></div>
-        <div class="jleg jleg2"><i class="sw2"></i><span>windows lit = jobs added</span></div>
+        <div class="jlegpair">
+          <div class="jleg jleg2"><i class="sw2"></i><span>windows lit = jobs added</span></div>
+          <div class="jleg jleg3"><i class="sw2"></i><span>windows red = jobs lost</span></div>
+        </div>
       </div>
       <div class="jplot"></div>
       <div class="jcard"><div>But, can you tell there are<br>correlation?</div></div>
@@ -547,6 +554,8 @@ function jframe(p){
   jtitle(1, 14.75,15.10,  99,99);
   jlegs[0].style.opacity=band(p,11.95,12.35,14.60,14.95).toFixed(3);
   jlegs[1].style.opacity=seg(p,14.75,15.10).toFixed(3);
+  /* the red key arrives with the trades that are shrinking (scene 13) */
+  jlegs[2].style.opacity=seg(p,17.15,17.55).toFixed(3);
 
   /* --- the chart leaves, the closing card arrives ----------------------- */
   const bye=ease(seg(p,19.45,20.05));
