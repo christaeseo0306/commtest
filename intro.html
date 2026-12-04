@@ -20,9 +20,11 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 .pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;
      align-items:center;justify-content:center}
 .stage{position:relative;width:1440px;height:970px;flex:none;overflow:hidden;
-       transform-origin:center center;background:#fff}
+       transform-origin:center center}
 .stage>*{position:absolute}
-#sweep{left:0;top:0;width:1440px;height:970px}
+/* the background spans the window, not the stage, so a window of a different
+   shape than 1440x970 does not show bars beside the blue scenes */
+#sweep{position:absolute;inset:0;width:100%;height:100%}
 #bowl,#threads{left:0;top:0;width:1440px;height:970px;overflow:visible}
 
 /* ---- type ---------------------------------------------------------------*/
@@ -83,9 +85,8 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 
 <div class="track" id="track">
   <div class="pin">
+    <canvas id="sweep"></canvas>
     <div class="stage" id="stage">
-
-      <canvas id="sweep" width="1440" height="970"></canvas>
 
       <svg id="bowl" viewBox="0 0 1440 970" fill="none"><path id="bowlPath" fill="#0052fe"/></svg>
 
@@ -227,29 +228,31 @@ const BAYER=[[0,32,8,40,2,34,10,42],[48,16,56,24,50,18,58,26],
              [12,44,4,36,14,46,6,38],[60,28,52,20,62,30,54,22],
              [3,35,11,43,1,33,9,41],[51,19,59,27,49,17,57,25],
              [15,47,7,39,13,45,5,37],[63,31,55,23,61,29,53,21]];
-function makeBand(r,g,b){
-  const c=document.createElement('canvas');c.width=W;c.height=BAND;
-  const x=c.getContext('2d'),img=x.createImageData(W,BAND),d=img.data;
+function makeBand(w,r,g,b){
+  const c=document.createElement('canvas');c.width=w;c.height=BAND;
+  const x=c.getContext('2d'),img=x.createImageData(w,BAND),d=img.data;
   for(let y=0;y<BAND;y++){
     const t=y/BAND;
-    for(let px=0;px<W;px++){
+    for(let px=0;px<w;px++){
       if((BAYER[(y/CELL|0)&7][(px/CELL|0)&7]+.5)/64 < t){
-        const i=(y*W+px)*4; d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255;
+        const i=(y*w+px)*4; d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255;
       }
     }
   }
   x.putImageData(img,0,0);return c;
 }
-const bandBlue=makeBand(0,82,254), bandWhite=makeBand(255,255,255);
+let bandBlue,bandWhite,sc=1,oy=0;              /* sc/oy: stage scale and letterbox offset */
+function buildBands(w){bandBlue=makeBand(w,0,82,254);bandWhite=makeBand(w,255,255,255);}
 
 function paintSweep(baseBlue,front){
+  const vw=sweep.width,vh=sweep.height;
   sctx.fillStyle=baseBlue?'#0052fe':'#ffffff';
-  sctx.fillRect(0,0,W,H);
+  sctx.fillRect(0,0,vw,vh);
   const f=Math.round(front);
-  if(f<H){
+  if(f<vh){
     sctx.fillStyle=baseBlue?'#ffffff':'#0052fe';
     const solid=f+BAND;
-    if(solid<H)sctx.fillRect(0,solid,W,H-solid);
+    if(solid<vh)sctx.fillRect(0,solid,vw,vh-solid);
     sctx.drawImage(baseBlue?bandWhite:bandBlue,0,f);
   }
 }
@@ -307,9 +310,10 @@ function apply(p){
   /* ---- background: blue floods in, then white takes it back ---- */
   const phaseA = p<9.35;
   const level  = phaseA ? seg(p,5.15,5.80) : seg(p,9.35,9.90);
-  const front  = H - level*(H+BAND);
+  const front  = sweep.height - level*(sweep.height+BAND);
   paintSweep(!phaseA,front);
-  const blueAt = y => {const k=clamp((y-front)/BAND,0,1);return phaseA?k:1-k;};
+  /* stage y -> window y, so each star flips exactly as the edge crosses it */
+  const blueAt = y => {const k=clamp((oy+y*sc-front)/BAND,0,1);return phaseA?k:1-k;};
 
   /* ---- hero headline + big star scroll away, stars stay ---- */
   const heroY = p<1 ? lerp(123,-251,ease(seg(p,0,1)))
@@ -394,8 +398,11 @@ function apply(p){
 
 /* ------------------------------------------------------------------ drive */
 function layout(){
-  const s=Math.min(innerWidth/W,innerHeight/H);
-  stage.style.transform='scale('+s+')';
+  sc=Math.min(innerWidth/W,innerHeight/H);
+  oy=(innerHeight-H*sc)/2;
+  stage.style.transform='scale('+sc+')';
+  sweep.width=innerWidth; sweep.height=innerHeight;
+  buildBands(innerWidth);
   track.style.height=(UNITS*innerHeight+innerHeight)+'px';
 }
 function measure(){
