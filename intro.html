@@ -46,7 +46,9 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 /* ---- stars --------------------------------------------------------------*/
 #starLayer{left:0;top:0;width:1440px;height:970px}
 .star{position:absolute;width:101px;height:101px;left:0;top:0;will-change:transform}
-.star .spin{position:absolute;inset:0;animation:spin var(--dur) linear var(--delay) infinite}
+.star .spin{position:absolute;inset:0;animation:spin var(--dur) linear var(--delay) infinite;
+            animation-play-state:paused}
+#starLayer.spinning .spin{animation-play-state:running}
 .star img{position:absolute;inset:0;width:101px;height:101px;image-rendering:pixelated}
 @keyframes spin{to{transform:rotate(var(--turn))}}
 #bigstar{left:812px;width:349px;height:349px;will-change:transform}
@@ -195,6 +197,7 @@ const SMALL=[
 const EXTRA=[[208,750],[410,801],[650,802],[891,802],[1119,751],[1246,701]];
 const THREAD_TOP=[-31,-31,-47,-120];     /* where each thread stops growing */
 const GAP=38;                            /* thread stops short of the star  */
+const SPIN_AT=3.55;                      /* stars start turning after "2023" copy */
 
 const starLayer=$('starLayer'), stars=[];
 function makeStar(){
@@ -382,6 +385,8 @@ function apply(p){
     if(dp>=IMPACT&&!s.rung){s.rung=true;if(rang++<3)ting(4+i);}
     else if(dp<IMPACT-.02)s.rung=false;
   }
+
+  starLayer.classList.toggle('spinning',p>SPIN_AT);
 
   /* ---- copy ---- */
   tRemember.style.opacity =band(p, 2.30, 2.52,  3.55, 3.75);
