@@ -92,6 +92,10 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 #part2 .pill{position:absolute;padding:5px 11px;border:1px solid var(--blue);
              border-radius:40px;background:#fff;white-space:nowrap;
              font-size:13.5px;line-height:16px;color:#333}
+/* a tag grows away from the dot it belongs to, never over it */
+#part2 .pill.sL{transform-origin:100% 50%}
+#part2 .pill.sR{transform-origin:0 50%}
+#part2 .pill.sC{transform-origin:50% 50%}
 
 /* --- the closing copy -------------------------------------------------- */
 #part2 .panel{position:absolute;width:500px;display:flex;flex-direction:column;
@@ -149,6 +153,8 @@ function stag(p,a,b,i,n,frac){
   return seg(p,s,s+hold);
 }
 const px=v=>v.toFixed(2)+'px';
+/* lands past its mark and settles back, so a dot arrives rather than appears */
+const backOut=t=>{const k=2.4,s=t-1;return 1+(k+1)*s*s*s+k*s*s;};
 
 /* ======================================================================
    PART 2 — "Comparison"
@@ -189,6 +195,9 @@ const N=IND.length;
 /* left-to-right order, so every sweep reads with the AI axis */
 const ORD=IND.map((r,i)=>i).sort((a,b)=>IND[a][1]-IND[b][1]);
 const RANK=[]; ORD.forEach((i,k)=>RANK[i]=k);
+/* top of the plot downwards, for the name tags */
+const YRANK=[]; IND.map((r,i)=>i).sort((a,b)=>IND[b][2]-IND[a][2])
+                                 .forEach((i,k)=>YRANK[i]=k);
 
 /* ---- the building, as one lump of markup reused at four sizes --------- */
 const BART='<i class="b-ant"></i><i class="b-up"></i><i class="b-bod"></i>'+
@@ -218,18 +227,20 @@ q('.row').innerHTML=IND.map(r=>
   ';top:'+px(STARY-12)+'">').join('');
 q('.glyphs').innerHTML=IND.map(()=>'<div class="glyph">'+building(18)+'</div>').join('');
 
+const ANCH={L :[-12,  0,'translate(-100%,-50%)','sL'],
+            R :[ 12,  0,'translate(0,-50%)',     'sR'],
+            U :[  0,-25,'translate(-50%,-50%)',  'sC'],
+            D :[  0, 25,'translate(-50%,-50%)',  'sC'],
+            DR:[ 17, 25,'translate(-100%,-50%)', 'sL']};
+const PBASE=IND.map(r=>ANCH[r[3]][2]);
+const GROW=IND.map(()=>0);          /* how far each dot has popped in */
 q('.plot').innerHTML=IND.map(function(r,i){
-  const cx=AX(r[1]), cy=AY(r[2]), s=r[3];
-  let pos;
-  if(s==='L')       pos='left:'+px(cx-12)+';top:'+px(cy)+';transform:translate(-100%,-50%)';
-  else if(s==='R')  pos='left:'+px(cx+12)+';top:'+px(cy)+';transform:translate(0,-50%)';
-  else if(s==='U')  pos='left:'+px(cx)+';top:'+px(cy-25)+';transform:translate(-50%,-50%)';
-  else if(s==='D')  pos='left:'+px(cx)+';top:'+px(cy+25)+';transform:translate(-50%,-50%)';
-  else              pos='left:'+px(cx+17)+';top:'+px(cy+25)+';transform:translate(-100%,-50%)';
+  const cx=AX(r[1]), cy=AY(r[2]), a=ANCH[r[3]];
+  const pos='left:'+px(cx+a[0])+';top:'+px(cy+a[1])+';transform:'+a[2];
   return '<div class="lv" style="left:'+px(cx)+'"></div>'+
          '<div class="lh '+(r[2]<0?'neg':'pos')+'" style="left:88px;top:'+px(cy)+'"></div>'+
          '<div class="dot" style="left:'+px(cx)+';top:'+px(cy)+'"><u></u></div>'+
-         '<div class="pill" style="'+pos+'">'+r[0]+'</div>';
+         '<div class="pill '+a[3]+'" style="'+pos+'">'+r[0]+'</div>';
 }).join('');
 const lv=[].slice.call(sec.querySelectorAll('.lv'));
 const lh=[].slice.call(sec.querySelectorAll('.lh'));
@@ -303,15 +314,20 @@ const aiside=q('.aiside'), jobside=q('.jobside'), row=q('.row'), glyphL=q('.glyp
    itself on its own clock.  B is the timeline span of each scene, D how
    long it takes in seconds — here the two are the same units, so the
    timeline reads as seconds of story.                                   */
-const B=[0, 0, 1.6, 3.0, 4.8, 6.2, 8.8, 11.2, 14.0,
+const B=[0, 0.8, 1.6, 3.0, 4.8, 6.2, 8.8, 11.2, 14.0,
          16.0, 17.4, 18.8, 20.2, 21.6, 23.0, 24.4, 26.2];
 const D=[0, 1.6, 1.4, 1.8, 1.4, 2.6, 2.4, 2.8, 2.0,
          1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.8];
 const NST=D.length;
 const T=[16.0,17.4,18.8,20.2,21.6,23.0,24.4];   /* when each panel opens */
-let stage=-1, t0=0, lastP=-1;
+/* the three opening scenes answer the wheel directly: the two icons rise and
+   settle in the middle exactly as far as the reader has scrolled.  Every
+   scene after that plays itself on its own clock, as the other parts do. */
+const BYHAND=[1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0];
+let stage=-1, t0=0, lastP=-1, frac=0;
 
 function locate(f01){
+  frac=f01;
   const f=f01*NST;
   let k=stage;
   if(stage<0)            k=clamp(Math.floor(f),0,NST-1);
@@ -321,6 +337,7 @@ function locate(f01){
 }
 function cap(){
   if(stage<0)return null;
+  if(BYHAND[stage])return Math.min(1,(stage+1.20)/NST);  /* nothing to wait for */
   const ms=D[stage]*1000;
   const done=!(ms>0)||(performance.now()-t0)>=ms;
   return Math.min(1,(stage+(done?1.20:1.03))/NST);
@@ -328,7 +345,9 @@ function cap(){
 function invalidate(){lastP=-1;}
 function tick(now){
   if(stage<0)return;
-  const ms=D[stage]*1000, u=ms>0?clamp((now-t0)/ms,0,1):1;
+  let u;
+  if(BYHAND[stage]) u=clamp(frac*NST-stage,0,1);
+  else{const ms=D[stage]*1000; u=ms>0?clamp((now-t0)/ms,0,1):1;}
   const p=lerp(B[stage],B[stage+1],u);
   if(p!==lastP){lastP=p;frame(p);}
 }
@@ -384,29 +403,32 @@ function frame(p){
   glyphL.style.opacity=gone.toFixed(3);
   for(let i=0;i<N;i++){
     const d=easeOut(stag(p,6.3,8.6,RANK[i],N,.35));
-    stars[i].style.opacity=d.toFixed(3);
-    stars[i].style.transform='translateY('+px((1-d)*-46)+')';
+    stars[i].style.opacity=clamp(d*2.2,0,1).toFixed(3);
+    stars[i].style.transform='translateY('+px((1-d)*-72)+') scale('+lerp(3,1,d).toFixed(3)+')';
   }
   /* --- fifteen buildings climb the jobs axis --------------------------- */
   for(let i=0;i<N;i++){
     const c=ease(stag(p,8.9,11.1,RANK[i],N,.40));
     const cy=lerp(PY0,AY(IND[i][2]),c);
     glyphs[i].style.top=px(cy-10.385);
-    glyphs[i].style.opacity=clamp(c*4,0,1).toFixed(3);
+    glyphs[i].style.opacity=clamp(c*3,0,1).toFixed(3);
+    glyphs[i].style.transform='scale('+lerp(3.2,1,easeOut(c)).toFixed(3)+')';
   }
 
   /* --- the guides run out from both axes and make the dot where they meet */
+  const GA=11.35, GB=13.35, GHOLD=(GB-GA)*.35, GSTEP=((GB-GA)-GHOLD)/(N-1);
   for(let i=0;i<N;i++){
     const cx=AX(IND[i][1]), cy=AY(IND[i][2]);
-    const g=ease(stag(p,11.3,13.7,RANK[i],N,.38));
+    const s0=GA+GSTEP*RANK[i];                  /* this row's own window */
+    const g=ease(seg(p,s0,s0+GHOLD));
     const fade=1-seg(p,14.0,15.0);
     lv[i].style.top=px(STARY-(STARY-cy)*g);
     lv[i].style.height=px((STARY-cy)*g);
     lv[i].style.opacity=fade.toFixed(3);
     lh[i].style.width=px((cx-PX0)*g);
     lh[i].style.opacity=fade.toFixed(3);
-    const grow=easeOut(seg(g,.93,1));
-    dots[i].style.transform='translate(-50%,-50%) scale('+grow.toFixed(3)+')';
+    /* only once both guides have reached the crossing does the dot arrive */
+    GROW[i]=backOut(seg(p,s0+GHOLD,s0+GHOLD+.45));
   }
 
   /* --- the name tags settle, then the assumptions pick rows out -------- */
@@ -421,8 +443,13 @@ function frame(p){
     }
     dots[i].style.opacity=op.toFixed(3);
     marks[i].style.opacity=mk.toFixed(3);
-    const s=stag(p,14.1,15.8,RANK[i],N,.45);
+    /* a tag an assumption is pointing at steps forward, dot and all */
+    let g=1;
+    if(k>=0)g=lerp(k>0?(LIT[k-1][i]===1?1.3:1):1, LIT[k][i]===1?1.3:1, u);
+    dots[i].style.transform='translate(-50%,-50%) scale('+(GROW[i]*g).toFixed(3)+')';
+    const s=ease(stag(p,14.1,15.8,YRANK[i],N,.40));   /* top of the plot down */
     pills[i].style.opacity=(op*s).toFixed(3);
+    pills[i].style.transform=PBASE[i]+' scale('+g.toFixed(3)+')';
   }
   /* --- the copy ---------------------------------------------------------- */
   for(let j=0;j<panels.length;j++){
