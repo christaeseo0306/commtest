@@ -199,13 +199,22 @@ const THREAD_TOP=[-31,-31,-47,-120];     /* where each thread stops growing */
 const GAP=38;                            /* thread stops short of the star  */
 const SPIN_AT=3.55;                      /* stars start turning after "2023" copy */
 
+/* The turn of each star is derived from where it sits in the bowl, not from
+   Math.random, so the part that follows this one can hand the same star the
+   same rotation and nothing snaps at the seam between them. */
+function spinVars(key){
+  let h=(key*2654435761)>>>0;
+  const r=()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296;};
+  return [(17+r()*18).toFixed(1)+'s', (-r()*30).toFixed(1)+'s', r()<.5?'360deg':'-360deg'];
+}
 const starLayer=$('starLayer'), stars=[];
-function makeStar(){
+function makeStar(key){
   const el=document.createElement('div');
   el.className='star';
-  el.style.setProperty('--dur',(17+Math.random()*18).toFixed(1)+'s');
-  el.style.setProperty('--delay',(-Math.random()*30).toFixed(1)+'s');
-  el.style.setProperty('--turn',Math.random()<.5?'360deg':'-360deg');
+  const v=spinVars(key);
+  el.style.setProperty('--dur',v[0]);
+  el.style.setProperty('--delay',v[1]);
+  el.style.setProperty('--turn',v[2]);
   el.innerHTML='<div class="spin">'+
     '<img class="sb" src="assets/star-sm-blue.png" alt="">'+
     '<img class="sw" src="assets/star-sm-white.png" alt="" style="opacity:0">'+
@@ -213,7 +222,9 @@ function makeStar(){
   starLayer.appendChild(el);
   return {el,sb:el.querySelector('.sb'),sw:el.querySelector('.sw'),rung:false};
 }
-for(let i=0;i<SMALL.length+EXTRA.length;i++)stars.push(makeStar());
+/* keyed on the star's x in the bowl, which part 1 shares */
+for(let i=0;i<SMALL.length+EXTRA.length;i++)
+  stars.push(makeStar(i<SMALL.length?SMALL[i].bx:EXTRA[i-SMALL.length][0]));
 
 function placeStar(s,x,y,inv,op){
   s.el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
