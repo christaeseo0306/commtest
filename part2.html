@@ -41,10 +41,11 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 #part2 .ico{position:absolute;left:0;top:0;transform-origin:0 0;width:0;height:0}
 #part2 .sart{position:absolute;left:0;top:0;width:96.33px;height:96.33px}
 #part2 .sart img{width:100%;height:100%;display:block;image-rendering:pixelated}
-#part2 .biglab{position:absolute;font-style:italic;font-weight:400;font-size:48px;
-               line-height:40px;letter-spacing:-.96px;color:#000;text-align:center}
-#part2 .bico .biglab{left:-23px;top:254.23px;width:249px}
-#part2 .sico .biglab{left:-46.83px;top:116.33px;width:190px}
+#part2 .biglab{position:absolute;left:0;top:0;font-style:italic;font-weight:400;
+               font-size:48px;line-height:40px;letter-spacing:-.96px;color:#000;
+               text-align:center;transform-origin:50% 50%}
+#part2 .bigJ{width:249px}
+#part2 .bigA{width:190px}
 
 /* --- the axis labels the icons turn into ------------------------------ */
 #part2 .slab{position:absolute;display:flex;align-items:center;gap:10px;
@@ -117,15 +118,16 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
         <div class="lay row"></div>
         <div class="ico sico">
           <div class="sart"><img src="assets/star-sm-blue.png" alt=""></div>
-          <div class="biglab">AI usage<br>growth</div>
         </div>
+        <div class="biglab bigA">AI usage<br>growth</div>
         <div class="slab ailab"><b>AI usage growth</b><u></u></div>
       </div>
       <div class="lay jobside">
         <div class="ax yax"><i></i></div>
         <div class="lay yticks"></div>
         <div class="lay glyphs"></div>
-        <div class="ico bico"><div class="biglab">Job growth</div></div>
+        <div class="ico bico"></div>
+        <div class="biglab bigJ">Job growth</div>
         <div class="slab up jlabT"><b>Job growth</b><s>&#9650;</s></div>
         <div class="slab dn jlabB"><b>Job growth</b><s>&#9660;</s></div>
       </div>
@@ -297,7 +299,18 @@ function place(el,P){
   el.style.transform='translate('+px(P[0])+','+px(P[1])+') scale('+P[2].toFixed(4)+')';
 }
 const bico=q('.bico'), sico=q('.sico');
-const biglabs=[].slice.call(sec.querySelectorAll('.biglab'));
+const bigJ=q('.bigJ'), bigA=q('.bigA');
+const biglabs=[bigJ,bigA];
+/* the big italic label and the small bold one are the same words: the big one
+   shrinks onto the small one's place and size, and they trade there, so the
+   type changes weight rather than one flying off and another dropping in */
+const SMALLF=20/48;                       /* 48px italic down to 20px bold */
+function bigPlace(el,w,lines,cx,cy,sc,lh){
+  el.style.lineHeight=lh.toFixed(2)+'px';
+  el.style.left=px(cx-w/2);
+  el.style.top =px(cy-lines*lh/2);
+  el.style.transform='scale('+sc.toFixed(4)+')';
+}
 const jlabT=q('.jlabT'), jlabB=q('.jlabB'), ailab=q('.ailab'), aimark=q('.ailab u');
 const jarrow=q('.jlabT s');
 jarrow.style.opacity='0';
@@ -307,6 +320,7 @@ jlabB.insertAdjacentHTML('beforebegin','<div class="ico bico2" style="opacity:0;
 const bico2=q('.bico2');
 
 const xax=q('.xax'), yax=q('.yax');
+const xtip=q('.xax i'), ytip=q('.yax i');
 const aiside=q('.aiside'), jobside=q('.jobside'), row=q('.row'), glyphL=q('.glyphs');
 
 /* ---- scenes -----------------------------------------------------------
@@ -355,12 +369,23 @@ function tick(now){
 /* ---- the frame --------------------------------------------------------- */
 function frame(p){
   /* --- the two icons travel, shrink and hand over to the axis labels --- */
-  place(bico,pose(BPOSE,p));
-  place(sico,pose(SPOSE,p));
-  const big=1-seg(p,4.9,5.8);
+  const Pb=pose(BPOSE,p), Ps=pose(SPOSE,p);
+  place(bico,Pb); place(sico,Ps);
+  /* the swap: each big label leaves the icon it was riding, shrinks to the
+     small label's size and lands exactly on its place before they trade */
+  const sw=ease(seg(p,4.8,6.2));        /* the icons' own curve, so the label
+                                           keeps its distance from the icon all
+                                           the way down and never crosses it */
+  const Qb=pose(BPOSE,Math.min(p,4.8)), Qs=pose(SPOSE,Math.min(p,4.8));
+  const bigLH=lerp(40,24/SMALLF,sw), bigSC=lerp(1,SMALLF,sw);
+  bigPlace(bigJ,249,1,lerp(Qb[0]+101.5,113,sw),lerp(Qb[1]+274.23,101.23,sw),bigSC,bigLH);
+  bigPlace(bigA,190,2,lerp(Qs[0]+48.17,951,sw),lerp(Qs[1]+156.33,483,sw),bigSC,bigLH);
+  /* by now the two are the same words at the same size in the same place, so
+     the trade is only a change of weight */
+  const big=1-seg(p,6.08,6.2);
   for(let i=0;i<biglabs.length;i++)biglabs[i].style.opacity=big.toFixed(3);
 
-  const small=seg(p,5.6,6.2);
+  const small=seg(p,6.08,6.2);
   const tj=ease(seg(p,6.2,8.8));
   jlabT.style.opacity=small.toFixed(3);
   jlabT.style.left=px(lerp(58,21,tj));
@@ -377,15 +402,23 @@ function frame(p){
   jlabB.style.left='21px'; jlabB.style.top='887.615px';
   bico2.style.opacity=foot.toFixed(3);
 
-  /* --- the axes arrive, then settle onto the plot ---------------------- */
-  xax.style.opacity=seg(p,3.1,4.6).toFixed(3);
-  yax.style.opacity=seg(p,3.1,4.6).toFixed(3);
+  /* --- the axes are drawn, then settle onto the plot -------------------
+     Each one is stroked from the corner outwards, the way you would draw it:
+     the jobs axis up from its foot, then the AI axis out to the right, with
+     the arrow head catching up at the tip of each. */
+  const dy=easeOut(seg(p,3.05,4.05)), dx=easeOut(seg(p,3.65,4.65));
+  xax.style.opacity=(dx>0?1:0).toFixed(0);
+  yax.style.opacity=(dy>0?1:0).toFixed(0);
+  xtip.style.opacity=seg(dx,.75,1).toFixed(3);
+  ytip.style.opacity=seg(dy,.75,1).toFixed(3);
   const a1=ease(seg(p,4.8,6.2)), a2=ease(seg(p,6.2,8.8));
   const xy=lerp(lerp(854,545,a1),554.5,a2);
   const xw=lerp(992.5,841,a2);
-  xax.style.top=px(xy); xax.style.width=px(xw);
+  xax.style.top=px(xy); xax.style.width=px(xw*dx);
   const yx=lerp(39,88,a2), yt=lerp(-2,144,a2), yh=lerp(972,674,a2);
-  yax.style.left=px(yx); yax.style.top=px(yt); yax.style.height=px(yh);
+  yax.style.left=px(yx);
+  yax.style.top=px(yt+yh*(1-dy));          /* the foot stays, the head climbs */
+  yax.style.height=px(yh*dy);
 
   /* --- the jobs side steps back while the AI axis fills in, then returns */
   const chrome=lerp(1,.1,ease(seg(p,25.4,26.3)));
