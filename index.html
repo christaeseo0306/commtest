@@ -56,7 +56,7 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 #intro #threads{left:0;top:0;width:1440px;height:970px;overflow:visible}
 
 /* ---- type ---------------------------------------------------------------*/
-#intro .hero{margin:0;font-weight:600;font-size:128px;line-height:126px;letter-spacing:-12.8px;
+#intro .hero{margin:0;font-weight:600;font-size:128px;line-height:126px;letter-spacing:-5.12px;
       color:#000;left:144px;width:792px}
 #intro .t2{display:flex;flex-direction:column;justify-content:center}
 #intro .t2 p{margin:0;font-weight:600;font-size:64px;line-height:80px;letter-spacing:0;color:#000}
@@ -411,15 +411,20 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 #part3 .qcew{left:0;top:0;width:1440px;height:970px;opacity:0}
 #part3 .wlab{position:absolute;width:400px;text-align:center;font-weight:500;
              font-size:31px;line-height:38px;color:#fff;transform:translateX(-50%)}
-#part3 .worker{position:absolute;width:86px;height:86px;border-radius:50%;
-               border:2px dotted #fff;transform:translateX(-50%)}
+/* Figma's Ellipse 4 is 138.57 across; at QS that is 117.8, not the 86 left
+   over from the old scale.  The figure inside it scales with it. */
+#part3 .worker{position:absolute;width:117.8px;height:117.8px;border-radius:50%;
+               border:3px dotted #fff;transform:translateX(-50%)}
 #part3 .worker i{position:absolute;display:block;background:#a9c8ff}
-#part3 .worker .hd{left:50%;top:18px;width:22px;height:22px;border-radius:50%;
+#part3 .worker .hd{left:50%;top:24px;width:30px;height:30px;border-radius:50%;
                    transform:translateX(-50%)}
-#part3 .worker .bd{left:50%;top:44px;width:44px;height:24px;transform:translateX(-50%);
-                   border-radius:22px 22px 0 0}
+#part3 .worker .bd{left:50%;top:60px;width:60px;height:33px;transform:translateX(-50%);
+                   border-radius:30px 30px 0 0}
 #part3 .arrows{position:absolute;left:0;top:0;width:1440px;height:970px;overflow:visible}
 /* the three covered jobs, drawn from Figma's own 212x195 glyph */
+/* the three jobs ride in their own layer, in front of the chart, because
+   they have to still be there once the chart has arrived */
+#part3 .qfly{left:0;top:0;width:1440px;height:970px}
 #part3 .job3{position:absolute;width:212px;height:195px;transform-origin:50% 100%}
 #part3 .job3 i{position:absolute;display:block;background:#22379a}
 #part3 .job3 i.sh{background:#162668}
@@ -629,6 +634,7 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
         <svg class="arrows" viewBox="0 0 1440 970" fill="none"></svg>
       </div>
       <div class="jplot"></div>
+      <div class="qfly"></div>
       <div class="fin"></div>
       <div class="card"></div>
     </div>
@@ -704,7 +710,29 @@ btn.addEventListener('click',function(){
    ====================================================================== */
 const INTRO=(function(){
 
-const W=1440, H=970, UNITS=16, BAND=240, CELL=4;   /* CELL = dither grain, to match Figma */
+const W=1440, H=970, STORY=16, BAND=240, CELL=4;   /* CELL = dither grain, to match Figma */
+
+/* The intro runs straight off scroll distance, so a title card that is only
+   a plain question got about three quarters of a screen and whipped past.
+   Rather than renumber the whole timeline, the scroll axis is stretched at
+   each of those beats: the story clock stands still while the reader scrolls
+   through the hold, and everything before and after keeps its own timings.
+   Each entry is [story time to pause at, screens of scroll to pause for].  */
+const HOLDS=[[3.00,1.2],   /* Do you remember the 2023, where it all began? */
+             [8.65,0.8],   /* As AI becomes more capable...  (+ the clippings) */
+             [10.20,1.2],  /* But, should we be concerned?                  */
+             [11.35,1.2]]; /* First, is AI usage increasing?                */
+const UNITS=STORY+HOLDS.reduce((a,h)=>a+h[1],0);   /* scroll length, holds included */
+function story(s){                                 /* scroll units -> story units */
+  let off=0;
+  for(let i=0;i<HOLDS.length;i++){
+    const at=HOLDS[i][0], ex=HOLDS[i][1];
+    if(s<=at+off)return s-off;
+    if(s< at+off+ex)return at;
+    off+=ex;
+  }
+  return s-off;
+}
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -822,7 +850,8 @@ const track=document.getElementById('intro'),stage=$('stage'),hero=$('hero'),big
       cardA=$('cardA'),cardB=$('cardB'),cardC=$('cardC'),
       n2023=$('n2023'),n2025=$('n2025');
 
-function apply(p){
+function apply(s){frame(story(s));}
+function frame(p){
   /* ---- background: blue floods in, then white takes it back ---- */
   const phaseA = p<9.35;
   const level  = phaseA ? seg(p,5.15,5.80) : seg(p,9.35,9.90);
@@ -2017,14 +2046,10 @@ const CLUS=[
 ];
 
 /* ---- QCEW: one worker, three covered jobs ----------------------------
-   Figma's diagram runs 598px down a 1498-tall frame; at 0.62 it sits
-   clear of the card on a 970 stage with nothing distorted.            */
-/* Scene 47 is Scene 42's diagram translated into a 1098-tall frame, so the
-   coordinates below are still Scene 42's and only the mapping changes: a
-   light squeeze to clear 970, centred on 893.66 where Figma now puts it. */
-const QS=.85, QY0=440, QFY=733, QCX=893.66;
-const qy=y=>QY0+(y-QFY)*QS;
-const qx=x=>QCX+(x-720)*QS;
+   Scene 47 draws the diagram 760px down a 1098-tall frame, so it is taken
+   from that frame directly and squeezed a little to clear a 970 stage,
+   centred on 893.66 where Figma hangs the column.                     */
+const QS=.85, QY0=440, QCX=893.66;
 
 /* ---- the job chart, arriving already built ---------------------------
    25.5px to the million will not fit under a card, so the value axis is
@@ -2086,7 +2111,7 @@ const CARDS=[
 /* ---- build the DOM ---------------------------------------------------- */
 const deco=q('.deco'), tbl=q('.tbl'), slayer=q('.slayer'), ringEl=q('.ring'),
       rtext=q('.rtext'), btos=q('.btos'), clusEl=q('.clus'), qcew=q('.qcew'),
-      wlab=q('.wlab'), worker=q('.worker'), arrows=q('.arrows'),
+      wlab=q('.wlab'), worker=q('.worker'), arrows=q('.arrows'), qfly=q('.qfly'),
       jplot=q('.jplot'), fin=q('.fin'), cardBox=q('.card');
 
 /* the table: rows and their label column, then every star in one layer */
@@ -2139,14 +2164,26 @@ const clusters=CLUS.map(function(c){
   return d;
 });
 
-/* QCEW */
+/* QCEW.  Scene 47 gives this diagram a frame of its own, so everything
+   below is read straight off that frame and mapped once: a light squeeze
+   to clear 970, centred on 893.66 where Figma hangs the column. */
+const QX=x=>QCX+(x-893.66)*QS, QY=y=>QY0+(y-397)*QS, nq=v=>v.toFixed(2);
+const SVGNS='http://www.w3.org/2000/svg';
 wlab.style.left=px(QCX); wlab.style.top=px(QY0);
-worker.style.left=px(720); worker.style.top=px(qy(884.3)-43);
+worker.style.left=px(QCX); worker.style.top=px(QY(479));
+
+/* Both ends of the flight are given as the point the building STANDS on --
+   foot centre -- because the glyph shrinks about its own base, so that
+   point is the one thing that has to travel cleanly.  The three bars are
+   one person turning up in three different industries' totals. */
+const BFOOT=[0,1,2].map(j=>[QX(516+j*271.77)+212*QS/2, QY(794.88)+195*QS]);
+const FLYTO=[1,5,9].map(k=>[JX0+JX[k]+JW/2, JBASE, JW/212]);
+
 const jobsBld=[0,1,2].map(function(j){
   const d=document.createElement('div');
   d.className='job3';
-  d.style.cssText='left:'+px(qx(342.34+j*271.77))+';top:'+px(qy(1130.88))+
-                  ';transform:scale('+QS+');transform-origin:0 0';
+  d.style.cssText='left:'+px(BFOOT[j][0]-106)+';top:'+px(BFOOT[j][1]-195)+
+                  ';transform:scale('+QS+');opacity:0';
   d.innerHTML=
     '<i style="left:100px;top:0;width:12px;height:24px"></i>'+
     '<i style="left:36px;top:24px;width:141px;height:23px"></i>'+
@@ -2157,33 +2194,54 @@ const jobsBld=[0,1,2].map(function(j){
      [36,159,22,36],[89,159,34,36],[153,159,23,36]]
       .map(w=>'<i class="w" style="left:'+w[0]+'px;top:'+w[1]+'px;width:'+w[2]+'px;height:'+w[3]+'px"></i>')
       .join('');
-  qcew.appendChild(d);
+  qfly.appendChild(d);
   return d;
 });
-/* the three dashed runs from the worker down to the jobs it is counted in */
-const BX=[qx(342.34)+131.3/2, qx(342.34+271.77)+131.3/2, qx(342.34+543.54)+131.3/2];
-const BTOP=qy(1130.88)-14;
-const PATHS=[
- 'M '+(720-34)+','+(qy(884.3)+40)+' C '+(BX[0]+40)+','+(qy(884.3)+68)+' '+BX[0]+','+(BTOP-62)+' '+BX[0]+','+BTOP,
- 'M 720,'+(qy(884.3)+46)+' L 720,'+BTOP,
- 'M '+(720+34)+','+(qy(884.3)+40)+' C '+(BX[2]-40)+','+(qy(884.3)+68)+' '+BX[2]+','+(BTOP-62)+' '+BX[2]+','+BTOP
+
+/* The three runs from the worker down to the jobs it is counted in.  Figma
+   draws two quarter-ellipses and a straight drop (Ellipse 2, Vector 55 and
+   Ellipse 3, that last one mirrored): each leaves the worker sideways and
+   arrives pointing straight down into a roof.  They are drawn rather than
+   faded -- a clip sweeping down each one, so the dashes run toward the
+   building instead of the whole arrow appearing at once. */
+const AR=nq(156.664*QS), BR=nq(158.984*QS);
+const ARROW=[
+ ['M '+nq(QX(786.10))+','+nq(QY(613.36))+' A '+AR+','+BR+' 0 0 0 '+
+          nq(QX(629.44))+','+nq(QY(772.34)),  629.44, 772.34],
+ ['M '+nq(QX(893.78))+','+nq(QY(639.76))+' L '+nq(QX(893.78))+','+nq(QY(770.48)),
+                                             893.78, 770.48],
+ ['M '+nq(QX(1009.44))+','+nq(QY(613.36))+' A '+AR+','+BR+' 0 0 1 '+
+          nq(QX(1166.10))+','+nq(QY(772.34)), 1166.10, 772.34]
 ];
-const apaths=PATHS.map(function(d){
-  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
-  p.setAttribute('d',d);
-  p.setAttribute('stroke','#fff');p.setAttribute('stroke-width','3');
-  p.setAttribute('fill','none');p.setAttribute('stroke-dasharray','10 8');
-  arrows.appendChild(p);
-  return p;
-});
-const aheads=BX.map(function(x){
-  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
-  p.setAttribute('d','M '+(x-10)+','+(BTOP-12)+' L '+x+','+BTOP+' L '+(x+10)+','+(BTOP-12));
-  p.setAttribute('stroke','#fff');p.setAttribute('stroke-width','3');
-  p.setAttribute('fill','none');p.setAttribute('stroke-linecap','square');
-  p.setAttribute('opacity','0');
-  arrows.appendChild(p);
-  return p;
+const ACT=QY(600), ACB=QY(782);          /* the band the clip sweeps through */
+const adefs=document.createElementNS(SVGNS,'defs');
+arrows.appendChild(adefs);
+const aclip=[], apaths=[], aheads=[];
+ARROW.forEach(function(a,i){
+  const cp=document.createElementNS(SVGNS,'clipPath');
+  cp.setAttribute('id','p3qclip'+i);
+  const r=document.createElementNS(SVGNS,'rect');
+  r.setAttribute('x','0'); r.setAttribute('y',nq(ACT));
+  r.setAttribute('width','1440'); r.setAttribute('height','0');
+  cp.appendChild(r); adefs.appendChild(cp); aclip.push(r);
+
+  const q=document.createElementNS(SVGNS,'path');
+  q.setAttribute('d',a[0]);
+  q.setAttribute('stroke','#fff'); q.setAttribute('stroke-width',nq(5*QS));
+  q.setAttribute('fill','none');
+  q.setAttribute('stroke-dasharray',nq(13*QS)+' '+nq(13*QS));
+  q.setAttribute('clip-path','url(#p3qclip'+i+')');
+  arrows.appendChild(q); apaths.push(q);
+
+  /* the head Figma hangs on the end of each run: 36.8 across, pointing down */
+  const hx=QX(a[1]), hy=QY(a[2]), hw=18.41*QS, hh=15*QS;
+  const h=document.createElementNS(SVGNS,'path');
+  h.setAttribute('d','M '+nq(hx-hw)+','+nq(hy-hh)+' L '+nq(hx)+','+nq(hy)+
+                     ' L '+nq(hx+hw)+','+nq(hy-hh));
+  h.setAttribute('stroke','#fff'); h.setAttribute('stroke-width',nq(5*QS));
+  h.setAttribute('fill','none'); h.setAttribute('stroke-linecap','square');
+  h.setAttribute('opacity','0');
+  arrows.appendChild(h); aheads.push(h);
 });
 
 /* the job chart */
@@ -2405,23 +2463,40 @@ function frame(p){
   }
 
   /* === QCEW: one worker, three covered jobs ============================ */
-  qcew.style.opacity=(1-seg(p,20.4,20.8)).toFixed(3);
+  const qout=seg(p,20.35,20.75);          /* the worker and its arrows leave */
+  qcew.style.opacity=(1-qout).toFixed(3);
   const win=seg(p,19.15,19.6);
   wlab.style.opacity=win.toFixed(3);
   worker.style.opacity=win.toFixed(3);
   worker.style.transform='translateX(-50%) scale('+backOut(win).toFixed(3)+')';
+  /* each run draws itself down to its building and the head lands as it
+     arrives, so no chevron is ever hanging over empty ground */
   for(let i=0;i<apaths.length;i++){
-    apaths[i].setAttribute('opacity',stag(p,19.5,20.05,i,3,.5).toFixed(3));
-    aheads[i].setAttribute('opacity',seg(p,18.70+.07*i,18.98+.07*i).toFixed(3));
+    const t=stag(p,19.30,20.05,i,3,.55);
+    aclip[i].setAttribute('height',nq(ease(t)*(ACB-ACT)));
+    aheads[i].setAttribute('opacity',clamp((t-.86)/.14,0,1).toFixed(3));
   }
+  /* The three counted jobs do not simply fade out: they carry on into the
+     chart and sink into three of its bars, so the reader watches one person
+     land three separate times inside the totals.  The travel and the shrink
+     are finished by 0.85 of each one's window, and the last stretch is the
+     building dissolving into the column it has become. */
   for(let i=0;i<jobsBld.length;i++){
     const c=stag(p,19.9,20.35,i,3,.4);
-    jobsBld[i].style.opacity=clamp(c*3,0,1).toFixed(3);
-    jobsBld[i].style.transform='scale('+(QS*backOut(c)).toFixed(4)+')';
+    const f=stag(p,20.80,21.95,i,3,.62);
+    /* it comes down to the size of a bar first and travels second, so a
+       building the height of the whole chart is never sliding over it */
+    const sh=ease(clamp(f/.50,0,1)), g=ease(clamp(f/.85,0,1));
+    const a=BFOOT[i], t=FLYTO[i];
+    jobsBld[i].style.left=px(lerp(a[0],t[0],g)-106);
+    jobsBld[i].style.top =px(lerp(a[1],t[1],g)-195-70*Math.sin(g*Math.PI));
+    jobsBld[i].style.opacity=(clamp(c*3,0,1)*(1-clamp((f-.85)/.15,0,1))).toFixed(3);
+    jobsBld[i].style.transform='scale('+lerp(QS*backOut(c),t[2],sh).toFixed(4)+')';
   }
 
   /* === the job chart, already built ==================================== */
-  jplot.style.opacity=band(p,21.2,22, 22.6,23.05).toFixed(3);
+  /* it has to be on screen before the three jobs reach it */
+  jplot.style.opacity=band(p,21.0,21.6, 22.6,23.05).toFixed(3);
 
   /* === back to the question we started with ============================ */
   fin.style.opacity=seg(p,23.25,23.75).toFixed(3);

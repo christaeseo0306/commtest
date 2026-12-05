@@ -28,7 +28,7 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 #bowl,#threads{left:0;top:0;width:1440px;height:970px;overflow:visible}
 
 /* ---- type ---------------------------------------------------------------*/
-.hero{margin:0;font-weight:600;font-size:128px;line-height:126px;letter-spacing:-12.8px;
+.hero{margin:0;font-weight:600;font-size:128px;line-height:126px;letter-spacing:-5.12px;
       color:#000;left:144px;width:792px}
 .t2{display:flex;flex-direction:column;justify-content:center}
 .t2 p{margin:0;font-weight:600;font-size:64px;line-height:80px;letter-spacing:0;color:#000}
@@ -169,7 +169,29 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 
 <script>
 'use strict';
-const W=1440, H=970, UNITS=16, BAND=240, CELL=4;   /* CELL = dither grain, to match Figma */
+const W=1440, H=970, STORY=16, BAND=240, CELL=4;   /* CELL = dither grain, to match Figma */
+
+/* The intro runs straight off scroll distance, so a title card that is only
+   a plain question got about three quarters of a screen and whipped past.
+   Rather than renumber the whole timeline, the scroll axis is stretched at
+   each of those beats: the story clock stands still while the reader scrolls
+   through the hold, and everything before and after keeps its own timings.
+   Each entry is [story time to pause at, screens of scroll to pause for].  */
+const HOLDS=[[3.00,1.2],   /* Do you remember the 2023, where it all began? */
+             [8.65,0.8],   /* As AI becomes more capable...  (+ the clippings) */
+             [10.20,1.2],  /* But, should we be concerned?                  */
+             [11.35,1.2]]; /* First, is AI usage increasing?                */
+const UNITS=STORY+HOLDS.reduce((a,h)=>a+h[1],0);   /* scroll length, holds included */
+function story(s){                                 /* scroll units -> story units */
+  let off=0;
+  for(let i=0;i<HOLDS.length;i++){
+    const at=HOLDS[i][0], ex=HOLDS[i][1];
+    if(s<=at+off)return s-off;
+    if(s< at+off+ex)return at;
+    off+=ex;
+  }
+  return s-off;
+}
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -328,7 +350,8 @@ const track=$('track'),stage=$('stage'),hero=$('hero'),bigstar=$('bigstar'),
       cardA=$('cardA'),cardB=$('cardB'),cardC=$('cardC'),
       n2023=$('n2023'),n2025=$('n2025');
 
-function apply(p){
+function apply(s){frame(story(s));}
+function frame(p){
   /* ---- background: blue floods in, then white takes it back ---- */
   const phaseA = p<9.35;
   const level  = phaseA ? seg(p,5.15,5.80) : seg(p,9.35,9.90);
