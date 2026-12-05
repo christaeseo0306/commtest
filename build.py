@@ -284,11 +284,21 @@ PAGE = '''<!doctype html>
 html{scroll-behavior:auto}
 body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-serif;
      -webkit-font-smoothing:antialiased}
+/* One pinned frame for the whole piece.  A sticky pin per part would hand
+   over by sliding -- the part you are leaving rides up out of the window
+   while the next climbs in behind it, and for a whole screen of scrolling
+   there are two frames at once, which reads as two panels rather than one
+   continuous thing.  Fixed frames, one shown at a time, hand over on the
+   spot instead, so where consecutive parts draw the same picture (the bowl
+   at the end of the intro and at the start of part 1) the join is
+   invisible.  Each track is then only scroll length. */
 .track{position:relative}
-.pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;
-     align-items:center;justify-content:center}
+.pin{position:fixed;inset:0;overflow:hidden;display:flex;
+     align-items:center;justify-content:center;visibility:hidden}
+.track.on .pin{visibility:visible}
 .stage{position:relative;width:1440px;height:970px;flex:none;overflow:hidden;
        transform-origin:center center}
+#tail{height:100vh}
 %(pin)s
 #sound{position:fixed;right:18px;bottom:18px;z-index:10;appearance:none;cursor:pointer;
        font:400 13px/1 Inter,sans-serif;color:#000;background:rgba(255,255,255,.82);
@@ -299,6 +309,8 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 </style>
 
 %(body)s
+
+<div id="tail"></div>
 
 <button id="sound" type="button" aria-pressed="false">&#9834; sound off</button>
 
@@ -331,6 +343,11 @@ return {el:document.getElementById('intro'), stages:UNITS,
    reached; each scene then plays itself out on its own clock.
    ====================================================================== */
 const PARTS=[INTRO,PART1,PART2,PART3];
+/* A part's scroll length is its own height: the frame is fixed, so it needs
+   no viewport of run-off at the end, and one part's last scene lands exactly
+   where the next one's first begins.  The tail below the last track is what
+   lets the page scroll far enough to finish it. */
+function span(part){return part.el.offsetHeight;}
 function layout(){
   const sc=Math.min(innerWidth/W,innerHeight/H);
   PARTS.forEach(function(part){
@@ -338,22 +355,32 @@ function layout(){
     for(let i=0;i<st.length;i++)st[i].style.transform='scale('+sc+')';
     if(part.sweepSize)part.sweepSize(innerWidth,innerHeight);
     if(part.invalidate)part.invalidate();
-    part.el.style.height=(part.stages*innerHeight+innerHeight)+'px';
+    part.el.style.height=(part.stages*innerHeight)+'px';
   });
   measure();
 }
+/* whichever part the reader has reached is the one on screen */
+let shown=null;
+function show(){
+  let a=PARTS[0];
+  for(let i=0;i<PARTS.length;i++)if(scrollY>=PARTS[i].el.offsetTop-1)a=PARTS[i];
+  if(a===shown)return;
+  if(shown)shown.el.classList.remove('on');
+  a.el.classList.add('on'); shown=a;
+}
 function measure(){
   PARTS.forEach(function(part){
-    const range=part.el.offsetHeight-innerHeight;
+    const range=span(part);
     part.locate(range>0?clamp((scrollY-part.el.offsetTop)/range,0,1):0);
   });
+  show();
 }
 /* ---- the hold: a scene that is still playing keeps the page where it is.
    A part the reader has left never holds, and neither does a part's last
    scene -- there the next part takes over.                             */
 function limit(part){
   if(!part.cap)return null;
-  const range=part.el.offsetHeight-innerHeight, top=part.el.offsetTop;
+  const range=span(part), top=part.el.offsetTop;
   if(range<=0||scrollY<top||scrollY>top+range)return null;
   const c=part.cap();
   return (c==null||c>=1)?null:top+c*range;
@@ -377,7 +404,7 @@ function advance(){
   for(let i=0;i<PARTS.length;i++){
     const part=PARTS[i];
     if(!part.chain)continue;
-    const range=part.el.offsetHeight-innerHeight, top=part.el.offsetTop;
+    const range=span(part), top=part.el.offsetTop;
     if(range<=0||scrollY<top||scrollY>top+range)continue;
     const f=part.chain();
     if(f==null)continue;

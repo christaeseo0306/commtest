@@ -353,6 +353,20 @@ function apply(p){
   const bowlOff=bowlTop-673;
   bowlPath.setAttribute('d','M0,'+bowlTop.toFixed(1)+' A720,239 0 0,0 1440,'+bowlTop.toFixed(1)+
                             ' L1440,'+H+' L0,'+H+' Z');
+  /* The bowl is drawn inside the 1440-wide stage, so on a window wider than
+     the frame it would stop at the stage's sides and leave white bars.  The
+     rim meets those sides exactly at bowlTop, so beside the stage the page
+     is simply white above that line and blue below it -- which is also what
+     part 1 does, so the two meet without a seam. */
+  const ox=(sweep.width-W*sc)/2;
+  if(ox>.5){
+    const rim=Math.max(0,oy+bowlTop*sc);
+    if(rim<sweep.height){
+      sctx.fillStyle='#0052fe';
+      sctx.fillRect(0,rim,ox,sweep.height-rim);
+      sctx.fillRect(sweep.width-ox,rim,ox,sweep.height-rim);
+    }
+  }
 
   /* ---- threads grow upward out of a fixed star ---- */
   const gA=ease(seg(p,3.40,4.00)), gB=ease(seg(p,4.00,4.85));
