@@ -38,8 +38,15 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
    200 + 80 per line, which is how each card below is sized.           */
 #part3 .card{left:60px;width:1320px;background:#fff;padding:100px;opacity:0}
 #part3 .card p{margin:0;font-weight:600;font-size:64px;line-height:80px;color:#000}
-#part3 .card mark{background:var(--blue);color:#fff;padding:0;
-                  box-decoration-break:clone;-webkit-box-decoration-break:clone}
+/* A highlighter is a stroke, not a state: the blue and the white text it
+   carries are one overlay widening from the left, so the words are being
+   marked rather than switching colour all at once.  One mark per line, so
+   each line gets its own stroke.                                       */
+#part3 .card mark{position:relative;display:inline-block;background:none;color:#000}
+#part3 .card mark i{position:absolute;inset:0;width:0;overflow:hidden;
+                    background:var(--blue);font-style:normal}
+#part3 .card mark i b{position:absolute;left:0;top:0;font-weight:inherit;color:#fff;
+                      white-space:pre;line-height:80px}
 
 /* --- the 2025 AI usage table, arriving already built ------------------ */
 #part3 .tbl{left:0;top:0;width:1440px;height:970px;opacity:0}
@@ -69,7 +76,9 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
        and not a re-layout --------------------------------------------- */
 #part3 .ring{left:0;top:0;width:1451px;height:1408px;transform-origin:0 0;opacity:0}
 #part3 .ring img{position:absolute;image-rendering:pixelated}
-#part3 .rtext{position:absolute;left:287.7px;top:494.3px;width:797.7px;
+/* centred on the ring itself (centre 725.4, 704 in the ring's own units),
+   rather than where Figma happened to park the text block */
+#part3 .rtext{position:absolute;left:326.6px;top:544px;width:797.7px;
               font-weight:600;font-size:64px;line-height:80px;color:#fff;
               text-align:center;opacity:0}
 #part3 .btos{font-weight:600;font-size:40px;line-height:48px;color:#fff;
@@ -373,7 +382,7 @@ const FSTARS=[[130,949],[331,965],[660,843],[660,675],[361,591],[130,701],
 const CARDS=[
  ['The connection is unclear.',1,'c', 0.35,0.95,  1.75,2.15],
  ['And the data may not be reliable<br>enough to explain it.',2,'c', 1.95,2.55, 3.35,3.75],
- ['This data comes from the U.S.<br>Census Bureau, <mark>a government<br>agency</mark> responsible for producing<br>statistics about the nation’s people<br>and economy.',5,'c', 5.25,5.85, 8.05,8.45],
+ ['This data comes from the U.S.<br>Census Bureau, <mark>a government</mark><br><mark>agency</mark> responsible for producing<br>statistics about the nation’s people<br>and economy.',5,'c', 5.25,5.85, 8.05,8.45],
  ['But ironically, it’s highly likely<br>flawed.',2,'c', 8.35,8.90, 9.65,10.05],
  ['The QCEW employment dataset<br>uses administrative records and<br>counts covered jobs rather than<br>unique workers.',4,'t', 18.5,19.1, 20.5,20.9],
  ['A person with 3 covered jobs may<br>be counted as 3 jobs.',2,'t', 20.8,21.3, 22.65,23.05],
@@ -573,7 +582,11 @@ const cards=CARDS.map(function(c){
   return d;
 });
 cardBox.remove();
-const censusMark=cards[2].querySelector('mark');
+const censusMarks=[].map.call(cards[2].querySelectorAll('mark'),function(m){
+  const i=document.createElement('i'), b=document.createElement('b');
+  b.textContent=m.textContent; i.appendChild(b); m.appendChild(i);
+  return i;
+});
 
 btos.style.left=px(POSEB.cx); btos.style.top=px(POSEB.cy);
 
@@ -636,10 +649,10 @@ function frame(p){
     cards[i].style.visibility=op>0?'visible':'hidden';
   }
   /* the census card names its source, then the phrase that matters lights */
-  const hl=ease(seg(p,6.80,7.40));
-  censusMark.style.background='rgba(0,82,254,'+hl.toFixed(3)+')';
-  const gg=Math.round(255*hl);
-  censusMark.style.color='rgb('+gg+','+gg+','+gg+')';
+  for(let i=0;i<censusMarks.length;i++){
+    const w=ease(stag(p,6.80,7.70,i,censusMarks.length,.62));
+    censusMarks[i].style.width=(w*100).toFixed(2)+'%';
+  }
 
   deco.style.opacity=(.5*Math.max(band(p,0.20,0.80, 3.30,3.90),
                                   Math.max(band(p,18.4,19, 20.5,21),
@@ -689,10 +702,10 @@ function frame(p){
   /* === and the trades it never asked ==================================== */
   btos.style.opacity=band(p,16.5,17.1, 18.15,18.55).toFixed(3);
   clusEl.style.opacity=(1-seg(p,18.15,18.55)).toFixed(3);
+  /* these settle in rather than springing in: they are the ground the
+     survey never covered, not an arrival                               */
   for(let i=0;i<clusters.length;i++){
-    const c=stag(p,16.7,18.05,i,clusters.length,.35);
-    clusters[i].style.opacity=clamp(c*3,0,1).toFixed(3);
-    clusters[i].style.transform='scale('+backOut(c).toFixed(3)+')';
+    clusters[i].style.opacity=ease(stag(p,16.6,18.05,i,clusters.length,.42)).toFixed(3);
   }
 
   /* === QCEW: one worker, three covered jobs ============================ */
