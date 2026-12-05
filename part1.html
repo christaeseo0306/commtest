@@ -29,7 +29,10 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
    be dropped into the full page beside the intro without any collision.
    ====================================================================== */
 #part1 .stage>*{position:absolute}
-#part1 .bowl{left:0;top:0;width:1440px;height:970px;overflow:visible}
+/* opaque, so the blue the pin carries out to the window's edges stops at
+   the stage: inside it the page is white until the bowl's own arc says
+   otherwise */
+#part1 .bowl{left:0;top:0;width:1440px;height:970px;overflow:visible;background:#fff}
 
 /* --- connecting scenes: the bowl drains down a white stem --------------- */
 #part1 .cstar{position:absolute;width:101px;height:101px;left:0;top:0;
@@ -338,6 +341,10 @@ const L23={x0:36.8,  pitch:64, size:46.22};     /* 2023 table, straight from Fig
 const L25={x0:38.2,  pitch:33, size:27.73};     /* 2025 table */
 const LG ={x0:33.7,  pitch:53, size:46.22};     /* growth table */
 const OFFL=-240;                                /* where a star that is leaving goes */
+/* the white -> yellow wave: the whole table turns over between YW0 and
+   YW1, one row's wave lasts YROW and one star's own swell YPOP          */
+const YW0=8.30, YW1=8.88, YROW=.32, YPOP=.17;
+const YSTEP=(YW1-YW0-YROW)/(ROWS.length-1);
 
 /* ---- connecting scenes ------------------------------------------------ */
 const RIM=[[208,83],[309,106],[410,134],[524,135],[650,135],
@@ -355,7 +362,11 @@ const DRAINPOS=[];DRAIN.forEach((s,k)=>DRAINPOS[s]=k);
 
 /* ---- build the DOM ---------------------------------------------------- */
 const bowlPath=q('.bowlPath'), stem=q('.stem'), clayer=q('.clayer'),
-      card=q('.card'), tbl=q('.tbl'), ttls=sec.querySelectorAll('.ttl');
+      card=q('.card'), tbl=q('.tbl'), ttls=sec.querySelectorAll('.ttl'),
+      pin=q('.pin');
+/* Where the stage sits inside the pin, so the backdrop beside it can be
+   painted in the stage's own coordinates.  Refreshed on every resize. */
+let SC=1, TOP=0;
 
 /* Same derivation as the intro, keyed on the star's x in the bowl, so each
    star arrives here already turning at the rate it left the intro with. */
@@ -623,7 +634,8 @@ function jtitle(i,in0,in1,out0,out1){
   el.style.opacity=op.toFixed(3);
   el.style.transform='translateY('+ty.toFixed(1)+'px)';
 }
-function sweepSize(w,h){sweep.width=w;sweep.height=h;bandWhite=makeBand(w,255,255,255);swLast=-1;}
+function sweepSize(w,h){sweep.width=w;sweep.height=h;bandWhite=makeBand(w,255,255,255);swLast=-1;
+  SC=Math.min(w/W,h/H); TOP=(h-H*SC)/2;}
 
 /* ---- scenes -----------------------------------------------------------
    Scroll no longer drives the motion directly; it only says which scene you
@@ -637,6 +649,11 @@ const B=[0, 0,    1.95, 3.40, 4.20, 5.50, 6.60, 7.80, 8.30, 9.80, 11,
 const D=[   0,    2.0,  2.6,  1.3,  2.8,  1.5,  3.0,  0.6,  2.4,  1.2,
          1.6,  2.4,  2.6,  2.6,  1.6];
 const NST=D.length;
+/* A scene flagged here runs straight on into the next one the moment its
+   own clock is out: the stem reaching down and the stars draining into it
+   are one gesture, so the reader should not have to ask for the second
+   half of it.  Everything else still waits for a scroll. */
+const CHAIN=[0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 let stage=-1, t0=0, lastP=-1;
 
 /* A little slack either side of a boundary, so hovering on one does not
@@ -660,6 +677,14 @@ function cap(){
   const ms=D[stage]*1000;
   const done=!(ms>0)||(performance.now()-t0)>=ms;
   return Math.min(1,(stage+(done?1.20:1.03))/NST);
+}
+/* Where the page should be carried to, once a chained scene has played
+   itself out: just inside the next scene, which is well short of cap(). */
+function chain(){
+  if(stage<0||!CHAIN[stage])return null;
+  const ms=D[stage]*1000;
+  if(ms>0&&(performance.now()-t0)<ms)return null;
+  return (stage+1.1)/NST;
 }
 function invalidate(){lastP=-1;}
 function tick(now){
@@ -716,9 +741,14 @@ function frame(p){
   /* === the table ======================================================= */
   const tin=seg(p,3.90,4.20);
   tbl.style.opacity=tin.toFixed(3);
-  /* the pin's own backdrop follows the bowl so a window of another shape
-     never shows a white bar beside a blue scene */
-  sec.querySelector('.pin').style.background=bowlTop<-239?'#0052fe':'#fff';
+  /* The backdrop beside the stage carries the bowl out to the window's
+     edges: the rim meets the stage's left and right sides at bowlTop, so
+     the pin is white above that line and blue below it, and a window wider
+     than 1440x970 no longer shows white bars against a blue scene.  From
+     scene 10 the dithered sweep paints the whole pin white over the top. */
+  const split=Math.max(0,TOP+bowlTop*SC).toFixed(1);
+  pin.style.background='linear-gradient(#fff 0 '+split+'px,'+
+                       'var(--blue) '+split+'px)';
 
   const m1=ease(seg(p,6.00,6.60));        /* 2023 layout -> 2025 layout */
   /* the yellow starts closing the gap while the white is still leaving, so
@@ -739,9 +769,10 @@ function frame(p){
     r.el.style.transform='translateY('+rowTop.toFixed(2)+'px)';
     r.pct.style.opacity=seg(p,9.75,10.15).toFixed(3);
 
+    const nAdd=r.n25-r.n23;
     for(let k=0;k<r.stars.length;k++){
       const s=r.stars[k];
-      let x,y,size,op,inn;
+      let x,y,size,op,inn,sc=1;
       if(k<r.n23){
         /* a 2023 star: drops into place, shrinks into the 2025 row when the
            table re-sorts, then leaves to the left behind the label column */
@@ -760,19 +791,28 @@ function frame(p){
         const bx=lerp(SX+K*(L25.x0+L25.pitch*k), SX+K*(LG.x0+LG.pitch*j), m2);
         x=lerp(OFFR,bx,easeOut(inn));
         op=inn>0?1:0;
-        const yel=stag(p,8.30,8.80,r.r25,rows.length,.5);
-        s.src=yel>.5?'assets/star-sm-yellow.png':'assets/star-sm-white.png';
+        /* The colour runs through the table as a wave: row by row down the
+           ordering, and left to right along each row, so no row turns over
+           in one flat instant.  Each star swells as its turn comes, going
+           yellow near the top of the swell, then settles back to size: the
+           growth the 2025 table added announces itself before it slides
+           away into the growth table. */
+        const r0=YW0+YSTEP*r.r25;
+        const s0=r0+(nAdd>1?(YROW-YPOP)/(nAdd-1)*j:0);
+        const yel=seg(p,s0,s0+YPOP);
+        s.src=yel>=.30?'assets/star-sm-yellow.png':'assets/star-sm-white.png';
+        sc=1+.45*Math.sin(Math.PI*Math.pow(yel,.7));
       }
       /* straight in from the right, slowing as it reaches its slot */
       y=rowTop+(ROWH-size)/2;
       s.style.width=s.style.height=size.toFixed(2)+'px';
       s.style.opacity=op.toFixed(3);
-      s.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+      s.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'+
+                        (sc===1?'':' scale('+sc.toFixed(3)+')');
     }
 
     /* one ting per row, struck as the row's last star arrives */
     const d23=dropIn(p,4.20,5.50,r.o23+r.n23-1,TOT23,.07);
-    const nAdd=r.n25-r.n23;
     const d25=nAdd>0?dropIn(p,6.60,7.80,r.o25+nAdd-1,TOT25,.05):0;
     if(d23>=LANDED && !(r.rung&1)){r.rung|=1;if(!jump)ting(r.r23,.05);}
     if(d23<LANDED-.05)r.rung&=~1;
@@ -784,7 +824,7 @@ function frame(p){
 }
 
 return {el:sec,stages:NST,locate:locate,tick:tick,frame:frame,
-        cap:cap,sweepSize:sweepSize,invalidate:invalidate};
+        cap:cap,chain:chain,sweepSize:sweepSize,invalidate:invalidate};
 })();
 
 /* ======================================================================
@@ -835,8 +875,24 @@ function held(){
   }
   return false;
 }
+/* A chained scene carries the page on by itself.  The stage is pinned, so
+   moving the scroll changes nothing on screen; it only hands the clock to
+   the next scene, exactly as a wheel notch would have. */
+function advance(){
+  for(let i=0;i<PARTS.length;i++){
+    const part=PARTS[i];
+    if(!part.chain)continue;
+    const range=part.el.offsetHeight-innerHeight;
+    if(range<=0||scrollY<part.el.offsetTop)continue;
+    const f=part.chain();
+    if(f==null)continue;
+    const y=Math.round(part.el.offsetTop+f*range);
+    if(y>scrollY){scrollTo(0,y);measure();return;}
+  }
+}
 function loop(now){
   PARTS.forEach(function(part){part.tick(now);});
+  advance();
   gate();
   requestAnimationFrame(loop);
 }
