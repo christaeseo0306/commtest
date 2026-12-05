@@ -42,6 +42,12 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
    carries are one overlay widening from the left, so the words are being
    marked rather than switching colour all at once.  One mark per line, so
    each line gets its own stroke.                                       */
+/* On the blue scenes there is no card at all: the statement is white type
+   ranged left on the ground itself, which is how the Conclusion now reads
+   in Figma (Scenes 43-47).  Only the white scenes keep a box. */
+#part3 .card.bare{background:none;padding:0;width:1120px}
+#part3 .card.bare p{color:#fff}
+
 #part3 .card mark{position:relative;display:inline-block;background:none;color:#000}
 #part3 .card mark i{position:absolute;inset:0;width:0;overflow:hidden;
                     background:var(--blue);font-style:normal}
@@ -330,9 +336,12 @@ const CLUS=[
 /* ---- QCEW: one worker, three covered jobs ----------------------------
    Figma's diagram runs 598px down a 1498-tall frame; at 0.62 it sits
    clear of the card on a 970 stage with nothing distorted.            */
-const QS=.62, QY0=580, QFY=733;
+/* Scene 47 is Scene 42's diagram translated into a 1098-tall frame, so the
+   coordinates below are still Scene 42's and only the mapping changes: a
+   light squeeze to clear 970, centred on 893.66 where Figma now puts it. */
+const QS=.85, QY0=440, QFY=733, QCX=893.66;
 const qy=y=>QY0+(y-QFY)*QS;
-const qx=x=>720+(x-720)*QS;
+const qx=x=>QCX+(x-720)*QS;
 
 /* ---- the job chart, arriving already built ---------------------------
    25.5px to the million will not fit under a card, so the value axis is
@@ -384,11 +393,11 @@ const CARDS=[
  ['And the data may not be reliable<br>enough to explain it.',2,'c', 1.95,2.55, 3.35,3.75],
  ['This data comes from the U.S.<br>Census Bureau, <mark>a government</mark><br><mark>agency</mark> responsible for producing<br>statistics about the nation’s people<br>and economy.',5,'c', 5.25,5.85, 8.05,8.45],
  ['But ironically, it’s highly likely<br>flawed.',2,'c', 8.35,8.90, 9.65,10.05],
- ['The QCEW employment dataset<br>uses administrative records and<br>counts covered jobs rather than<br>unique workers.',4,'t', 18.5,19.1, 20.5,20.9],
- ['A person with 3 covered jobs may<br>be counted as 3 jobs.',2,'t', 20.8,21.3, 22.65,23.05],
- ['Let’s get back to<br>our initial question now',2,'t', 22.9,23.4, 24.25,24.6],
- ['AI use is rising while job growth<br>slows, but these trends alone don’t<br>show that one is causing the other.',3,'t', 24.5,25.1, 26.05,26.4],
- ['These trends raise a question.<br>They don’t yet give us an answer.',2,'t', 26.3,26.9, 99,99]
+ ['The QCEW employment dataset<br>uses administrative records and<br>counts covered jobs rather than<br>unique workers.',4,[100,94], 18.5,19.1, 20.5,20.9],
+ ['A person with 3 covered jobs may<br>be counted as 3 jobs.',2,[119,150], 20.8,21.3, 22.65,23.05],
+ ['Let’s get back to<br>our initial question now',2,[119,174], 22.9,23.4, 24.25,24.6],
+ ['AI use is rising while job growth<br>slows, but these trends alone don’t<br>show that one is causing the other.',3,[119,151], 24.5,25.1, 26.05,26.4],
+ ['These trends raise a question.<br>They don’t yet give us an answer.',2,[119,143], 26.3,26.9, 99,99]
 ];
 
 /* ---- build the DOM ---------------------------------------------------- */
@@ -448,7 +457,7 @@ const clusters=CLUS.map(function(c){
 });
 
 /* QCEW */
-wlab.style.left=px(720); wlab.style.top=px(QY0);
+wlab.style.left=px(QCX); wlab.style.top=px(QY0);
 worker.style.left=px(720); worker.style.top=px(qy(884.3)-43);
 const jobsBld=[0,1,2].map(function(j){
   const d=document.createElement('div');
@@ -576,8 +585,12 @@ const cards=CARDS.map(function(c){
   const d=document.createElement('div');
   d.className='card';
   d.innerHTML='<p>'+c[0]+'</p>';
-  const hh=200+80*c[1];
-  d.style.top=px(c[2]==='c'?(H-hh)/2:40);
+  if(c[2]==='c'){                       /* a white card, centred on the stage */
+    d.style.top=px((H-(200+80*c[1]))/2);
+  }else{                                /* bare white type, where Figma puts it */
+    d.classList.add('bare');
+    d.style.left=px(c[2][0]); d.style.top=px(c[2][1]);
+  }
   cardBox.parentNode.insertBefore(d,cardBox);
   return d;
 });
