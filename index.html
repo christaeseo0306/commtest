@@ -1,278 +1,2496 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Usage in Business by Industries</title>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is AI Really Stealing Our Jobs?</title>
+<meta name="description" content="A scrollytelling look at whether AI is taking jobs, and at how far the data can actually answer that.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;1,14..32,400;1,14..32,600&family=Anonymous+Pro:wght@400;700&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&display=swap');
-:root{--blue:#0052fe;--acid:#E5FF50;color-scheme:dark}
+/* ======================================================================
+   SHARED SKELETON.  Every part is a fixed 1440x970 frame, pinned and
+   scaled to fit the window, so every coordinate in the parts below is a
+   literal Figma coordinate.
+   ====================================================================== */
+:root{--blue:#0052fe;--yellow:#e5ff50}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--blue);font-family:'Anonymous Pro',monospace;color:#fff}
+html{scroll-behavior:auto}
+body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-serif;
+     -webkit-font-smoothing:antialiased}
+.track{position:relative}
+.pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;
+     align-items:center;justify-content:center}
+.stage{position:relative;width:1440px;height:970px;flex:none;overflow:hidden;
+       transform-origin:center center}
+#part1 .pin{background:#fff}
+#part2 .pin{background:#fff}
+#part3 .pin{background:var(--blue)}
+#part3 .stage{background:var(--blue)}
+#sound{position:fixed;right:18px;bottom:18px;z-index:10;appearance:none;cursor:pointer;
+       font:400 13px/1 Inter,sans-serif;color:#000;background:rgba(255,255,255,.82);
+       border:1px solid rgba(0,0,0,.25);border-radius:999px;padding:7px 13px}
+#sound:hover{border-color:rgba(0,0,0,.5)}
 
-.scrolly{position:relative}
-.pin{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+/* ======================================================================
+   INTRO.  Written before the parts settled on a shape, so its rules are
+   scoped to #intro here rather than in the file itself.
+   ====================================================================== */
 
-/* The design is a fixed 1440x1033 frame; it is scaled as a whole to fit the
-   window so the proportions stay exactly as drawn. */
-.stage{width:1440px;height:1033px;flex:none;position:relative;background:var(--blue);transform-origin:center center}
+#intro *{box-sizing:border-box}
+#intro .stage>*{position:absolute}
+/* the background spans the window, not the stage, so a window of a different
+   shape than 1440x970 does not show bars beside the blue scenes */
+#intro #sweep{position:absolute;inset:0;width:100%;height:100%}
+#intro #bowl,
+#intro #threads{left:0;top:0;width:1440px;height:970px;overflow:visible}
 
-.bar{position:absolute;left:0;top:0;width:1440px;height:60px;border-bottom:1px solid #fff;
-     display:flex;align-items:center;justify-content:space-between;padding:10px 30px}
-.title{flex:none;margin:0;font-weight:700;font-size:24px;line-height:30px;text-transform:uppercase;white-space:nowrap}
-.key{display:flex;align-items:center;gap:10px;flex:none;font-size:20px;line-height:30px}
-.key img{width:20px;height:20px;display:block;transform:rotate(9.79deg)}
+/* ---- type ---------------------------------------------------------------*/
+#intro .hero{margin:0;font-weight:600;font-size:128px;line-height:126px;letter-spacing:-12.8px;
+      color:#000;left:144px;width:792px}
+#intro .t2{display:flex;flex-direction:column;justify-content:center}
+#intro .t2 p{margin:0;font-weight:600;font-size:64px;line-height:80px;letter-spacing:0;color:#000}
+#intro .c p{text-align:center}
+#intro .t2 p b{font-weight:600;color:var(--blue)}
+/* Threads hang behind the copy, so each line of these blocks carries a band of
+   the background colour. box-decoration-break clones it onto every wrapped
+   line, and the inline padding keeps the bands touching, leaving no gap for a
+   thread to show through between lines. */
+#intro .shield p>span{background:#fff;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+               padding:5px 18px}
+#intro .shield-blue p>span{background:var(--blue)}
+#intro .cite{font-weight:400;font-size:20px;line-height:1;color:#000;left:30px;top:30px}
 
-/* a line of type that rolls over to replace itself */
-.roll{position:relative;display:inline-block;height:30px;overflow:hidden;vertical-align:bottom}
-.roll>span{display:block;line-height:30px}
-.roll>.alt{position:absolute;left:0;top:0}
-.yr{width:4ch}.suf{width:28ch}.eq{width:1ch}
+/* ---- stars --------------------------------------------------------------*/
+#intro #starLayer{left:0;top:0;width:1440px;height:970px}
+#intro .star{position:absolute;width:101px;height:101px;left:0;top:0;will-change:transform}
+#intro .star .spin{position:absolute;inset:0;animation:spin var(--dur) linear var(--delay) infinite;
+            animation-play-state:paused}
+#intro #starLayer.spinning .spin{animation-play-state:running}
+#intro .star img{position:absolute;inset:0;width:101px;height:101px;image-rendering:pixelated}
+@keyframes spin{to{transform:rotate(var(--turn))}}
+#intro #bigstar{left:812px;width:349px;height:349px;will-change:transform}
+#intro #bigstar img{width:349px;height:349px;image-rendering:pixelated;display:block}
 
-.rule{position:absolute;left:0;top:547px;width:1439px;height:1px;background:#fff}
+/* ---- brand labels -------------------------------------------------------*/
+#intro .brand{position:absolute;text-align:center;color:#000;opacity:0;transform:translateY(16px);
+       transition:opacity .5s ease,transform .5s ease}
+#intro .brands.on .brand{opacity:1;transform:none}
+#intro .brands.on .brand:nth-child(1){transition-delay:0s}
+#intro .brands.on .brand:nth-child(2){transition-delay:.18s}
+#intro .brands.on .brand:nth-child(3){transition-delay:.36s}
+#intro .brands.on .brand:nth-child(4){transition-delay:.54s}
+#intro .brand .n{font-weight:400;font-size:48px;line-height:40px;letter-spacing:-.96px}
+#intro .brand .u{font-weight:400;font-style:italic;font-size:24px;line-height:40px;
+          letter-spacing:-.48px;margin-top:10px}
 
-.band{position:absolute;display:flex;align-items:center}
-#band1{left:102px;top:61px;width:1252px;height:486px}
-#band2{left:62px;top:547px;width:1332px;height:486px}
+/* ---- message card -------------------------------------------------------*/
+#intro .card{left:60px;width:1320px;background:#fff;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;gap:64px;padding:100px}
+#intro .card .title{font-weight:600;font-size:96px;line-height:126px;letter-spacing:-3.84px;
+             color:#000;text-align:center}
+#intro .card .bullets{display:flex;flex-direction:column;align-items:center;gap:20px}
+#intro .card .bullet{display:flex;align-items:center;gap:22px;font-weight:400;font-style:italic;
+              font-size:48px;line-height:40px;letter-spacing:-.96px;color:#000}
+#intro .card .bullet img{display:block;image-rendering:pixelated}
 
-.col{height:486px;display:flex;flex-direction:column;gap:1px;flex:1 0 0;min-width:0;border-right:1px solid #fff}
-.col:first-child{border-left:1px solid #fff}
-#band2 .col:first-child{flex:none;width:166.5px}
-.well{flex:1 0 0;min-height:0;width:100%;overflow:hidden;position:relative}
-.well canvas{display:block;width:100%;height:100%}
-.pct{position:absolute;left:0;right:0;text-align:center;font-weight:700;font-size:24px;line-height:normal;
-     color:var(--acid);text-transform:uppercase;white-space:nowrap;opacity:0;pointer-events:none}
-#band1 .pct{top:149px}
-#band2 .pct{top:139px}
-.label{height:53px;flex:none;width:100%;border-top:1px solid #fff;display:flex;align-items:center;
-       justify-content:center;padding:0 10px;text-align:center}
-.label span{font-size:16px;line-height:1.17;
-            display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+/* ---- news clippings -----------------------------------------------------*/
+#intro .news img{position:absolute;display:block;opacity:0;transform:translateY(26px) scale(.97);
+          transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1)}
+#intro .news.on img{opacity:1;transform:none}
+#intro .news.on img:nth-child(1){transition-delay:0s}
+#intro .news.on img:nth-child(2){transition-delay:.2s}
+#intro .news.on img:nth-child(3){transition-delay:.4s}
 
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* ======================================================================
+   PART 1 — "Industries".  Every rule is scoped to #part1 so the part can
+   be dropped into the full page beside the intro without any collision.
+   ====================================================================== */
+#part1 .stage>*{position:absolute}
+/* opaque, so the blue the pin carries out to the window's edges stops at
+   the stage: inside it the page is white until the bowl's own arc says
+   otherwise */
+#part1 .bowl{left:0;top:0;width:1440px;height:970px;overflow:visible;background:#fff}
+
+/* --- connecting scenes: the bowl drains down a white stem --------------- */
+#part1 .cstar{position:absolute;width:101px;height:101px;left:0;top:0;
+              will-change:transform}
+#part1 .cstar .spin{position:absolute;inset:0;
+                    animation:spin var(--dur) linear var(--delay) infinite}
+#part1 .cstar img{width:101px;height:101px;display:block;image-rendering:pixelated}
+@keyframes spin{to{transform:rotate(var(--turn))}}
+#part1 .clayer{left:0;top:0;width:1440px;height:970px}
+#part1 .card{left:60px;top:420px;width:1320px;height:360px;background:#fff;display:flex;
+             align-items:center;justify-content:center;padding:0 40px}
+#part1 .card div{margin:0;font-weight:600;font-size:64px;line-height:80px;
+                 text-align:center;color:#000}
+
+/* --- the table --------------------------------------------------------- */
+#part1 .tbl{left:0;top:0;width:1440px;height:970px;opacity:0}
+#part1 .thead{position:absolute;left:0;top:0;width:1440px;height:158px;
+              border-bottom:1px solid #fff;display:flex;align-items:center;
+              justify-content:space-between;padding:10px 30px}
+#part1 .ttlwrap{position:relative;flex:none;height:80px}
+#part1 .ttl{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;
+            font-size:64px;line-height:80px;color:#fff;opacity:0}
+#part1 .legend{display:flex;gap:10px;align-items:center;flex:none}
+#part1 .legend img{width:20px;height:20px;transform:rotate(9.79deg);
+                   image-rendering:pixelated}
+#part1 .legend span{font-family:'Anonymous Pro',monospace;font-size:20px;color:#fff}
+/* an opaque row: while the table re-sorts, a row sliding past another hides
+   it instead of printing one label on top of the other */
+#part1 .row{position:absolute;left:0;width:1440px;height:54.13px;overflow:hidden;
+            background:var(--blue);border-bottom:1px solid #fff;will-change:transform}
+/* the label column is opaque and sits above the stars, so a star arriving
+   from the right or leaving to the left slides behind it rather than across
+   the industry name */
+#part1 .cell{position:absolute;left:0;top:0;width:420px;height:54.13px;z-index:2;
+             background:var(--blue);border-right:1px solid #fff;display:flex;
+             align-items:center;padding-left:30px;padding-right:20px}
+#part1 .cell span{font-weight:600;font-size:20px;line-height:24px;color:#fff;
+                  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+                  overflow:hidden}
+#part1 .pct{position:absolute;right:30px;top:0;height:54.13px;display:flex;
+            align-items:center;font-family:'Anonymous Pro',monospace;font-size:20px;
+            color:var(--yellow);opacity:0}
+/* Every star lives in one layer above the rows, so a falling star drops
+   THROUGH the rows above its own instead of being clipped by them.  The
+   layer is clipped to the table body: a star appears from under the header
+   and vanishes behind the label column on its way out. */
+#part1 .slayer{position:absolute;left:0;top:0;width:1440px;height:970px;
+               clip-path:inset(158px 0 0 420px)}
+#part1 .tstar{position:absolute;top:0;left:0;will-change:transform;
+              image-rendering:pixelated}
+/* --- the job-employment charts ----------------------------------------
+   Figma's job frames are 1440x1320.  The stage is 970, so the value axis
+   is squeezed to 25.5px per million (Figma: 34) while the full width, the
+   48px buildings, their 84px spacing and every type size stay at Figma
+   scale.  Nothing is distorted: a shorter building simply carries fewer
+   rows of windows, because a row is drawn at a fixed 8px, never stretched.
+   ---------------------------------------------------------------------- */
+#part1 .sweep{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#part1 .jobs{position:absolute;left:50%;top:50%;margin:-485px 0 0 -720px;z-index:2;
+             opacity:0;pointer-events:none;background:transparent}
+#part1 .jhead{position:absolute;left:0;top:0;width:1440px;height:158px;
+              border-bottom:1px solid #000}
+#part1 .jttlwrap{position:absolute;left:30px;top:38.5px;height:80px}
+#part1 .jttl{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;
+             font-size:64px;line-height:80px;color:var(--blue);opacity:0}
+#part1 .jleg{position:absolute;right:30px;top:78.5px;transform:translateY(-50%);
+             display:flex;gap:8px;align-items:center;opacity:0}
+#part1 .jlegpair{position:absolute;right:30px;top:78.5px;transform:translateY(-50%);
+                 display:flex;gap:24px;align-items:center}
+#part1 .jlegpair .jleg{position:static;right:auto;top:auto;transform:none}
+#part1 .jleg span{font-size:15px;color:#000;white-space:nowrap}
+#part1 .jleg2 span,#part1 .jleg3 span{font-family:'Anonymous Pro',monospace}
+#part1 .sw1{position:relative;flex:none;width:20px;height:20px;background:#1a2b78}
+#part1 .sw1::after{content:'';position:absolute;left:5px;top:5px;width:10px;height:10px;
+                   background:#a9c8ff}
+#part1 .sw2{position:relative;flex:none;width:28px;height:12px;background:#22379a}
+#part1 .sw2::after{content:'';position:absolute;left:4px;top:2px;width:6px;height:8px;
+                   background:var(--win);box-shadow:12px 0 0 var(--win)}
+#part1 .jleg2 .sw2{--win:#ffd21f}
+#part1 .jleg3 .sw2{--win:#f0383b}
+#part1 .jplot{position:absolute;left:0;top:0;width:1440px;height:970px}
+#part1 .grid{position:absolute;left:122.565px;width:1256px;height:1px;background:#ccc}
+#part1 .jtick{position:absolute;left:0;width:114.565px;text-align:right;font-size:15px;
+              line-height:15px;color:var(--blue);transform:translateY(-50%)}
+#part1 .jbase{position:absolute;left:120.565px;width:1258px;height:2px;background:#1a2b78}
+#part1 .jname{position:absolute;white-space:nowrap;font-size:13px;line-height:16px;color:#000;
+              transform-origin:100% 0;transform:rotate(-45deg)}
+/* one building.  Its colours ride on custom properties so a scene can lift
+   it out of the crowd without rebuilding anything. */
+#part1 .bld{position:absolute;top:0;width:48px;height:970px;
+            --b:#22379a;--s:#121f5a;--d:#738ed7;--w:#a9c8ff;--hw:#ffd21f}
+#part1 .shaft{position:absolute;left:0;width:48px;background:var(--b);overflow:visible}
+#part1 .shade{position:absolute;right:0;top:0;width:4px;height:100%;background:var(--s)}
+#part1 .door{position:absolute;left:18px;bottom:0;width:10px;height:14px;background:var(--d)}
+/* The window grid is one element, not hundreds: two repeating gradients of
+   the body colour lie over a flat sheet of window colour, so a lit window
+   is only where both gutters are clear.  Windows stay 8px whatever the
+   building's height, which is what lets the axis compress without squashing
+   them. */
+#part1 .wins,#part1 .hot{position:absolute;left:8px;width:32px}
+#part1 .wins{background-image:
+   repeating-linear-gradient(to right,transparent 0 8px,var(--b) 8px 12px),
+   repeating-linear-gradient(to bottom,transparent 0 8px,var(--b) 8px 16px),
+   linear-gradient(var(--w),var(--w))}
+#part1 .hot{background-image:
+   repeating-linear-gradient(to right,transparent 0 8px,var(--b) 8px 12px),
+   repeating-linear-gradient(to bottom,transparent 0 8px,var(--b) 8px 16px),
+   linear-gradient(var(--hw),var(--hw))}
+#part1 .cr{position:absolute;background:var(--b)}
+#part1 .ant{position:absolute;background:var(--s)}
+#part1 .antl{position:absolute;background:#ff5a5a}
+#part1 .jlab{position:absolute;left:-86px;width:220px;text-align:center}
+#part1 .jv{font-weight:600;font-size:15px;line-height:18px;color:var(--blue)}
+#part1 .jd{display:flex;flex-direction:column;align-items:center;gap:2px}
+#part1 .jd b{font-weight:600;font-size:20px;line-height:24px}
+#part1 .jd i{display:flex;gap:4px;align-items:center;font-style:normal;
+             font-family:'Anonymous Pro',monospace;font-size:13px;line-height:13px}
+#part1 .jd u{width:0;height:0;border-left:4px solid transparent;
+             border-right:4px solid transparent;text-decoration:none}
+#part1 .jd.up u{border-bottom:8px solid currentColor}
+#part1 .jd.dn u{border-top:8px solid currentColor}
+#part1 .jcard{position:absolute;left:60px;top:322px;width:1320px;height:360px;
+              background:var(--blue);display:flex;align-items:center;justify-content:center;
+              padding:0 40px;opacity:0}
+#part1 .jcard div{font-weight:600;font-size:64px;line-height:80px;text-align:center;color:#fff}
+
+/* ======================================================================
+   PART 2 — "Comparison".  Every rule is scoped to #part2 so the part can
+   be dropped into the full page beside the others without any collision.
+   ====================================================================== */
+#part2 .stage>*{position:absolute;left:0;top:0}
+#part2 .lay{position:absolute;left:0;top:0;width:1440px;height:970px}
+
+/* --- the building, drawn once and reused at 203 / 60 / 30 / 18 px ------ */
+#part2 .bart{position:absolute;left:0;top:0;width:203px;height:234.23px;
+             transform-origin:0 0}
+#part2 .bart i{position:absolute;display:block;background:#22379a}
+#part2 .b-ant {left:47.488%;width:4.236%; top:18.273%;height:7.983%}
+#part2 .b-up  {left:22.660%;width:53.892%;top:26.256%;height:9.222%}
+#part2 .b-bod {left:9.163%; width:80.887%;top:35.478%;height:47.944%}
+#part2 .bart i.b-w{width:8.522%;height:9.222%;background:#ffd21f}
+#part2 .bart i.b-door{left:43.251%;width:12.759%;top:70.529%;height:12.893%;background:#a9c8ff}
+
+/* --- the two travelling icons ----------------------------------------- */
+#part2 .ico{position:absolute;left:0;top:0;transform-origin:0 0;width:0;height:0}
+#part2 .sart{position:absolute;left:0;top:0;width:96.33px;height:96.33px}
+#part2 .sart img{width:100%;height:100%;display:block;image-rendering:pixelated}
+#part2 .biglab{position:absolute;left:0;top:0;font-style:italic;font-weight:400;
+               font-size:48px;line-height:40px;letter-spacing:-.96px;color:#000;
+               text-align:center;transform-origin:50% 50%}
+#part2 .bigJ{width:249px}
+#part2 .bigA{width:190px}
+
+/* --- the axis labels the icons turn into ------------------------------ */
+#part2 .slab{position:absolute;display:flex;align-items:center;gap:10px;
+             white-space:nowrap;opacity:0}
+#part2 .slab b{font-weight:600;font-size:20px;line-height:24px;color:#000}
+#part2 .slab s{font-weight:500;font-size:12px;line-height:24px;text-decoration:none}
+#part2 .up s{color:#009e75}
+#part2 .dn s{color:#f0383b}
+#part2 .ailab{align-items:center}
+#part2 .ailab b{display:block;width:84px;text-align:center;white-space:normal}
+#part2 .ailab u{flex:none;width:0;height:0;text-decoration:none;
+                border-left:4px solid transparent;border-right:4px solid transparent;
+                border-bottom:8px solid #1c36e0;opacity:0}
+
+/* --- plot furniture ---------------------------------------------------- */
+#part2 .grid{opacity:0}
+#part2 .grid i{position:absolute;display:block;background:#f6f6f6}
+#part2 .ax{position:absolute;background:#666}
+#part2 .ax i{position:absolute;display:block;width:0;height:0}
+#part2 .xax{height:1px;opacity:0}
+#part2 .xax i{right:-8px;top:-3.5px;border-top:4px solid transparent;
+              border-bottom:4px solid transparent;border-left:8px solid #666}
+#part2 .yax{width:1px;opacity:0}
+#part2 .yax i{left:-3.5px;top:-8px;border-left:4px solid transparent;
+              border-right:4px solid transparent;border-bottom:8px solid #666}
+#part2 .tick{position:absolute;font-size:15px;line-height:16px;color:#666;opacity:0}
+#part2 .xtick{text-align:center;transform:translateX(-50%)}
+#part2 .ytick{left:0;width:75px;text-align:right}
+
+/* --- the fifteen rows -------------------------------------------------- */
+#part2 .star{position:absolute;width:24px;height:24px;image-rendering:pixelated}
+#part2 .glyph{position:absolute;left:79px;width:18px;height:20.77px}
+#part2 .lv{position:absolute;width:1px;
+           background:repeating-linear-gradient(to bottom,rgba(0,82,254,.55) 0 4px,
+                                                transparent 4px 8px)}
+#part2 .lh{position:absolute;height:1px}
+#part2 .lh.pos{background:repeating-linear-gradient(to right,rgba(0,158,117,.5) 0 4px,
+                                                    transparent 4px 8px)}
+#part2 .lh.neg{background:repeating-linear-gradient(to right,rgba(240,56,59,.33) 0 4px,
+                                                    transparent 4px 8px)}
+#part2 .dot{position:absolute;width:14px;height:14px;border-radius:50%;
+            background:#1c36e0;transform:translate(-50%,-50%)}
+#part2 .dot u{position:absolute;left:1px;top:1px;width:12px;height:12px;border-radius:50%;
+              background:var(--yellow);opacity:0;text-decoration:none}
+#part2 .pill{position:absolute;padding:5px 11px;border:1px solid var(--blue);
+             border-radius:40px;background:#fff;white-space:nowrap;
+             font-size:13.5px;line-height:16px;color:#333}
+/* a tag grows away from the dot it belongs to, never over it */
+#part2 .pill.sL{transform-origin:100% 50%}
+#part2 .pill.sR{transform-origin:0 50%}
+#part2 .pill.sC{transform-origin:50% 50%}
+
+/* --- the closing copy -------------------------------------------------- */
+#part2 .panel{position:absolute;width:500px;display:flex;flex-direction:column;
+              gap:10px;align-items:center;text-align:center;color:var(--blue);
+              opacity:0;pointer-events:none}
+#part2 .panel em{font-style:normal;font-weight:400;font-size:20px;line-height:20px;
+                 letter-spacing:-1px;white-space:nowrap}
+#part2 .panel p{margin:0;font-weight:600;font-size:32px;line-height:40px;
+                letter-spacing:-1.6px;white-space:pre-wrap}
+
+/* ======================================================================
+   PART 3 — "Conclusion".  Every rule is scoped to #part3 so the part can
+   be dropped in beside the others without a single collision.
+   ====================================================================== */
+#part3 .stage>*{position:absolute}
+#part3 .deco{left:812px;top:-112px;width:349px;height:349px;image-rendering:pixelated;
+             opacity:.5}
+
+/* --- the white statement card ----------------------------------------
+   Figma's MessageContainer: 1320 wide inset 60, 100px of padding, and
+   Title 2 (Inter SemiBold 64/80) ranged left.  Its height is therefore
+   200 + 80 per line, which is how each card below is sized.           */
+#part3 .card{left:60px;width:1320px;background:#fff;padding:100px;opacity:0}
+#part3 .card p{margin:0;font-weight:600;font-size:64px;line-height:80px;color:#000}
+/* A highlighter is a stroke, not a state: the blue and the white text it
+   carries are one overlay widening from the left, so the words are being
+   marked rather than switching colour all at once.  One mark per line, so
+   each line gets its own stroke.                                       */
+/* On the blue scenes there is no card at all: the statement is white type
+   ranged left on the ground itself, which is how the Conclusion now reads
+   in Figma (Scenes 43-47).  Only the white scenes keep a box. */
+#part3 .card.bare{background:none;padding:0;width:1120px}
+#part3 .card.bare p{color:#fff}
+
+#part3 .card mark{position:relative;display:inline-block;background:none;color:#000}
+#part3 .card mark i{position:absolute;inset:0;width:0;overflow:hidden;
+                    background:var(--blue);font-style:normal}
+#part3 .card mark i b{position:absolute;left:0;top:0;font-weight:inherit;color:#fff;
+                      white-space:pre;line-height:80px}
+
+/* --- the 2025 AI usage table, arriving already built ------------------ */
+#part3 .tbl{left:0;top:0;width:1440px;height:970px;opacity:0}
+#part3 .thead{position:absolute;left:0;top:0;width:1440px;height:158px;
+              border-bottom:1px solid #fff;display:flex;align-items:center;
+              justify-content:space-between;padding:10px 30px}
+#part3 .ttl{white-space:nowrap;font-weight:600;font-size:64px;line-height:80px;color:#fff}
+#part3 .legend{display:flex;gap:10px;align-items:center;flex:none}
+#part3 .legend img{width:20px;height:20px;transform:rotate(9.79deg);image-rendering:pixelated}
+#part3 .legend span{font-family:'Anonymous Pro',monospace;font-size:20px;color:#fff}
+#part3 .row{position:absolute;left:0;width:1440px;overflow:hidden;
+            background:var(--blue);border-bottom:1px solid #fff}
+#part3 .cell{position:absolute;left:0;top:0;width:420px;height:100%;z-index:2;
+             background:var(--blue);border-right:1px solid #fff;display:flex;
+             align-items:center;padding-left:30px;padding-right:20px}
+#part3 .cell span{font-weight:600;font-size:20px;line-height:24px;color:#fff;
+                  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+                  overflow:hidden}
+/* every star lives in one layer above the rows, so the flight to the ring
+   is not clipped by the row it started in */
+#part3 .slayer{left:0;top:0;width:1440px;height:970px}
+#part3 .tstar{position:absolute;left:0;top:0;image-rendering:pixelated;
+              transform-origin:0 0;will-change:transform}
+
+/* --- the ring: one layer in Figma's own coordinates, moved by a single
+       transform, so the step out to the BTOS mark is a camera pull-back
+       and not a re-layout --------------------------------------------- */
+#part3 .ring{left:0;top:0;width:1451px;height:1408px;transform-origin:0 0;opacity:0}
+#part3 .ring img{position:absolute;image-rendering:pixelated}
+/* centred on the ring itself (centre 725.4, 704 in the ring's own units),
+   rather than where Figma happened to park the text block */
+#part3 .rtext{position:absolute;left:326.6px;top:544px;width:797.7px;
+              font-weight:600;font-size:64px;line-height:80px;color:#fff;
+              text-align:center;opacity:0}
+#part3 .btos{font-weight:600;font-size:40px;line-height:48px;color:#fff;
+             text-align:center;width:300px;transform:translate(-50%,-50%);opacity:0}
+
+/* --- the trades BTOS leaves out --------------------------------------- */
+#part3 .clus{left:0;top:0;width:1440px;height:970px;opacity:0}
+#part3 .clus>div{position:absolute;opacity:0}
+#part3 .clus img{position:absolute;image-rendering:pixelated}
+#part3 .clus b{position:absolute;display:block;font-weight:500;font-size:26px;
+               line-height:1.3;color:#fff;text-align:center;transform:translateX(-50%)}
+
+/* --- QCEW: one worker, three covered jobs ----------------------------- */
+#part3 .qcew{left:0;top:0;width:1440px;height:970px;opacity:0}
+#part3 .wlab{position:absolute;width:400px;text-align:center;font-weight:500;
+             font-size:31px;line-height:38px;color:#fff;transform:translateX(-50%)}
+#part3 .worker{position:absolute;width:86px;height:86px;border-radius:50%;
+               border:2px dotted #fff;transform:translateX(-50%)}
+#part3 .worker i{position:absolute;display:block;background:#a9c8ff}
+#part3 .worker .hd{left:50%;top:18px;width:22px;height:22px;border-radius:50%;
+                   transform:translateX(-50%)}
+#part3 .worker .bd{left:50%;top:44px;width:44px;height:24px;transform:translateX(-50%);
+                   border-radius:22px 22px 0 0}
+#part3 .arrows{position:absolute;left:0;top:0;width:1440px;height:970px;overflow:visible}
+/* the three covered jobs, drawn from Figma's own 212x195 glyph */
+#part3 .job3{position:absolute;width:212px;height:195px;transform-origin:50% 100%}
+#part3 .job3 i{position:absolute;display:block;background:#22379a}
+#part3 .job3 i.sh{background:#162668}
+#part3 .job3 i.w{background:#ffd21f}
+
+/* --- the job chart, arriving already built ---------------------------- */
+#part3 .jplot{left:0;top:0;width:1440px;height:970px;opacity:0}
+#part3 .grid{position:absolute;left:122.565px;width:1256px;height:1px;background:#ccc}
+#part3 .jtick{position:absolute;left:0;width:114.565px;text-align:right;font-size:15px;
+              line-height:15px;color:#fff;transform:translateY(-50%)}
+#part3 .jbase{position:absolute;left:120.565px;width:1258px;height:2px;background:#fff}
+#part3 .jname{position:absolute;white-space:nowrap;font-size:13px;line-height:16px;color:#fff;
+              transform-origin:100% 0;transform:rotate(-45deg)}
+#part3 .bld{position:absolute;top:0;width:48px;height:970px;
+            --b:#22379a;--s:#121f5a;--d:#738ed7;--w:#a9c8ff;--hw:#ffd21f}
+#part3 .shaft{position:absolute;left:0;width:48px;background:var(--b)}
+#part3 .shade{position:absolute;right:0;top:0;width:4px;height:100%;background:var(--s)}
+#part3 .door{position:absolute;left:18px;bottom:0;width:10px;height:14px;background:var(--d)}
+#part3 .wins,#part3 .hot{position:absolute;left:8px;width:32px}
+#part3 .wins{background-image:
+   repeating-linear-gradient(to right,transparent 0 8px,var(--b) 8px 12px),
+   repeating-linear-gradient(to bottom,transparent 0 8px,var(--b) 8px 16px),
+   linear-gradient(var(--w),var(--w))}
+#part3 .hot{background-image:
+   repeating-linear-gradient(to right,transparent 0 8px,var(--b) 8px 12px),
+   repeating-linear-gradient(to bottom,transparent 0 8px,var(--b) 8px 16px),
+   linear-gradient(var(--hw),var(--hw))}
+#part3 .cr{position:absolute;background:var(--b)}
+#part3 .ant{position:absolute;background:var(--s)}
+#part3 .antl{position:absolute;background:#ff5a5a}
+#part3 .jlab{position:absolute;left:-86px;width:220px;text-align:center}
+#part3 .jd{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:600}
+#part3 .jd b{font-size:17px;line-height:20px}
+#part3 .jd i{display:flex;gap:4px;align-items:center;font-style:normal;
+             font-family:'Anonymous Pro',monospace;font-size:12px;line-height:12px}
+#part3 .jd u{width:0;height:0;border-left:4px solid transparent;
+             border-right:4px solid transparent;text-decoration:none}
+#part3 .jd.up u{border-bottom:8px solid currentColor}
+#part3 .jd.dn u{border-top:8px solid currentColor}
+
+/* --- the closing field ------------------------------------------------ */
+#part3 .fin{left:0;top:0;width:1440px;height:970px;opacity:0}
+#part3 .fin .flab{position:absolute;width:400px;text-align:center;font-weight:500;
+                  font-size:40px;line-height:52px;color:#fff;transform:translateX(-50%)}
+#part3 .fin img{position:absolute;image-rendering:pixelated;transform-origin:50% 50%}
 </style>
 
-<section class="scrolly" id="scrolly">
+<section class="track" id="intro">
   <div class="pin">
+    <canvas id="sweep"></canvas>
     <div class="stage" id="stage">
-      <div class="bar">
-        <h1 class="title"><span class="roll yr"><span id="y23">2023</span><span class="alt" id="y25">2025</span></span> AI Usage in Business <span class="roll suf"><span id="suf1">by Industries</span><span class="alt" id="suf2">Growth Between 2023 and 2025</span></span></h1>
-        <div class="key"><img src="dithered-star-white.svg" alt=""><span class="roll eq"><span id="eq1">=</span><span class="alt" id="eq2">&#8776;</span></span><span>1%</span></div>
+
+      <svg id="bowl" viewBox="0 0 1440 970" fill="none"><path id="bowlPath" fill="#0052fe"/></svg>
+
+      <svg id="threads" viewBox="0 0 1440 970" fill="none">
+        <g id="thrBlue" stroke="#0052fe" stroke-width="1"></g>
+        <g id="thrWhite" stroke="#ffffff" stroke-width="1"></g>
+      </svg>
+
+      <div id="starLayer"></div>
+
+      <h1 class="hero" id="hero">Is<br>AI<br>Really<br>Stealing<br>Our Jobs?</h1>
+      <div id="bigstar"><img src="assets/star-lg-blue.png" alt=""></div>
+
+      <div class="brands" id="brands">
+        <div class="brand" style="left:172px;top:554px;width:216px"><div class="n">ChatGPT</div><div class="u">Approx 100M Users</div></div>
+        <div class="brand" style="left:487px;top:454px;width:201px"><div class="n">Claude</div><div class="u">4M Monthly Users</div></div>
+        <div class="brand" style="left:760px;top:551px;width:217px"><div class="n">Perplexity</div><div class="u">10M Monthly Users</div></div>
+        <div class="brand" style="left:1050px;top:278px;width:217px"><div class="n">Copilot</div><div class="u">100M Bing Search</div></div>
       </div>
-      <div class="rule"></div>
-      <div class="band" id="band1"></div>
-      <div class="band" id="band2"></div>
+
+      <div class="t2 c shield" id="tRemember" style="left:287px;top:405px;width:865px;height:160px">
+        <p><span>Do you remember the 2023,<br>where it all began?</span></p></div>
+
+      <div class="t2 shield shield-blue" id="tBlue" style="left:100px;top:100px;width:1120px;height:240px;color:#fff">
+        <p style="color:#fff"><span>As AI becomes more capable,<br>people are increasingly concerned<br>about what it means for their jobs.</span></p></div>
+
+      <div class="news" id="news">
+        <img src="assets/news-fortune.png"   alt="Fortune: Ford's Jim Farley on AI and jobs"              style="left:843px;top:381px;width:521px;height:275px">
+        <img src="assets/news-axios.png"     alt="Axios: AI is already taking jobs away from entry-level workers" style="left:410px;top:452px;width:402px;height:361px">
+        <img src="assets/news-investing.png" alt="Investing.com: Companies cutting jobs as investments shift toward AI" style="left:598px;top:616px;width:531px;height:314px">
+      </div>
+
+      <div class="t2 c shield" id="tConcerned" style="left:323px;top:226px;width:793px;height:160px">
+        <p><span>But,<br>should we be concerned?</span></p></div>
+
+      <div class="t2 c shield" id="tFirst" style="left:191px;top:288px;width:1056px;height:240px">
+        <p><span>First,<br>Is AI usage increasing?<br>How much has it been increasing?</span></p></div>
+
+      <div class="cite" id="cite">Data from US Census Bureau</div>
+
+      <div class="t2 c" id="t2023" style="left:191px;top:328px;width:1056px;height:160px">
+        <p>In 2023, only <b id="n2023">3.7%</b> of U.S.<br>businesses reported using AI</p></div>
+
+      <div class="t2 c" id="t2025" style="left:191px;top:328px;width:1056px;height:160px">
+        <p>By 2025, that number had<br>increased to <b id="n2025">10%</b>.</p></div>
+
+      <div class="card" id="cardA" style="top:203px">
+        <div class="title">The beginning was simple</div>
+        <div class="bullets">
+          <div class="bullet">writing emails <img src="assets/icon-mail.png" width="54" height="38" alt=""></div>
+          <div class="bullet">Summarizing information <img src="assets/icon-mail.png" width="54" height="38" alt=""></div>
+          <div class="bullet">reminding users <img src="assets/icon-bell.png" width="46" height="54" alt=""></div>
+        </div>
+      </div>
+
+      <div class="card" id="cardB" style="top:203px;align-items:flex-start">
+        <div class="title" style="text-align:left;font-size:64px;line-height:80px;letter-spacing:0">
+          Today, AI can automate workflows<br>and complete activities that<br>previously required human<br>involvement.</div>
+      </div>
+
+      <div class="card" id="cardC" style="top:420px">
+        <div class="title" style="font-size:64px;line-height:80px;letter-spacing:0">
+          Shouldn&rsquo;t that be different case for<br>different industries?</div>
+      </div>
+
     </div>
   </div>
 </section>
-<p class="sr" id="srsummary"></p>
+
+<section class="track" id="part1">
+  <div class="pin">
+    <div class="stage">
+      <!-- blue below the arc; the page behind it is white -->
+      <svg class="bowl" viewBox="0 0 1440 970" fill="none">
+        <path class="bowlPath" fill="#0052fe"/>
+        <rect class="stem" fill="#ffffff" x="675" width="136"/>
+      </svg>
+      <div class="clayer"></div>
+      <div class="card"><div>Shouldn&rsquo;t that be different case for<br>different industries?</div></div>
+      <div class="tbl">
+        <div class="thead">
+          <div class="ttlwrap">
+            <div class="ttl">2023 AI Usage in Business by Industries</div>
+            <div class="ttl">2025 AI Usage in Business by Industries</div>
+            <div class="ttl">Growth Rate between 2023 and 2025</div>
+          </div>
+          <div class="legend"><img src="assets/star-sm-white.png" alt=""><span>&#8776; 1%</span></div>
+        </div>
+      </div>
+    </div>
+    <canvas class="sweep"></canvas>
+    <div class="stage jobs">
+      <div class="jhead">
+        <div class="jttlwrap">
+          <div class="jttl">Job Employment in 2023</div>
+          <div class="jttl">Job Employment in 2025</div>
+        </div>
+        <div class="jleg jleg1"><i class="sw1"></i><span>light on = jobs</span></div>
+        <div class="jlegpair">
+          <div class="jleg jleg2"><i class="sw2"></i><span>windows lit = jobs added</span></div>
+          <div class="jleg jleg3"><i class="sw2"></i><span>windows red = jobs lost</span></div>
+        </div>
+      </div>
+      <div class="jplot"></div>
+      <div class="jcard"><div>But, can you tell there are<br>correlation?</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="track" id="part2">
+  <div class="pin">
+    <div class="stage cmp">
+      <div class="lay grid"></div>
+      <div class="lay aiside">
+        <div class="ax xax"><i></i></div>
+        <div class="lay xticks"></div>
+        <div class="lay row"></div>
+        <div class="ico sico">
+          <div class="sart"><img src="assets/star-sm-blue.png" alt=""></div>
+        </div>
+        <div class="biglab bigA">AI usage<br>growth</div>
+        <div class="slab ailab"><b>AI usage growth</b><u></u></div>
+      </div>
+      <div class="lay jobside">
+        <div class="ax yax"><i></i></div>
+        <div class="lay yticks"></div>
+        <div class="lay glyphs"></div>
+        <div class="ico bico"></div>
+        <div class="biglab bigJ">Job growth</div>
+        <div class="slab up jlabT"><b>Job growth</b><s>&#9650;</s></div>
+        <div class="slab dn jlabB"><b>Job growth</b><s>&#9660;</s></div>
+      </div>
+      <div class="lay plot"></div>
+      <div class="lay copy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="track" id="part3">
+  <div class="pin">
+    <div class="stage">
+      <img class="deco" src="assets/star-lg-blue.png" alt="">
+      <div class="tbl">
+        <div class="thead">
+          <div class="ttl">2025 AI Usage in Business by Industries</div>
+          <div class="legend"><img src="assets/star-sm-white.png" alt=""><span>&#8776; 1%</span></div>
+        </div>
+      </div>
+      <div class="slayer"></div>
+      <div class="ring"><div class="rtext">Only about 12–16% of<br>the sampled businesses<br>responded during<br>that period</div></div>
+      <div class="btos">BTOS</div>
+      <div class="clus"></div>
+      <div class="qcew">
+        <div class="wlab">1 Worker</div>
+        <div class="worker"><i class="hd"></i><i class="bd"></i></div>
+        <svg class="arrows" viewBox="0 0 1440 970" fill="none"></svg>
+      </div>
+      <div class="jplot"></div>
+      <div class="fin"></div>
+      <div class="card"></div>
+    </div>
+  </div>
+</section>
+
+<button id="sound" type="button" aria-pressed="false">&#9834; sound off</button>
 
 <script>
-/* name, stars in 2023, stars in 2025, growth label. One star = 1%. */
-const BAND1=[
- ['Accommodation and Food Services',1,2,'+0.6%'],
- ['Administrative and Support and Waste Management and Remediation Services',2,10,'+7.3%'],
- ['Arts, Entertainment, and Recreation',4,6,'+1.9%'],
- ['Construction',1,4,'+3.5%'],
- ['Educational Services',5,17,'+11.4%'],
- ['Finance and Insurance',4,17,'+12.4%'],
- ['Health Care and Social Assistance',3,11,'+7.7%']];
-const BAND2=[
- ['Information Technology',13,29,'+15.4%'],
- ['Manufacturing',1,4,'+2.8%'],
- ['Other Services',1,4,'+2.1%'],
- ['Professional, Scientific, and Technical Services',8,23,'+15%'],
- ['Real Estate and Rental and Leasing',6,14,'+8.1%'],
- ['Retail Trade',2,6,'+3.7%'],
- ['Transportation and Warehousing',1,2,'+0.3%'],
- ['Wholesale Trade',1,5,'+3.9%']];
+'use strict';
+/* ======================================================================
+   SHARED — helpers, sound, stage layout.  One copy serves every part.
+   ====================================================================== */
+const W=1440, H=970;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const seg=(p,a,b)=>clamp((p-a)/(b-a),0,1);
+const band=(p,a,b,c,d)=>Math.min(seg(p,a,b),1-seg(p,c,d));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;              /* inOutQuad */
+const easeOut=t=>1-Math.pow(1-t,3);
+const easeIn=t=>t*t;
+/* overshoots to about 1.18 and settles, so a thing can pop into place */
+const backOut=t=>{const k=2.4,s=t-1;return 1+(k+1)*s*s*s+k*s*s;};
+const px=v=>v.toFixed(1)+'px';
+/* one item's own ramp inside a staggered window */
+function stag(p,a,b,i,n,frac){
+  const hold=(b-a)*frac, step=n>1?((b-a)-hold)/(n-1):0, s=a+step*i;
+  return seg(p,s,s+hold);
+}
 
-const STAR=40, R=STAR/2, PER_ROW=4, ROW_H=42, SPINS=[9.79,9.79,9.79,9.79,9.79,31.44,-28.29];
-const DROP=3400;
-/* scroll is split into: yellow falls in, a beat, then the white 2023 stars drain
-   away and the growth figures appear. */
-const P1_END=.42, P2_START=.52;
+let actx=null,muted=false,armed=false,silent=true;
+const NOTES=[1046.5,1318.5,1568,1760,2093,1174.7,2349.3,1396.9,2637,1864.7];
+function audio(){
+  if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;actx=new C();}
+  if(actx.state==='suspended')actx.resume();
+  return actx;
+}
+function ting(i,gain){
+  if(muted||silent)return;
+  const c=actx; if(!c||c.state!=='running')return;
+  const t=c.currentTime, f=NOTES[((i%NOTES.length)+NOTES.length)%NOTES.length]*(1+(Math.random()-.5)*.012);
+  const g=c.createGain();
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(gain||.085,t+.003);
+  g.gain.exponentialRampToValueAtTime(.0001,t+.85);
+  g.connect(c.destination);
+  [[1,1],[2.76,.3],[5.4,.12]].forEach(function(pr){
+    const o=c.createOscillator(),og=c.createGain();
+    o.type='sine';o.frequency.value=f*pr[0];og.gain.value=pr[1];
+    o.connect(og);og.connect(g);o.start(t);o.stop(t+.9);
+  });
+}
+const btn=document.getElementById('sound');
+function label(){const on=armed&&!muted;btn.innerHTML=on?'&#9835; sound on':'&#9834; sound off';btn.setAttribute('aria-pressed',String(on));}
+btn.addEventListener('click',function(){
+  if(!armed){armed=true;muted=false;audio();}
+  else{muted=!muted;if(!muted)audio();}
+  label();
+});
+['pointerdown','keydown'].forEach(function(ev){
+  addEventListener(ev,function(e){
+    if(e.target===btn||btn.contains(e.target))return;
+    if(!armed){armed=true;audio();label();}
+  },{passive:true});
+});
 
-const art={white:new Image(),yellow:new Image()};
-art.white.src='dithered-star-white.svg';art.yellow.src='dithered-star-yellow.svg';
-const artReady=Promise.all([art.white,art.yellow].map(i=>i.complete&&i.naturalWidth?null:new Promise(d=>{i.onload=d;i.onerror=d})));
+/* ======================================================================
+   INTRO.  Scroll position alone drives this one -- it was drawn before the
+   parts moved to a scene clock, and it reads well as it is, so it keeps
+   its own behaviour behind the same interface.
+   ====================================================================== */
+const INTRO=(function(){
 
-const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const W=1440, H=970, UNITS=16, BAND=240, CELL=4;   /* CELL = dither grain, to match Figma */
+
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const seg=(p,a,b)=>clamp((p-a)/(b-a),0,1);
+const band=(p,a,b,c,d)=>Math.min(seg(p,a,b),1-seg(p,c,d));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;             /* inOutQuad */
+function bounce(x){
+  const n=7.5625,d=2.75;
+  if(x<1/d)return n*x*x;
+  if(x<2/d)return n*(x-=1.5/d)*x+.75;
+  if(x<2.5/d)return n*(x-=2.25/d)*x+.9375;
+  return n*(x-=2.625/d)*x+.984375;
+}
+const IMPACT=1/2.75;                     /* where easeOutBounce first lands */
 const $=id=>document.getElementById(id);
-const stage=$('stage'),scrolly=$('scrolly');
-const y23=$('y23'),y25=$('y25'),suf1=$('suf1'),suf2=$('suf2'),eq1=$('eq1'),eq2=$('eq2');
-const reduceQuery=matchMedia('(prefers-reduced-motion: reduce)');
-let reduceMotion=reduceQuery.matches,scale=1,cols=[],pcts=[];
 
-/* ---------- build ---------- */
-function build(){
-  cols.forEach(c=>c.stop());cols=[];pcts=[];
-  for(const [id,rows] of [['band1',BAND1],['band2',BAND2]]){
-    const band=$(id);band.replaceChildren();
-    for(const [name,a,b,growth] of rows){
-      const col=document.createElement('div');col.className='col';
-      col.innerHTML='<div class="well"><canvas aria-hidden="true"></canvas><div class="pct" aria-hidden="true"></div></div><div class="label"><span></span></div>';
-      col.querySelector('.label span').textContent=name;
-      col.querySelector('.label').title=name;
-      col.querySelector('.pct').textContent=growth;
-      band.append(col);
-      pcts.push(col.querySelector('.pct'));
-      cols.push(new Stars(col.querySelector('canvas'),a,Math.max(0,b-a)));
-    }
-  }
-  $('srsummary').textContent='Share of businesses using AI, by industry. '+
-    BAND1.concat(BAND2).map(r=>r[0]+': '+r[1]+'% in 2023, '+r[2]+'% in 2025, a change of '+r[3]).join('. ')+'.';
+/* ------------------------------------------------------------------ stars */
+/* x / scene-1 y / locked y / descended y / bowl x / bowl y, all Figma units */
+const SMALL=[
+  {x:230, y1:840, yL:423, yD:723, bx:309, by:773},
+  {x:538, y1:739, yL:328, yD:628, bx:524, by:802},
+  {x:819, y1:840, yL:423, yD:723, bx:777, by:802},
+  {x:1109,y1:565, yL:148, yD:448, bx:992, by:773}
+];
+const EXTRA=[[208,750],[410,801],[650,802],[891,802],[1119,751],[1246,701]];
+const THREAD_TOP=[-31,-31,-47,-120];     /* where each thread stops growing */
+const GAP=38;                            /* thread stops short of the star  */
+const SPIN_AT=3.55;                      /* stars start turning after "2023" copy */
+
+/* The turn of each star is derived from where it sits in the bowl, not from
+   Math.random, so the part that follows this one can hand the same star the
+   same rotation and nothing snaps at the seam between them. */
+function spinVars(key){
+  let h=(key*2654435761)>>>0;
+  const r=()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296;};
+  return [(17+r()*18).toFixed(1)+'s', (-r()*30).toFixed(1)+'s', r()<.5?'360deg':'-360deg'];
+}
+const starLayer=$('starLayer'), stars=[];
+function makeStar(key){
+  const el=document.createElement('div');
+  el.className='star';
+  const v=spinVars(key);
+  el.style.setProperty('--dur',v[0]);
+  el.style.setProperty('--delay',v[1]);
+  el.style.setProperty('--turn',v[2]);
+  el.innerHTML='<div class="spin">'+
+    '<img class="sb" src="assets/star-sm-blue.png" alt="">'+
+    '<img class="sw" src="assets/star-sm-white.png" alt="" style="opacity:0">'+
+    '</div>';
+  starLayer.appendChild(el);
+  return {el,sb:el.querySelector('.sb'),sw:el.querySelector('.sw'),rung:false};
+}
+/* keyed on the star's x in the bowl, which part 1 shares */
+for(let i=0;i<SMALL.length+EXTRA.length;i++)
+  stars.push(makeStar(i<SMALL.length?SMALL[i].bx:EXTRA[i-SMALL.length][0]));
+
+function placeStar(s,x,y,inv,op){
+  s.el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+  s.el.style.opacity=op;
+  s.sw.style.opacity=inv;
+  s.sb.style.opacity=1-inv;
 }
 
-/* ---------- scroll choreography ---------- */
-function roll(a,b,t){a.style.transform='translateY('+(-100*t)+'%)';b.style.transform='translateY('+(100*(1-t))+'%)'}
-function apply(p){
-  const p1=clamp(p/P1_END,0,1), p2=clamp((p-P2_START)/(1-P2_START),0,1);
-  roll(y23,y25,clamp((p1-.4)/.2,0,1));
-  const sufT=clamp((p2-.15)/.2,0,1);
-  roll(suf1,suf2,sufT);roll(eq1,eq2,sufT);
-  const fade=clamp(p2/.75,0,1), show=clamp((p2-.5)/.3,0,1);
-  for(let i=0;i<cols.length;i++){
-    cols[i].setYellow(Math.round(p1*cols[i].yellow));
-    cols[i].setFade(fade);
-    pcts[i].style.opacity=show;
-  }
+/* ------------------------------------------------------- threads (4 lines) */
+const thrBlue=$('thrBlue'), thrWhite=$('thrWhite'), lines=[];
+for(let i=0;i<4;i++){
+  const a=document.createElementNS('http://www.w3.org/2000/svg','line');
+  const b=document.createElementNS('http://www.w3.org/2000/svg','line');
+  thrBlue.appendChild(a); thrWhite.appendChild(b);
+  lines.push([a,b]);
 }
-function layout(){
-  scale=Math.min(innerWidth/1440,innerHeight/1033,1.6);
-  stage.style.transform='scale('+scale+')';
-  scrolly.style.height=reduceMotion?'100vh':(innerHeight+DROP)+'px';
-  for(const c of cols)c.resize();
-}
-function measure(){
-  if(reduceMotion){apply(1);return}
-  const range=scrolly.offsetHeight-innerHeight;
-  apply(range>0?clamp((scrollY-scrolly.offsetTop)/range,0,1):0);
-}
-let ticking=false;
-addEventListener('scroll',()=>{if(reduceMotion||ticking)return;ticking=true;
-  requestAnimationFrame(()=>{ticking=false;measure()})},{passive:true});
-addEventListener('resize',()=>{layout();measure()});
-reduceQuery.addEventListener('change',e=>{reduceMotion=e.matches;build();layout();measure()});
 
-/* ---------- falling stars ---------- */
-class Stars{
-  constructor(canvas,white,yellow){
-    this.c=canvas;this.ctx=canvas.getContext('2d');
-    this.white=white;this.yellow=yellow;this.count=white+yellow;
-    this.released=0;this.fade=0;
-    this.live=true;this.frame=0;this.last=0;this.w=0;this.h=0;
-    this.tick=this.tick.bind(this);
-    this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(canvas);
-    this.resize();this.start();
-  }
-  start(){if(this.frame||!this.live||reduceMotion)return;this.last=0;this.frame=requestAnimationFrame(this.tick)}
-  stop(){this.live=false;cancelAnimationFrame(this.frame);this.frame=0;this.ro.disconnect()}
-  resize(){
-    const w=this.c.clientWidth,h=this.c.clientHeight;
-    if(!w||!h)return;
-    const px=devicePixelRatio*scale;
-    const same=(w===this.w&&h===this.h);
-    this.w=w;this.h=h;
-    this.c.width=Math.round(w*px);this.c.height=Math.round(h*px);
-    this.ctx.setTransform(px,0,0,px,0,0);
-    if(same&&this.stars){this.draw();return}       // only the backing store changed
-    this.stars=Array.from({length:this.count},(_,i)=>({
-      x:null,y:-R-Math.random()*h*.35,vy:1.2+Math.random(),
-      spin:SPINS[(Math.random()*SPINS.length)|0]*Math.PI/180,
-      delay:i*5,held:i>=this.white,a:1,tint:0,slot:-1,landed:false}));
-    this.steps=0;
-    const keepY=this.released,keepF=this.fade;
-    this.released=0;this.fade=-1;
-    this.setYellow(reduceMotion?this.yellow:keepY);
-    this.setFade(reduceMotion?1:keepF);
-    if(reduceMotion)this.snap();
-  }
-  launch(p){p.x=null;p.y=-R-Math.random()*this.h*.35;p.vy=1.2+Math.random();
-    p.delay=0;p.held=false;p.landed=false}
-  setYellow(n){
-    if(!this.stars)return;
-    n=clamp(n,0,this.yellow);
-    if(n===this.released)return;
-    for(let k=0;k<this.yellow;k++){
-      const p=this.stars[this.white+k];
-      if(k<n){if(p.held)this.launch(p)}else p.held=true;
-    }
-    this.released=n;
-    if(reduceMotion)this.snap();
-  }
-  /* f = how far the 2023 stars have drained away, 0..1. They fade out one by one
-     from the bottom of the pile, so the yellow stars above settle into the space. */
-  setFade(f){
-    if(!this.stars)return;
-    f=clamp(f,0,1);
-    if(f===this.fade)return;
-    this.fade=f;
-    const n=this.white,span=n+3;
-    for(let k=0;k<n;k++){
-      const p=this.stars[k],a=clamp(1-(f*span-k),0,1),was=p.held;
-      p.a=a;p.held=(a<=0);
-      if(was&&!p.held)this.launch(p);
-    }
-    /* the stars that are left are the growth, so they light up acid yellow
-       as the 2023 stars under them go */
-    const m=this.yellow,mspan=m+3;
-    for(let k=0;k<m;k++)this.stars[n+k].tint=clamp(f*mspan-k,0,1);
-    if(reduceMotion)this.snap();
-  }
-  /* Every star that is currently showing takes the next place in the stack,
-     filling four to a row from the bottom left. When a star is taken away the
-     ones above inherit its place and slide down into it. */
-  assign(){let n=0;for(const p of this.stars)p.slot=p.held?-1:n++}
-  slotX(s){return (s%PER_ROW+.5)*(this.w/PER_ROW)}
-  slotY(s){return this.h-(Math.floor(s/PER_ROW)+.5)*ROW_H}
-  snap(){
-    this.assign();
-    for(const p of this.stars){
-      if(p.held)continue;
-      p.x=this.slotX(p.slot);p.y=this.slotY(p.slot);p.vy=0;p.landed=true;
-    }
-    this.draw();artReady.then(()=>{if(this.live&&reduceMotion)this.draw()});
-  }
-  step(dt){
-    this.steps++;this.assign();
-    for(const p of this.stars){
-      if(p.held||this.steps<p.delay)continue;
-      const tx=this.slotX(p.slot),ty=this.slotY(p.slot);
-      if(p.x===null)p.x=tx;
-      if(p.landed){                       // already placed: ease to its place
-        const k=Math.min(1,.14*dt);
-        p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k;
-      }else{                              // still falling in
-        p.x+=(tx-p.x)*Math.min(1,.25*dt);
-        p.vy=Math.min(p.vy+.6*dt,15);
-        p.y+=p.vy*dt;
-        if(p.y>=ty){
-          p.y=ty;
-          if(p.vy>2.5)p.vy=-p.vy*.25;     // one small bounce as it lands
-          else{p.vy=0;p.landed=true}
-        }
+/* -------------------------------------------- dithered background sweep */
+/* One Bayer-8 band is baked per colour, then simply blitted at the moving
+   edge. Snapping the edge to the 8px grid keeps the ordered pattern stable. */
+const sweep=$('sweep'), sctx=sweep.getContext('2d');
+const BAYER=[[0,32,8,40,2,34,10,42],[48,16,56,24,50,18,58,26],
+             [12,44,4,36,14,46,6,38],[60,28,52,20,62,30,54,22],
+             [3,35,11,43,1,33,9,41],[51,19,59,27,49,17,57,25],
+             [15,47,7,39,13,45,5,37],[63,31,55,23,61,29,53,21]];
+function makeBand(w,r,g,b){
+  const c=document.createElement('canvas');c.width=w;c.height=BAND;
+  const x=c.getContext('2d'),img=x.createImageData(w,BAND),d=img.data;
+  for(let y=0;y<BAND;y++){
+    const t=y/BAND;
+    for(let px=0;px<w;px++){
+      if((BAYER[(y/CELL|0)&7][(px/CELL|0)&7]+.5)/64 < t){
+        const i=(y*w+px)*4; d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255;
       }
     }
   }
-  draw(){
-    const ctx=this.ctx,ok=im=>im.complete&&im.naturalWidth;
-    ctx.clearRect(0,0,this.w,this.h);
-    for(let i=0;i<this.stars.length;i++){
-      const p=this.stars[i];if(p.held||p.y<=-R)continue;
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.spin);
-      const t=i<this.white?0:p.tint;
-      /* yellow underneath at full strength, white over it at 1-t, so the two
-         read as a straight blend with no background showing through mid-change */
-      if(t>0&&ok(art.yellow)){ctx.globalAlpha=p.a;ctx.drawImage(art.yellow,-R,-R,STAR,STAR)}
-      if(t<1&&ok(art.white)){ctx.globalAlpha=p.a*(1-t);ctx.drawImage(art.white,-R,-R,STAR,STAR)}
-      ctx.restore();
-    }
-  }
-  tick(t){
-    if(!this.live||reduceMotion){this.frame=0;return}
-    this.frame=requestAnimationFrame(this.tick);
-    const dt=Math.min(2,(t-this.last)/16.67||1);this.last=t;
-    this.step(dt);this.draw();
+  x.putImageData(img,0,0);return c;
+}
+let bandBlue,bandWhite,sc=1,oy=0;              /* sc/oy: stage scale and letterbox offset */
+function buildBands(w){bandBlue=makeBand(w,0,82,254);bandWhite=makeBand(w,255,255,255);}
+
+function paintSweep(baseBlue,front){
+  const vw=sweep.width,vh=sweep.height;
+  sctx.fillStyle=baseBlue?'#0052fe':'#ffffff';
+  sctx.fillRect(0,0,vw,vh);
+  const f=Math.round(front);
+  if(f<vh){
+    sctx.fillStyle=baseBlue?'#ffffff':'#0052fe';
+    const solid=f+BAND;
+    if(solid<vh)sctx.fillRect(0,solid,vw,vh-solid);
+    sctx.drawImage(baseBlue?bandWhite:bandBlue,0,f);
   }
 }
 
-build();layout();measure();
+/* --------------------------------------------------------------- timeline */
+const track=document.getElementById('intro'),stage=$('stage'),hero=$('hero'),bigstar=$('bigstar'),
+      bowlPath=$('bowlPath'),brands=$('brands'),news=$('news'),
+      tRemember=$('tRemember'),tBlue=$('tBlue'),tConcerned=$('tConcerned'),
+      tFirst=$('tFirst'),t2023=$('t2023'),t2025=$('t2025'),cite=$('cite'),
+      cardA=$('cardA'),cardB=$('cardB'),cardC=$('cardC'),
+      n2023=$('n2023'),n2025=$('n2025');
+
+function apply(p){
+  /* ---- background: blue floods in, then white takes it back ---- */
+  const phaseA = p<9.35;
+  const level  = phaseA ? seg(p,5.15,5.80) : seg(p,9.35,9.90);
+  const front  = sweep.height - level*(sweep.height+BAND);
+  paintSweep(!phaseA,front);
+  /* stage y -> window y, so each star flips exactly as the edge crosses it */
+  const blueAt = y => {const k=clamp((oy+y*sc-front)/BAND,0,1);return phaseA?k:1-k;};
+
+  /* ---- hero headline + big star scroll away, stars stay ---- */
+  const heroY = p<1 ? lerp(123,-251,ease(seg(p,0,1)))
+                    : lerp(-251,-661,ease(seg(p,1,2)));
+  hero.style.transform='translateY('+heroY.toFixed(1)+'px)';
+  bigstar.style.transform='translateY('+(heroY+139).toFixed(1)+'px)';
+
+  /* ---- the four stars: settle, hold, then drift down ---- */
+  const lock=ease(seg(p,0,1)), desc=ease(seg(p,5.15,6.00));
+  const dim =1-.78*band(p,2.30,2.52,3.55,3.75);   /* fade under the question */
+
+  /* ---- the bowl rises, then carries everything up at the end ---- */
+  let bowlTop=lerp(1140,673,ease(seg(p,11.62,11.95)));
+  bowlTop=lerp(bowlTop,6,ease(seg(p,14.55,14.95)));
+  const bowlOff=bowlTop-673;
+  bowlPath.setAttribute('d','M0,'+bowlTop.toFixed(1)+' A720,239 0 0,0 1440,'+bowlTop.toFixed(1)+
+                            ' L1440,'+H+' L0,'+H+' Z');
+
+  /* ---- threads grow upward out of a fixed star ---- */
+  const gA=ease(seg(p,3.40,4.00)), gB=ease(seg(p,4.00,4.85));
+  const thrOp=band(p,3.35,3.60,11.64,11.86);
+  thrBlue.style.opacity=thrWhite.style.opacity=thrOp;
+
+  let rang=0;
+  for(let i=0;i<4;i++){
+    const s=SMALL[i];
+    const baseY=lerp(lerp(s.y1,s.yL,lock),s.yD,desc);
+
+    /* thread */
+    const bot=baseY-GAP;
+    const top=gB<=0 ? bot-239*gA : lerp(bot-239,THREAD_TOP[i],gB);
+    const [lb,lw]=lines[i], cx=s.x+50.5;
+    for(const ln of [lb,lw]){
+      ln.setAttribute('x1',cx);ln.setAttribute('x2',cx);
+      ln.setAttribute('y1',top.toFixed(1));ln.setAttribute('y2',bot.toFixed(1));
+    }
+    const inv=blueAt((top+bot)/2);
+    lw.style.opacity=inv; lb.style.opacity=1-inv;
+
+    /* star: hangs, then drops into the bowl */
+    const d=bounce(seg(p,11.90+i*.045,12.30+i*.045));
+    const x=lerp(s.x,s.bx,Math.min(1,d*1.5));
+    const y=lerp(baseY,s.by+bowlOff,d);
+    placeStar(stars[i],x,y,blueAt(y+50),dim);
+
+    const dp=seg(p,11.90+i*.045,12.30+i*.045);
+    if(dp>=IMPACT&&!stars[i].rung){stars[i].rung=true;if(rang++<3)ting(i);}
+    else if(dp<IMPACT-.02)stars[i].rung=false;
+  }
+
+  /* ---- the six extra stars drop in from above the frame ---- */
+  for(let i=0;i<EXTRA.length;i++){
+    const s=stars[4+i],[bx,by]=EXTRA[i];
+    const a=13.05+i*.035, b=13.40+i*.035;
+    const dp=seg(p,a,b), d=bounce(dp);
+    const y=lerp(-140,by+bowlOff,d);
+    placeStar(s,bx,y,blueAt(y+50),p>13.00?1:0);
+    if(dp>=IMPACT&&!s.rung){s.rung=true;if(rang++<3)ting(4+i);}
+    else if(dp<IMPACT-.02)s.rung=false;
+  }
+
+  starLayer.classList.toggle('spinning',p>SPIN_AT);
+
+  /* ---- copy ---- */
+  tRemember.style.opacity =band(p, 2.30, 2.52,  3.55, 3.75);
+  cardA.style.opacity     =band(p, 5.35, 5.57,  6.72, 6.90);
+  cardB.style.opacity     =band(p, 6.80, 7.00,  7.78, 7.96);
+  tBlue.style.opacity     =band(p, 7.85, 8.03,  9.25, 9.45);
+  news.style.opacity      =band(p, 8.30, 8.55,  9.25, 9.45);
+  tConcerned.style.opacity=band(p, 9.55, 9.75, 10.70,10.88);
+  tFirst.style.opacity    =band(p,10.82,11.00, 11.70,11.88);
+  cite.style.opacity      =band(p,11.95,12.15, 14.55,14.73);
+  t2023.style.opacity     =band(p,12.05,12.28, 13.15,13.33);
+  t2025.style.opacity     =band(p,13.30,13.50, 14.55,14.73);
+  cardC.style.opacity     =seg(p,14.75,14.98);
+
+  n2023.textContent=(3.7*ease(seg(p,12.05,12.50))).toFixed(1)+'%';
+  n2025.textContent=Math.round(10*ease(seg(p,13.30,13.75)))+'%';
+
+  /* staggered reveals run on their own clock, not on scroll distance */
+  brands.classList.toggle('on',p>4.25&&p<5.45);
+  news.classList.toggle('on',p>8.30&&p<9.50);
+}
+
+function invalidate(){
+  sc=Math.min(innerWidth/W,innerHeight/H);
+  oy=(innerHeight-H*sc)/2;
+  sweep.width=innerWidth; sweep.height=innerHeight;
+  buildBands(innerWidth);
+}
+return {el:document.getElementById('intro'), stages:UNITS,
+        locate:function(f){apply(f*UNITS);}, tick:function(){},
+        frame:apply, invalidate:invalidate};
+})();
+
+/* ======================================================================
+   PART1
+   ====================================================================== */
+const PART1=(function(){
+/* ======================================================================
+   SHARED — helpers, sound, stage layout.  One copy serves every part.
+   ====================================================================== */
+const W=1440, H=970;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const seg=(p,a,b)=>clamp((p-a)/(b-a),0,1);
+const band=(p,a,b,c,d)=>Math.min(seg(p,a,b),1-seg(p,c,d));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;              /* inOutQuad */
+const easeOut=t=>1-Math.pow(1-t,3);
+const easeIn=t=>t*t;
+/* one star's own drop inside a run of them, so they land in sequence */
+function dropIn(p,a,b,ord,tot,ramp){
+  const step=tot>1?((b-a)-ramp)/(tot-1):0, s=a+step*ord;
+  return seg(p,s,s+ramp);
+}
+
+/* one item's own ramp inside a staggered window */
+function stag(p,a,b,i,n,frac){
+  const hold=(b-a)*frac, step=n>1?((b-a)-hold)/(n-1):0, s=a+step*i;
+  return seg(p,s,s+hold);
+}
+
+/* mix two #rrggbb colours */
+function mix(a,b,t){
+  const h=c=>[parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)];
+  const A=h(a),B=h(b);
+  return 'rgb('+Math.round(lerp(A[0],B[0],t))+','+Math.round(lerp(A[1],B[1],t))+','+
+                Math.round(lerp(A[2],B[2],t))+')';
+}
+
+/* ---- dithered sweep ---------------------------------------------------
+   The same Bayer-8 edge the intro uses to flood the page blue, run the
+   other way: one band is baked once per size, then blitted at the moving
+   edge.  Here it paints onto transparency, so the blue world simply gets
+   eaten away from the bottom up. */
+const BAYER=[[0,32,8,40,2,34,10,42],[48,16,56,24,50,18,58,26],
+             [12,44,4,36,14,46,6,38],[60,28,52,20,62,30,54,22],
+             [3,35,11,43,1,33,9,41],[51,19,59,27,49,17,57,25],
+             [15,47,7,39,13,45,5,37],[63,31,55,23,61,29,53,21]];
+const BAND=240, CELL=4;
+function makeBand(w,r,g,b){
+  const c=document.createElement('canvas');c.width=w;c.height=BAND;
+  const x=c.getContext('2d'),img=x.createImageData(w,BAND),d=img.data;
+  for(let y=0;y<BAND;y++){
+    const t=y/BAND;
+    for(let px=0;px<w;px++){
+      if((BAYER[(y/CELL|0)&7][(px/CELL|0)&7]+.5)/64 < t){
+        const i=(y*w+px)*4; d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255;
+      }
+    }
+  }
+  x.putImageData(img,0,0);return c;
+}
+
+
+
+/* ======================================================================
+   PART 1 — "Industries"
+   ====================================================================== */
+
+const sec=document.getElementById('part1');
+const q=s=>sec.querySelector(s);
+/* the timeline the scenes below play across; scroll length is NST viewports */
+
+/* ---- the fifteen industries -------------------------------------------
+   n23 / n25 are the star counts read out of the Figma frames.  The growth
+   table is exactly n25 - n23 in every row, which is why one row of stars
+   can carry all three tables: the stars past n23 ARE the growth stars.
+   r23 / r25 / rG are the row's rank in each of the three orderings.      */
+/* column indices into ROWS — the label sits at 0 */
+const N23=1,N25=2,R23=3,R25=4,RG=5,PCT=6;
+const ROWS=[
+ /* label                                              n23 n25 r23 r25 rG  pct     */
+ ['Information Technology',                             13, 29,  0,  0,  0, '+15.4%'],
+ ['Professional, Scientific, and Technical Services',     8, 23,  1,  1,  1, '+15%'  ],
+ ['Real Estate and Rental and Leasing',                   6, 14,  2,  4,  4, '+8.1%' ],
+ ['Educational Services',                                 5, 17,  3,  2,  3, '+11.4%'],
+ ['Arts, Entertainment, and Recreation',                  4,  6,  4,  7, 12, '+1.9%' ],
+ ['Finance and Insurance',                                4, 17,  5,  3,  2, '+12.4%'],
+ ['Health Care and Social Assistance',                    3, 11,  6,  5,  5, '+7.7%' ],
+ ['Administrative and Support and Waste Management and Remediation Services',
+                                                          2, 10,  7,  6,  6, '+7.3%' ],
+ ['Retail Trade',                                         2,  6,  8,  8,  8, '+3.7%' ],
+ ['Accommodation and Food Services',                      1,  2,  9, 13, 13, '+0.6%' ],
+ ['Construction',                                         1,  4, 10, 10,  9, '+3.5%' ],
+ ['Manufacturing',                                        1,  4, 11, 11, 10, '+2.8%' ],
+ ['Other Services',                                       1,  4, 12, 12, 11, '+2.1%' ],
+ ['Transportation and Warehousing',                       1,  2, 13, 14, 14, '+0.3%' ],
+ ['Wholesale Trade',                                      1,  5, 14,  9,  7, '+3.9%' ]
+];
+
+/* ---- table metrics ----------------------------------------------------
+   Figma's table is 1129 tall (158 header + 15 rows of 64.733).  The site's
+   stage is 1440x970, so the rows are compressed to 54.13 and the block of
+   stars is scaled by the same factor — uniformly, so the stars stay round
+   and each row keeps Figma's rhythm, just at 84%.                        */
+const HEAD=158, ROWH=(H-HEAD)/ROWS.length, K=ROWH/64.73333;
+const SX=420;                                   /* where the star area starts */
+const L23={x0:36.8,  pitch:64, size:46.22};     /* 2023 table, straight from Figma */
+const L25={x0:38.2,  pitch:33, size:27.73};     /* 2025 table */
+const LG ={x0:33.7,  pitch:53, size:46.22};     /* growth table */
+const OFFL=-240;                                /* where a star that is leaving goes */
+/* the white -> yellow wave: the whole table turns over between YW0 and
+   YW1, one row's wave lasts YROW and one star's own swell YPOP          */
+const YW0=8.30, YW1=8.88, YROW=.32, YPOP=.17;
+const YSTEP=(YW1-YW0-YROW)/(ROWS.length-1);
+
+/* ---- connecting scenes ------------------------------------------------ */
+const RIM=[[208,83],[309,106],[410,134],[524,135],[650,135],
+           [777,135],[891,135],[992,106],[1119,84],[1246,34]];
+const MOUTH_X=692, MOUTH_Y=135;                 /* where a star enters the stem */
+const STEM_TOP=236;
+const arcY=x=>{const u=(x-720)/720;return 6+240*Math.sqrt(Math.max(0,1-u*u));};
+/* each star keeps its own hand-placed distance from the rim, easing to the
+   one the funnel mouth needs, so nothing jumps as it slides along          */
+const RIMOFF=RIM.map(r=>arcY(r[0])-r[1]);
+const MOUTHOFF=arcY(MOUTH_X)-MOUTH_Y;
+/* nearest the mouth drains first */
+const DRAIN=RIM.map((r,i)=>i).sort((a,b)=>Math.abs(RIM[a][0]-743)-Math.abs(RIM[b][0]-743));
+const DRAINPOS=[];DRAIN.forEach((s,k)=>DRAINPOS[s]=k);
+
+/* ---- build the DOM ---------------------------------------------------- */
+const bowlPath=q('.bowlPath'), stem=q('.stem'), clayer=q('.clayer'),
+      card=q('.card'), tbl=q('.tbl'), ttls=sec.querySelectorAll('.ttl'),
+      pin=q('.pin');
+/* Where the stage sits inside the pin, so the backdrop beside it can be
+   painted in the stage's own coordinates.  Refreshed on every resize. */
+let SC=1, TOP=0;
+
+/* Same derivation as the intro, keyed on the star's x in the bowl, so each
+   star arrives here already turning at the rate it left the intro with. */
+function spinVars(key){
+  let h=(key*2654435761)>>>0;
+  const r=()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296;};
+  return [(17+r()*18).toFixed(1)+'s', (-r()*30).toFixed(1)+'s', r()<.5?'360deg':'-360deg'];
+}
+const cstars=RIM.map(function(r){
+  const d=document.createElement('div');
+  d.className='cstar';
+  const v=spinVars(r[0]);
+  d.style.setProperty('--dur',v[0]);
+  d.style.setProperty('--delay',v[1]);
+  d.style.setProperty('--turn',v[2]);
+  d.innerHTML='<div class="spin"><img src="assets/star-sm-blue.png" alt=""></div>';
+  clayer.appendChild(d);
+  return d;
+});
+
+/* Where each star sits in the order the table is filled: all of the first
+   row's stars, then the second row's, and so on down the table as it is
+   currently sorted.  Each phase has its own running order because the rows
+   are in a different order by then. */
+const byR23=[],byR25=[];
+ROWS.forEach(function(r){byR23[r[R23]]=r;byR25[r[R25]]=r;});
+const base23=[],base25=[];
+let acc=0;
+for(let i=0;i<ROWS.length;i++){base23[i]=acc;acc+=byR23[i][N23];}
+const TOT23=acc;
+acc=0;
+for(let i=0;i<ROWS.length;i++){base25[i]=acc;acc+=byR25[i][N25]-byR25[i][N23];}
+const TOT25=acc;
+
+const slayer=document.createElement('div');
+slayer.className='slayer';
+
+const rows=ROWS.map(function(r,i){
+  const el=document.createElement('div');
+  el.className='row';
+  const cell=document.createElement('div');
+  cell.className='cell';
+  cell.innerHTML='<span></span>';
+  cell.firstChild.textContent=r[0];
+  el.appendChild(cell);
+  const pct=document.createElement('div');
+  pct.className='pct';pct.textContent=r[PCT];
+  el.appendChild(pct);
+  const stars=[];
+  for(let k=0;k<r[N25];k++){                     /* n25 = every star the row ever holds */
+    const s=document.createElement('img');
+    s.className='tstar';
+    s.src='assets/star-sm-white.png';
+    s.alt='';
+    slayer.appendChild(s);
+    stars.push(s);
+  }
+  tbl.appendChild(el);
+  return {el:el,pct:pct,stars:stars,
+          n23:r[N23],n25:r[N25],r23:r[R23],r25:r[R25],rG:r[RG],
+          o23:base23[r[R23]],o25:base25[r[R25]],rung:0};
+});
+tbl.appendChild(slayer);                         /* above every row */
+const OFFR=1620;                                 /* where a star comes in from */
+const LANDED=.92;                                /* far enough in to count as arrived */
+
+/* ======================================================================
+   JOB EMPLOYMENT  --  three skyscraper charts and the closing card.
+   ====================================================================== */
+/* The axis: Figma puts 0M at y=1066 and 24M at y=250 inside a 1320-tall
+   frame, 34px to the million.  Fitted to the 970 stage with the width and
+   every type size untouched, that becomes 25.5px to the million, 0M at
+   y=835, which leaves 135px under the baseline for the slanted names and
+   room above the tallest 2025 bar for its label. */
+const JBASE=835, PPM=25.5, JW=48;
+const JX=[0,83,167,251,335,418,502,586,670,753,837,921,1005,1088,1172];
+const JX0=140.565;
+/* four roof silhouettes, straight out of Figma, in building-local pixels */
+const CROWN={
+ A:{c:[[4,-4,40,4],[12,-10,24,6],[20,-16,8,6]], a:[22,-28,4,12], l:[22,-32,4,4], h:32},
+ B:{c:[[4,-6,40,6],[12,-12,24,6],[18,-16,12,4]],a:null,         l:null,         h:16},
+ C:{c:[[8,-6,32,6]],                            a:[22,-24,4,18],l:[22,-28,4,4], h:28},
+ D:{c:[[6,-10,18,10]],                          a:[32,-14,4,14],l:[32,-18,4,4], h:18}
+};
+/*  name                         2023   label    delta   pct      roof  */
+const JOBS=[
+ ['Health Care & Social',        21.28,'21.3M',  1.72, '8.09%', 'A'],
+ ['Retail Trade',                15.54,'15.5M', -0.14, '0.89%', 'B'],
+ ['Accommodation & Food',        13.95,'14.0M',  0.15, '1.10%', 'C'],
+ ['Manufacturing',               12.89,'12.9M', -0.29, '2.24%', 'D'],
+ ['Professional, Sci. & Tech.',  10.79,'10.7M',  0.01, '0.13%', 'B'],
+ ['Admin & Waste Services',       9.31,'9.3M',  -0.31, '3.34%', 'C'],
+ ['Construction',                 8.00,'8.0M',   0.30, '3.78%', 'A'],
+ ['Transportation',               6.42,'6.4M',   0.18, '2.74%', 'D'],
+ ['Finance & Insurance',          6.28,'6.3M',   0.02, '0.39%', 'C'],
+ ['Wholesale Trade',              6.06,'6.1M',  -0.06, '1.06%', 'B'],
+ ['Other Services',               4.59,'4.6M',   0.11, '2.39%', 'D'],
+ ['Educational Services',         3.08,'3.1M',   0.12, '3.96%', 'A'],
+ ['Information',                  3.03,'3.0M',  -0.13, '4.29%', 'C'],
+ ['Arts & Recreation',            2.52,'2.5M',   0.18, '7.28%', 'B'],
+ ['Real Estate',                  2.38,'2.4M',   0.02, '0.89%', 'D']
+];
+const LIVE={b:'#22379a',d:'#738ed7'}, FORE={b:'#0052ff',d:'#6599ff'};
+/* a row of windows is always 8px tall on a 16px pitch, and the block is
+   anchored 22px above the pavement, so a shorter building just gets fewer
+   rows -- the same rule Figma's own frames follow */
+const nRows=h=>Math.max(0,Math.floor((h-38)/16)+1);
+
+const jobsEl=sec.querySelector('.jobs'), jplot=sec.querySelector('.jplot'),
+      jhead=sec.querySelector('.jhead'), jcard=sec.querySelector('.jcard'),
+      jttls=sec.querySelectorAll('.jttl'), jlegs=sec.querySelectorAll('.jleg'),
+      sweep=sec.querySelector('.sweep'), sctx=sweep.getContext('2d');
+let bandWhite=null;
+
+(function(){                                     /* the axis, once */
+  for(let m=0;m<=24;m+=2){
+    const y=JBASE-m*PPM;
+    const t=document.createElement('div');
+    t.className='jtick';t.style.top=y+'px';t.textContent=m+'M';
+    jplot.appendChild(t);
+    if(m>0){const g=document.createElement('div');
+            g.className='grid';g.style.top=y+'px';jplot.appendChild(g);}
+  }
+  const bl=document.createElement('div');
+  bl.className='jbase';bl.style.top=(JBASE-2)+'px';jplot.appendChild(bl);
+})();
+
+const blds=JOBS.map(function(j,i){
+  const cx=JX0+JX[i]+JW/2, cr=CROWN[j[5]], up=j[3]>=0;
+  const el=document.createElement('div');
+  el.className='bld';
+  el.style.left=(JX0+JX[i])+'px';
+
+  const shaft=document.createElement('div');
+  shaft.className='shaft';
+  shaft.style.bottom=(H-JBASE)+'px';
+  const wins=document.createElement('div');wins.className='wins';
+  const hot =document.createElement('div');hot.className='hot';
+  const shade=document.createElement('div');shade.className='shade';
+  const door=document.createElement('div');door.className='door';
+  shaft.appendChild(wins);shaft.appendChild(hot);
+  shaft.appendChild(shade);shaft.appendChild(door);
+  cr.c.forEach(function(c){
+    const d=document.createElement('div');d.className='cr';
+    d.style.cssText='left:'+c[0]+'px;top:'+c[1]+'px;width:'+c[2]+'px;height:'+c[3]+'px';
+    shaft.appendChild(d);
+  });
+  if(cr.a){
+    const a=document.createElement('div');a.className='ant';
+    a.style.cssText='left:'+cr.a[0]+'px;top:'+cr.a[1]+'px;width:'+cr.a[2]+'px;height:'+cr.a[3]+'px';
+    const l=document.createElement('div');l.className='antl';
+    l.style.cssText='left:'+cr.l[0]+'px;top:'+cr.l[1]+'px;width:'+cr.l[2]+'px;height:'+cr.l[3]+'px';
+    shaft.appendChild(a);shaft.appendChild(l);
+  }
+  el.appendChild(shaft);
+
+  const v=document.createElement('div');
+  v.className='jlab jv';v.textContent=j[2];
+  const dl=document.createElement('div');
+  dl.className='jlab jd '+(up?'up':'dn');
+  dl.style.color=up?'#00ab1c':'#f0383b';
+  dl.innerHTML='<b></b><i><u></u><em style="font-style:normal"></em></i>';
+  dl.querySelector('b').textContent=(up?'+':'−')+Math.abs(j[3]).toFixed(2)+'M';
+  dl.querySelector('em').textContent=j[4];
+  el.appendChild(v);el.appendChild(dl);
+  jplot.appendChild(el);
+
+  const nm=document.createElement('div');
+  nm.className='jname';nm.textContent=j[0];
+  nm.style.right=(W-(cx+8))+'px';nm.style.top=(JBASE+10)+'px';
+  jplot.appendChild(nm);
+
+  return {el:el,shaft:shaft,wins:wins,hot:hot,door:door,v:v,dl:dl,
+          v23:j[1],d:j[3],dec:j[3]<0,crown:cr.h,top23:JBASE-j[1]*PPM};
+});
+
+let swLast=-1;
+function paintSweep(level){
+  if(level<=0&&swLast<=0)return;        /* nothing to rub out while the tables play */
+  swLast=level;
+  const vw=sweep.width,vh=sweep.height;
+  sctx.clearRect(0,0,vw,vh);
+  if(level<=0||!bandWhite)return;
+  const front=Math.round(vh-level*(vh+BAND));
+  if(front+BAND<vh)sctx.fillStyle='#ffffff',sctx.fillRect(0,front+BAND,vw,vh-front-BAND);
+  sctx.drawImage(bandWhite,0,front);
+}
+
+function jframe(p){
+  /* --- scene 10: the blue table is eaten away, the white page arrives --- */
+  paintSweep(ease(seg(p,11.00,12.25)));
+  jobsEl.style.opacity=seg(p,11.55,12.30).toFixed(3);
+
+  /* --- the header: one title hands over to the next, as in the tables --- */
+  jtitle(0, 11.95,12.35,  14.60,14.95);
+  jtitle(1, 14.75,15.10,  99,99);
+  jlegs[0].style.opacity=band(p,11.95,12.35,14.60,14.95).toFixed(3);
+  jlegs[1].style.opacity=seg(p,14.75,15.10).toFixed(3);
+  /* the red key arrives with the trades that are shrinking (scene 13) */
+  jlegs[2].style.opacity=seg(p,17.15,17.55).toFixed(3);
+
+  /* --- the chart leaves, the closing card arrives ----------------------- */
+  const bye=ease(seg(p,19.45,20.05));
+  jhead.style.opacity=jplot.style.opacity=(1-bye).toFixed(3);
+  const cin=seg(p,19.85,20.45);
+  jcard.style.opacity=cin.toFixed(3);
+  jcard.style.transform='translateY('+((1-ease(cin))*24).toFixed(1)+'px)';
+
+  /* how far each scene has carried every building */
+  const recede = ease(seg(p,14.65,15.25));      /* 12: the shrinking trades dim */
+  const flip   = ease(seg(p,17.05,17.65));      /* 13: they step forward, the rest dim */
+
+  for(let i=0;i<blds.length;i++){
+    const b=blds[i];
+    const rise  = easeOut(dropIn(p,12.45,14.45,i,blds.length,.45));
+    const grow  = ease(stag(p,15.05,16.55,i,blds.length,.45));
+    const drop  = ease(stag(p,17.45,18.95,i,blds.length,.45));
+    const move  = b.dec?drop:grow;
+    const h=Math.max(0,(b.v23+b.d*move)*rise*PPM);
+
+    b.shaft.style.height=h.toFixed(2)+'px';
+    b.el.style.visibility=h<1?'hidden':'visible';
+    b.door.style.display=h<20?'none':'block';
+
+    /* windows: a fixed 8px row on a 16px pitch, block anchored 22px up */
+    const n=nRows(h), wh=n>0?(n-1)*16+8:0, wtop=h-30-16*(n-1);
+    b.wins.style.display=n>0?'block':'none';
+    b.wins.style.top=wtop.toFixed(2)+'px';
+    b.wins.style.height=wh+'px';
+    /* the lit floors: the top floors the change is worth, yellow where a
+       trade gained them and red where it has just gone dark.  A change
+       smaller than one floor still lights one, as Figma does, so no trade
+       reports a number with nothing lit to show for it. */
+    const k=(n>0&&move>.04)?Math.min(n,Math.max(1,Math.round(Math.abs(b.d)*PPM/16))):0;
+    b.hot.style.display=k>0?'block':'none';
+    if(k>0){
+      b.hot.style.top=wtop.toFixed(2)+'px';
+      b.hot.style.height=((k-1)*16+8)+'px';
+      b.hot.style.setProperty('--hw',b.dec?'#f0383b':'#ffd21f');
+    }
+
+    /* a trade that is losing jobs fades back with the rest in scene 12,
+       then comes forward in brand blue while everyone else recedes */
+    let op;
+    if(b.dec){op=lerp(lerp(1,.3,recede),1,flip);
+              b.el.style.setProperty('--b',mix(LIVE.b,FORE.b,flip));
+              b.el.style.setProperty('--d',mix(LIVE.d,FORE.d,flip));}
+    else      op=lerp(1,.2,flip);
+    b.el.style.opacity=op.toFixed(3);
+
+    /* the label sits 10px clear of the roof, whichever roof it is */
+    const top=JBASE-h, lb=top-b.crown-10;
+    const din=clamp(((b.dec?drop:grow)-.30)/.50,0,1);
+    b.v.style.top=(lb-18).toFixed(1)+'px';
+    b.v.style.opacity=(clamp((rise-.5)*2,0,1)*(1-din)).toFixed(3);
+    b.dl.style.top=(lb-39).toFixed(1)+'px';
+    b.dl.style.opacity=din.toFixed(3);
+  }
+}
+function jtitle(i,in0,in1,out0,out1){
+  const el=jttls[i], op=band(P,in0,in1,out0,out1);
+  let ty=0;
+  if(P<in1)      ty=(1-seg(P,in0,in1))*26;
+  else if(P>out0)ty=-seg(P,out0,out1)*26;
+  el.style.opacity=op.toFixed(3);
+  el.style.transform='translateY('+ty.toFixed(1)+'px)';
+}
+function sweepSize(w,h){sweep.width=w;sweep.height=h;bandWhite=makeBand(w,255,255,255);swLast=-1;
+  SC=Math.min(w/W,h/H); TOP=(h-H*SC)/2;}
+
+/* ---- scenes -----------------------------------------------------------
+   Scroll no longer drives the motion directly; it only says which scene you
+   have reached.  Each scene then plays itself, start to finish, on its own
+   clock, so a star takes the same time to arrive however fast the wheel is
+   turning, and nothing is left frozen in mid-air when the wheel stops.
+   B holds the timeline span of each scene, D how long it takes in seconds.
+   Scene 0 has no span: it is the opening frame, held until you scroll on. */
+const B=[0, 0,    1.95, 3.40, 4.20, 5.50, 6.60, 7.80, 8.30, 9.80, 11,
+         12.4, 14.6, 17.0, 19.4, 20.8];
+const D=[   0,    2.0,  2.6,  1.3,  2.8,  1.5,  3.0,  0.6,  2.4,  1.2,
+         1.6,  2.4,  2.6,  2.6,  1.6];
+const NST=D.length;
+/* A scene flagged here runs straight on into the next one the moment its
+   own clock is out: the stem reaching down and the stars draining into it
+   are one gesture, so the reader should not have to ask for the second
+   half of it.  Everything else still waits for a scroll. */
+const CHAIN=[0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+let stage=-1, t0=0, lastP=-1;
+
+/* A little slack either side of a boundary, so hovering on one does not
+   restart the scene over and over. */
+function locate(f01){
+  const f=f01*NST;
+  let k=stage;
+  if(stage<0)            k=clamp(Math.floor(f),0,NST-1);
+  else if(f>stage+1+.04) k=Math.min(NST-1,Math.floor(f));
+  else if(f<stage-.04)   k=Math.max(0,Math.floor(f));
+  if(k!==stage){stage=k;t0=performance.now();}
+}
+/* How far down the part the reader is allowed to be.  While a scene plays
+   the limit sits just inside locate()'s own slack, so the page stops and
+   the scene keeps its place; the moment it finishes the limit opens by
+   enough to carry them one scene on, and no further.  Scenes are therefore
+   handed over one at a time however hard the wheel is turned, and nothing
+   is ever skipped: every star lands and every building rises in full view. */
+function cap(){
+  if(stage<0)return null;
+  const ms=D[stage]*1000;
+  const done=!(ms>0)||(performance.now()-t0)>=ms;
+  return Math.min(1,(stage+(done?1.20:1.03))/NST);
+}
+/* Where the page should be carried to, once a chained scene has played
+   itself out: just inside the next scene, which is well short of cap(). */
+function chain(){
+  if(stage<0||!CHAIN[stage])return null;
+  const ms=D[stage]*1000;
+  if(ms>0&&(performance.now()-t0)<ms)return null;
+  return (stage+1.1)/NST;
+}
+function invalidate(){lastP=-1;}
+function tick(now){
+  if(stage<0)return;
+  const ms=D[stage]*1000, u=ms>0?clamp((now-t0)/ms,0,1):1;
+  const p=lerp(B[stage],B[stage+1],u);
+  if(p!==lastP){lastP=p;frame(p);}
+}
+
+/* ---- timeline --------------------------------------------------------- */
+let P=0;
+function title(i,in0,in1,out0,out1){
+  const el=ttls[i], op=band(P,in0,in1,out0,out1);
+  let ty=0;
+  if(P<in1)      ty=(1-seg(P,in0,in1))*26;     /* arriving from below */
+  else if(P>out0)ty=-seg(P,out0,out1)*26;      /* leaving upward */
+  el.style.opacity=op.toFixed(3);
+  el.style.transform='translateY('+ty.toFixed(1)+'px)';
+}
+function frame(p){
+  /* scrolling past a scene jumps the timeline rather than playing it: the
+     row still arrives at the right state, but it should not strike all
+     fifteen notes in the same instant, so a jump is marked and kept quiet */
+  const jump=Math.abs(p-P)>.3;
+  P=p;
+  /* === connecting scenes =============================================== */
+  /* the stem grows down, the stars drain into it, then the stem withdraws
+     and the blue floods up over the rim                                   */
+  const grow   = ease(seg(p,1.05,1.95));
+  const retract= ease(seg(p,3.40,3.75));
+  const stemTop=STEM_TOP;
+  const stemBot=lerp(lerp(stemTop,H,grow),stemTop,retract);
+  stem.setAttribute('y',stemTop.toFixed(1));
+  stem.setAttribute('height',Math.max(0,stemBot-stemTop).toFixed(1));
+
+  const bowlTop=lerp(6,-250,ease(seg(p,3.70,4.05)));
+  bowlPath.setAttribute('d','M0,'+bowlTop.toFixed(1)+' A720,239 0 0,0 1440,'+bowlTop.toFixed(1)+
+                            ' L1440,'+H+' L0,'+H+' Z');
+
+  card.style.opacity=(1-seg(p,0.85,1.05)).toFixed(3);
+
+  for(let i=0;i<cstars.length;i++){
+    const d=stag(p,1.95,3.40,DRAINPOS[i],RIM.length,.42);
+    /* first 35% slides along the rim to the mouth, the rest falls */
+    const slide=ease(clamp(d/.35,0,1)), fall=easeIn(clamp((d-.35)/.65,0,1));
+    const x=lerp(RIM[i][0],MOUTH_X,slide);
+    const off=lerp(RIMOFF[i],MOUTHOFF,slide);
+    const y=lerp(arcY(x)-off, 1180, fall);
+    cstars[i].style.transform='translate('+x.toFixed(1)+'px,'+(y+bowlTop-6).toFixed(1)+'px)';
+    if(d>.36&&!cstars[i].__rung){cstars[i].__rung=1;if(!jump)ting(DRAINPOS[i]);}
+    else if(d<.30)cstars[i].__rung=0;
+  }
+
+  /* === the table ======================================================= */
+  const tin=seg(p,3.90,4.20);
+  tbl.style.opacity=tin.toFixed(3);
+  /* The backdrop beside the stage carries the bowl out to the window's
+     edges: the rim meets the stage's left and right sides at bowlTop, so
+     the pin is white above that line and blue below it, and a window wider
+     than 1440x970 no longer shows white bars against a blue scene.  From
+     scene 10 the dithered sweep paints the whole pin white over the top. */
+  const split=Math.max(0,TOP+bowlTop*SC).toFixed(1);
+  pin.style.background='linear-gradient(#fff 0 '+split+'px,'+
+                       'var(--blue) '+split+'px)';
+
+  const m1=ease(seg(p,6.00,6.60));        /* 2023 layout -> 2025 layout */
+  /* the yellow starts closing the gap while the white is still leaving, so
+     the row never sits empty on the left */
+  const m2=ease(seg(p,8.95,9.70));        /* 2025 layout -> growth layout */
+
+  /* Each title leaves upward as the next arrives from below.  The windows
+     overlap only briefly, and the offset keeps two lines of 64px type from
+     printing on top of each other while they cross. */
+  title(0, 3.90,4.20,  6.05,6.40);
+  title(1, 6.20,6.55,  9.05,9.40);
+  title(2, 9.30,9.65,  99,99);
+
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i];
+    const rank=lerp(lerp(r.r23,r.r25,m1),r.rG,m2);
+    const rowTop=HEAD+ROWH*rank;
+    r.el.style.transform='translateY('+rowTop.toFixed(2)+'px)';
+    r.pct.style.opacity=seg(p,9.75,10.15).toFixed(3);
+
+    const nAdd=r.n25-r.n23;
+    for(let k=0;k<r.stars.length;k++){
+      const s=r.stars[k];
+      let x,y,size,op,inn,sc=1;
+      if(k<r.n23){
+        /* a 2023 star: drops into place, shrinks into the 2025 row when the
+           table re-sorts, then leaves to the left behind the label column */
+        inn=dropIn(p,4.20,5.50,r.o23+k,TOT23,.07);
+        const out=stag(p,8.60,9.15,r.r25,rows.length,.5);
+        size=K*lerp(L23.size,L25.size,m1);
+        const bx=lerp(SX+K*(L23.x0+L23.pitch*k), SX+K*(L25.x0+L25.pitch*k), m1);
+        x=lerp(lerp(OFFR,bx,easeOut(inn)),OFFL,easeIn(out));
+        op=(inn>0?1:0)*(1-out);
+      }else{
+        /* a star 2025 added: drops in later, turns yellow, then slides left
+           into the growth table once the white ones have gone */
+        const j=k-r.n23;
+        inn=dropIn(p,6.60,7.80,r.o25+j,TOT25,.05);
+        size=K*lerp(L25.size,LG.size,m2);
+        const bx=lerp(SX+K*(L25.x0+L25.pitch*k), SX+K*(LG.x0+LG.pitch*j), m2);
+        x=lerp(OFFR,bx,easeOut(inn));
+        op=inn>0?1:0;
+        /* The colour runs through the table as a wave: row by row down the
+           ordering, and left to right along each row, so no row turns over
+           in one flat instant.  Each star swells as its turn comes, going
+           yellow near the top of the swell, then settles back to size: the
+           growth the 2025 table added announces itself before it slides
+           away into the growth table. */
+        const r0=YW0+YSTEP*r.r25;
+        const s0=r0+(nAdd>1?(YROW-YPOP)/(nAdd-1)*j:0);
+        const yel=seg(p,s0,s0+YPOP);
+        s.src=yel>=.30?'assets/star-sm-yellow.png':'assets/star-sm-white.png';
+        sc=1+.45*Math.sin(Math.PI*Math.pow(yel,.7));
+      }
+      /* straight in from the right, slowing as it reaches its slot */
+      y=rowTop+(ROWH-size)/2;
+      s.style.width=s.style.height=size.toFixed(2)+'px';
+      s.style.opacity=op.toFixed(3);
+      s.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'+
+                        (sc===1?'':' scale('+sc.toFixed(3)+')');
+    }
+
+    /* one ting per row, struck as the row's last star arrives */
+    const d23=dropIn(p,4.20,5.50,r.o23+r.n23-1,TOT23,.07);
+    const d25=nAdd>0?dropIn(p,6.60,7.80,r.o25+nAdd-1,TOT25,.05):0;
+    if(d23>=LANDED && !(r.rung&1)){r.rung|=1;if(!jump)ting(r.r23,.05);}
+    if(d23<LANDED-.05)r.rung&=~1;
+    if(d25>=LANDED && !(r.rung&2)){r.rung|=2;if(!jump)ting(r.r25,.05);}
+    if(d25<LANDED-.05)r.rung&=~2;
+  }
+
+  jframe(p);
+}
+
+return {el:sec,stages:NST,locate:locate,tick:tick,frame:frame,
+        cap:cap,chain:chain,sweepSize:sweepSize,invalidate:invalidate};
+})();
+
+/* ======================================================================
+   PART2
+   ====================================================================== */
+const PART2=(function(){
+/* ======================================================================
+   SHARED — helpers and stage layout.  One copy serves every part.
+   ====================================================================== */
+const W=1440, H=970;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const seg=(p,a,b)=>clamp((p-a)/(b-a),0,1);
+const band=(p,a,b,c,d)=>Math.min(seg(p,a,b),1-seg(p,c,d));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;              /* inOutQuad */
+const easeOut=t=>1-Math.pow(1-t,3);
+/* one item's own ramp inside a staggered window */
+function stag(p,a,b,i,n,frac){
+  const hold=(b-a)*frac, step=n>1?((b-a)-hold)/(n-1):0, s=a+step*i;
+  return seg(p,s,s+hold);
+}
+const px=v=>v.toFixed(2)+'px';
+/* lands past its mark and settles back, so a dot arrives rather than appears */
+const backOut=t=>{const k=2.4,s=t-1;return 1+(k+1)*s*s*s+k*s*s;};
+
+/* ======================================================================
+   PART 2 — "Comparison"
+   ====================================================================== */
+
+const sec=document.getElementById('part2');
+const q=s=>sec.querySelector(s);
+
+/* ---- the plot's own coordinates ---------------------------------------
+   Both axes come straight out of the two datasets this page has already
+   shown: x is the AI-usage growth rate from the star tables, y is the
+   change in employment from the building charts.  88px is 0% AI use,
+   554.5px is 0% job growth, and one percent is 46.25px across and
+   43.75px up.  Every dot, star, guide and gridline below is derived. */
+const PX0=88, SX=46.25, PY0=554.5, SY=43.75;
+const STARY=818;                       /* the row the AI stars stand on */
+const AX=p=>PX0+SX*p, AY=p=>PY0-SY*p;
+
+/* name, AI-usage growth %, job growth %, where its name tag sits */
+const IND=[
+ ['Information',             15.4, -4.29,'L'],
+ ['Professional & technical',15.0,  0.13,'DR'],
+ ['Finance & insurance',     12.4,  0.39,'U'],
+ ['Education',               11.4,  3.96,'R'],
+ ['Real estate',              8.1,  0.89,'D'],
+ ['Health care',              7.7,  8.09,'R'],
+ ['Admin & waste services',   7.3, -3.34,'R'],
+ ['Wholesale',                3.9, -1.06,'R'],
+ ['Retail',                   3.7, -0.89,'L'],
+ ['Construction',             3.5,  3.78,'R'],
+ ['Manufacturing',            2.8, -2.24,'R'],
+ ['Other services',           2.1,  2.39,'D'],
+ ['Arts & recreation',        1.9,  7.28,'R'],
+ ['Accommodation & food',     0.6,  1.10,'R'],
+ ['Transportation',           0.3,  2.74,'U']
+];
+const N=IND.length;
+/* left-to-right order, so every sweep reads with the AI axis */
+const ORD=IND.map((r,i)=>i).sort((a,b)=>IND[a][1]-IND[b][1]);
+const RANK=[]; ORD.forEach((i,k)=>RANK[i]=k);
+/* top of the plot downwards, for the name tags */
+const YRANK=[]; IND.map((r,i)=>i).sort((a,b)=>IND[b][2]-IND[a][2])
+                                 .forEach((i,k)=>YRANK[i]=k);
+
+/* ---- the building, as one lump of markup reused at four sizes --------- */
+const BART='<i class="b-ant"></i><i class="b-up"></i><i class="b-bod"></i>'+
+  [[22.660,42.864],[45.369,42.864],[68.079,42.864],
+   [22.660,59.471],[45.369,59.471],[68.079,59.471]]
+   .map(w=>'<i class="b-w" style="left:'+w[0]+'%;top:'+w[1]+'%"></i>').join('')+
+  '<i class="b-door"></i>';
+function building(w){
+  return '<div class="bart" style="transform:scale('+(w/203)+')">'+BART+'</div>';
+}
+q('.bico').insertAdjacentHTML('afterbegin',building(203));
+
+/* ---- furniture --------------------------------------------------------- */
+const grid=q('.grid');
+grid.innerHTML=
+  [4,8,12].map(v=>'<i style="left:'+px(AX(v))+';top:117px;width:1px;height:700px"></i>').join('')+
+  [10,8,6,4,2,-2,-4,-6].map(v=>'<i style="left:88px;top:'+px(AY(v))+';width:740px;height:1px"></i>').join('');
+q('.xticks').innerHTML=[4,8,12,16].map(v=>
+  '<div class="tick xtick" style="left:'+px(AX(v))+';top:837px">+'+v+'%</div>').join('');
+q('.yticks').innerHTML=[[8,'+8%'],[4,'+4%'],[0,'0%'],[-4,'&minus;4%']].map(v=>
+  '<div class="tick ytick" style="top:'+px(AY(v[0])-8)+'">'+v[1]+'</div>').join('');
+const xticks=[].slice.call(sec.querySelectorAll('.xtick'));
+const yticks=[].slice.call(sec.querySelectorAll('.ytick'));
+
+q('.row').innerHTML=IND.map(r=>
+  '<img class="star" src="assets/star-sm-blue.png" alt="" style="left:'+px(AX(r[1])-12)+
+  ';top:'+px(STARY-12)+'">').join('');
+q('.glyphs').innerHTML=IND.map(()=>'<div class="glyph">'+building(18)+'</div>').join('');
+
+const ANCH={L :[-12,  0,'translate(-100%,-50%)','sL'],
+            R :[ 12,  0,'translate(0,-50%)',     'sR'],
+            U :[  0,-25,'translate(-50%,-50%)',  'sC'],
+            D :[  0, 25,'translate(-50%,-50%)',  'sC'],
+            DR:[ 17, 25,'translate(-100%,-50%)', 'sL']};
+const PBASE=IND.map(r=>ANCH[r[3]][2]);
+const GROW=IND.map(()=>0);          /* how far each dot has popped in */
+q('.plot').innerHTML=IND.map(function(r,i){
+  const cx=AX(r[1]), cy=AY(r[2]), a=ANCH[r[3]];
+  const pos='left:'+px(cx+a[0])+';top:'+px(cy+a[1])+';transform:'+a[2];
+  return '<div class="lv" style="left:'+px(cx)+'"></div>'+
+         '<div class="lh '+(r[2]<0?'neg':'pos')+'" style="left:88px;top:'+px(cy)+'"></div>'+
+         '<div class="dot" style="left:'+px(cx)+';top:'+px(cy)+'"><u></u></div>'+
+         '<div class="pill '+a[3]+'" style="'+pos+'">'+r[0]+'</div>';
+}).join('');
+const lv=[].slice.call(sec.querySelectorAll('.lv'));
+const lh=[].slice.call(sec.querySelectorAll('.lh'));
+const dots=[].slice.call(sec.querySelectorAll('.dot'));
+const marks=[].slice.call(sec.querySelectorAll('.dot u'));
+const pills=[].slice.call(sec.querySelectorAll('.pill'));
+const stars=[].slice.call(sec.querySelectorAll('.star'));
+const glyphs=[].slice.call(sec.querySelectorAll('.glyph'));
+
+/* ---- the three assumptions ------------------------------------------- */
+const COPY=[
+ [904,329,'Assumption 1','Information jobs dropped as AI use surged.  Is AI cutting knowledge-work jobs?',
+  [],['Information']],
+ [904,329,'Assumption 1','Not necessarily. \nEducation, finance, and professional services also saw big jumps in AI use, and their jobs still grew.',
+  ['Information'],['Education','Finance & insurance','Real estate']],
+ [904,329,'Assumption 2','Is physical labor generally decreasing in employment?',
+  [],['Manufacturing']],
+ [904,329,'Assumption 2','Not quite. Look at construction, for instance. Employment in that industry is actually rising.',
+  ['Manufacturing'],['Construction']],
+ [904,329,'Assumption 3','Are repetitive workflows being replaced by AI automation?',
+  [],['Retail','Wholesale','Manufacturing','Admin & waste services']],
+ [904,329,'Assumption 3','Construction employment grew by 3.78%.',
+  ['Retail','Wholesale','Manufacturing','Admin & waste services'],['Construction']],
+ [470,386,'So what?','High-skill, hands-on, or repetitive, no type of work follows a simple ‘more AI, fewer jobs’ rule.',
+  [],[]]
+];
+q('.copy').innerHTML=COPY.map(c=>
+  '<div class="panel" style="left:'+c[0]+'px;top:'+c[1]+'px"><em>'+c[2]+'</em><p>'+c[3]+'</p></div>').join('');
+const panels=[].slice.call(sec.querySelectorAll('.panel'));
+/* which industries each step keeps alight, as 1 / 0.2 per row */
+const LIT=COPY.map(function(c,k){
+  /* the closing card lets the whole plot sink behind it */
+  if(k===COPY.length-1)return IND.map(()=>0.1);
+  return IND.map(r=>(c[4].indexOf(r[0])>=0||c[5].indexOf(r[0])>=0)?1:0.2);
+});
+const MARK=COPY.map(function(c){ return IND.map(r=>c[5].indexOf(r[0])>=0?1:0); });
+
+/* ---- the journey the two icons make -----------------------------------
+   Each row is [timeline, left, top, scale] of the artwork itself; the
+   labels ride along inside the same box, so one transform carries both. */
+const BPOSE=[[0,386,1010,1],[1.6,386,804,1],[3.0,386,274,1],[4.8,110,32,1],
+             [6.2,83,0,60/203],[8.8,72.5,41,30/203]];
+const SPOSE=[[0,925.83,1010,1],[1.6,925.83,902,1],[3.0,925.83,372,1],[4.8,849.83,594,1],
+             [6.2,921,379,60/96.33],[8.8,793,441,30/96.33]];
+function pose(K,p){
+  if(p<=K[0][0])return [K[0][1],K[0][2],K[0][3]];
+  for(let i=1;i<K.length;i++) if(p<=K[i][0]){
+    const t=ease(seg(p,K[i-1][0],K[i][0]));
+    return [lerp(K[i-1][1],K[i][1],t),lerp(K[i-1][2],K[i][2],t),lerp(K[i-1][3],K[i][3],t)];
+  }
+  const z=K[K.length-1]; return [z[1],z[2],z[3]];
+}
+function place(el,P){
+  el.style.transform='translate('+px(P[0])+','+px(P[1])+') scale('+P[2].toFixed(4)+')';
+}
+const bico=q('.bico'), sico=q('.sico');
+const bigJ=q('.bigJ'), bigA=q('.bigA');
+const biglabs=[bigJ,bigA];
+/* the big italic label and the small bold one are the same words: the big one
+   shrinks onto the small one's place and size, and they trade there, so the
+   type changes weight rather than one flying off and another dropping in */
+const SMALLF=20/48;                       /* 48px italic down to 20px bold */
+function bigPlace(el,w,lines,cx,cy,sc,lh){
+  el.style.lineHeight=lh.toFixed(2)+'px';
+  el.style.left=px(cx-w/2);
+  el.style.top =px(cy-lines*lh/2);
+  el.style.transform='scale('+sc.toFixed(4)+')';
+}
+const jlabT=q('.jlabT'), jlabB=q('.jlabB'), ailab=q('.ailab'), aimark=q('.ailab u');
+const jarrow=q('.jlabT s');
+jarrow.style.opacity='0';
+/* the second building, under the foot of the jobs axis, arrives with the plot */
+jlabB.insertAdjacentHTML('beforebegin','<div class="ico bico2" style="opacity:0;'+
+  'transform:translate(72.5px,849px) scale('+(30/203)+')">'+building(203)+'</div>');
+const bico2=q('.bico2');
+
+const xax=q('.xax'), yax=q('.yax');
+const xtip=q('.xax i'), ytip=q('.yax i');
+const aiside=q('.aiside'), jobside=q('.jobside'), row=q('.row'), glyphL=q('.glyphs');
+
+/* ---- scenes -----------------------------------------------------------
+   Scroll only says which scene you have reached; each scene then plays
+   itself on its own clock.  B is the timeline span of each scene, D how
+   long it takes in seconds — here the two are the same units, so the
+   timeline reads as seconds of story.                                   */
+const B=[0, 0.8, 1.6, 3.0, 4.8, 6.2, 8.8, 11.2, 15.0,
+         17.0, 18.4, 19.8, 21.2, 22.6, 24.0, 25.4, 27.2];
+const D=[0, 1.6, 1.4, 1.8, 1.4, 2.6, 2.4, 3.8, 2.0,
+         1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.8];
+const NST=D.length;
+const T=[17.0,18.4,19.8,21.2,22.6,24.0,25.4];   /* when each panel opens */
+/* the three opening scenes answer the wheel directly: the two icons rise and
+   settle in the middle exactly as far as the reader has scrolled.  Every
+   scene after that plays itself on its own clock, as the other parts do. */
+const BYHAND=[1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0];
+let stage=-1, t0=0, lastP=-1, frac=0;
+
+function locate(f01){
+  frac=f01;
+  const f=f01*NST;
+  let k=stage;
+  if(stage<0)            k=clamp(Math.floor(f),0,NST-1);
+  else if(f>stage+1+.04) k=Math.min(NST-1,Math.floor(f));
+  else if(f<stage-.04)   k=Math.max(0,Math.floor(f));
+  if(k!==stage){stage=k;t0=performance.now();}
+}
+function cap(){
+  if(stage<0)return null;
+  if(BYHAND[stage])return Math.min(1,(stage+1.20)/NST);  /* nothing to wait for */
+  const ms=D[stage]*1000;
+  const done=!(ms>0)||(performance.now()-t0)>=ms;
+  return Math.min(1,(stage+(done?1.20:1.03))/NST);
+}
+function invalidate(){lastP=-1;}
+function tick(now){
+  if(stage<0)return;
+  let u;
+  if(BYHAND[stage]) u=clamp(frac*NST-stage,0,1);
+  else{const ms=D[stage]*1000; u=ms>0?clamp((now-t0)/ms,0,1):1;}
+  const p=lerp(B[stage],B[stage+1],u);
+  if(p!==lastP){lastP=p;frame(p);}
+}
+
+/* ---- the frame --------------------------------------------------------- */
+function frame(p){
+  /* --- the two icons travel, shrink and hand over to the axis labels --- */
+  const Pb=pose(BPOSE,p), Ps=pose(SPOSE,p);
+  place(bico,Pb); place(sico,Ps);
+  /* the swap: each big label leaves the icon it was riding, shrinks to the
+     small label's size and lands exactly on its place before they trade */
+  const sw=ease(seg(p,4.8,6.2));        /* the icons' own curve, so the label
+                                           keeps its distance from the icon all
+                                           the way down and never crosses it */
+  const Qb=pose(BPOSE,Math.min(p,4.8)), Qs=pose(SPOSE,Math.min(p,4.8));
+  const bigLH=lerp(40,24/SMALLF,sw), bigSC=lerp(1,SMALLF,sw);
+  bigPlace(bigJ,249,1,lerp(Qb[0]+101.5,113,sw),lerp(Qb[1]+274.23,101.23,sw),bigSC,bigLH);
+  bigPlace(bigA,190,2,lerp(Qs[0]+48.17,951,sw),lerp(Qs[1]+156.33,483,sw),bigSC,bigLH);
+  /* by now the two are the same words at the same size in the same place, so
+     the trade is only a change of weight */
+  const big=1-seg(p,6.08,6.2);
+  for(let i=0;i<biglabs.length;i++)biglabs[i].style.opacity=big.toFixed(3);
+
+  const small=seg(p,6.08,6.2);
+  const tj=ease(seg(p,6.2,8.8));
+  jlabT.style.opacity=small.toFixed(3);
+  jlabT.style.left=px(lerp(58,21,tj));
+  jlabT.style.top =px(lerp(89.23,79.615,tj));
+  ailab.style.opacity=small.toFixed(3);
+  ailab.style.left=px(lerp(909,757,tj));
+  ailab.style.top =px(lerp(459,475,tj));
+  /* the two direction marks are the last thing to arrive, once the axes
+     mean something: the triangle on the jobs label and the one on AI use */
+  const tips=seg(p,7.0,8.2).toFixed(3);
+  aimark.style.opacity=tips; jarrow.style.opacity=tips;
+  const foot=seg(p,6.6,8.0);
+  jlabB.style.opacity=foot.toFixed(3);
+  jlabB.style.left='21px'; jlabB.style.top='887.615px';
+  bico2.style.opacity=foot.toFixed(3);
+
+  /* --- the axes are drawn, then settle onto the plot -------------------
+     Each one is stroked from the corner outwards, the way you would draw it:
+     the jobs axis up from its foot, then the AI axis out to the right, with
+     the arrow head catching up at the tip of each. */
+  const dy=easeOut(seg(p,3.05,4.05)), dx=easeOut(seg(p,3.65,4.65));
+  xax.style.opacity=(dx>0?1:0).toFixed(0);
+  yax.style.opacity=(dy>0?1:0).toFixed(0);
+  xtip.style.opacity=seg(dx,.75,1).toFixed(3);
+  ytip.style.opacity=seg(dy,.75,1).toFixed(3);
+  const a1=ease(seg(p,4.8,6.2)), a2=ease(seg(p,6.2,8.8));
+  const xy=lerp(lerp(854,545,a1),554.5,a2);
+  const xw=lerp(992.5,841,a2);
+  xax.style.top=px(xy); xax.style.width=px(xw*dx);
+  const yx=lerp(39,88,a2), yt=lerp(-2,144,a2), yh=lerp(972,674,a2);
+  yax.style.left=px(yx);
+  yax.style.top=px(yt+yh*(1-dy));          /* the foot stays, the head climbs */
+  yax.style.height=px(yh*dy);
+
+  /* --- the jobs side steps back while the AI axis fills in, then returns */
+  const chrome=lerp(1,.1,ease(seg(p,25.4,26.3)));
+  const jobOp=lerp(lerp(1,.2,ease(seg(p,6.4,8.0))),1,ease(seg(p,8.9,9.9)));
+  jobside.style.opacity=(jobOp*chrome).toFixed(3);
+  aiside.style.opacity=chrome.toFixed(3);
+  grid.style.opacity=(seg(p,6.4,8.4)*chrome).toFixed(3);
+  const xtO=seg(p,7.0,8.6), ytO=seg(p,8.9,10.2);
+  for(let i=0;i<xticks.length;i++)xticks[i].style.opacity=xtO.toFixed(3);
+  for(let i=0;i<yticks.length;i++)yticks[i].style.opacity=ytO.toFixed(3);
+
+  /* --- fifteen stars drop onto the AI axis ----------------------------- */
+  const gone=1-ease(seg(p,15.1,16.1));          /* both rows leave at S26 */
+  row.style.opacity=gone.toFixed(3);
+  glyphL.style.opacity=gone.toFixed(3);
+  for(let i=0;i<N;i++){
+    const d=easeOut(stag(p,6.3,8.6,RANK[i],N,.35));
+    stars[i].style.opacity=clamp(d*2.2,0,1).toFixed(3);
+    stars[i].style.transform='translateY('+px((1-d)*-72)+') scale('+lerp(3,1,d).toFixed(3)+')';
+  }
+  /* --- fifteen buildings climb the jobs axis --------------------------- */
+  for(let i=0;i<N;i++){
+    const c=stag(p,8.9,11.0,YRANK[i],N,.40);     /* top of the axis downwards */
+    glyphs[i].style.top=px(AY(IND[i][2])-10.385);
+    glyphs[i].style.opacity=clamp(c*3,0,1).toFixed(3);
+    glyphs[i].style.transform='scale('+backOut(c).toFixed(3)+')';
+  }
+
+  /* --- the guides run out from both axes and make the dot where they meet */
+  const GA=11.35, GB=13.15, GHOLD=(GB-GA)*.35, GSTEP=((GB-GA)-GHOLD)/(N-1);
+  /* 0.6s of nothing between the last guide landing and the first dot, so the
+     fifteen crossings can be read before anything is drawn on them */
+  const DA=13.75, DHOLD=.44, DSTEP=.047;
+  for(let i=0;i<N;i++){
+    const cx=AX(IND[i][1]), cy=AY(IND[i][2]);
+    const s0=GA+GSTEP*RANK[i];                  /* this row's own window */
+    const g=ease(seg(p,s0,s0+GHOLD));
+    const fade=1-seg(p,15.0,16.0);
+    lv[i].style.top=px(STARY-(STARY-cy)*g);
+    lv[i].style.height=px((STARY-cy)*g);
+    lv[i].style.opacity=fade.toFixed(3);
+    lh[i].style.width=px((cx-PX0)*g);
+    lh[i].style.opacity=fade.toFixed(3);
+    /* only after the pause does the dot arrive on the crossing */
+    GROW[i]=backOut(seg(p,DA+DSTEP*RANK[i],DA+DSTEP*RANK[i]+DHOLD));
+  }
+
+  /* --- the name tags settle, then the assumptions pick rows out -------- */
+  const PA=15.1, PB=16.8, PHOLD=(PB-PA)*.40, PSTEP=((PB-PA)-PHOLD)/(N-1);
+  let k=-1; for(let j=0;j<T.length;j++) if(p>=T[j]) k=j;
+  const u=k>=0?ease(seg(p,T[k],T[k]+.7)):0;
+  for(let i=0;i<N;i++){
+    let op=1, mk=0;
+    if(k>=0){
+      const was=k>0?LIT[k-1][i]:1;
+      op=lerp(was,LIT[k][i],u);
+      mk=lerp(k>0?MARK[k-1][i]:0,MARK[k][i],u);
+    }
+    dots[i].style.opacity=op.toFixed(3);
+    marks[i].style.opacity=mk.toFixed(3);
+    /* a tag an assumption is pointing at steps forward, dot and all */
+    let g=1;
+    if(k>=0)g=lerp(k>0?(LIT[k-1][i]===1?1.3:1):1, LIT[k][i]===1?1.3:1, u);
+    dots[i].style.transform='translate(-50%,-50%) scale('+(GROW[i]*g).toFixed(3)+')';
+    /* each tag pops out of its own dot, down the page, top row first */
+    const t0p=PA+PSTEP*YRANK[i], tt=seg(p,t0p,t0p+PHOLD);
+    pills[i].style.opacity=(op*clamp(tt*3,0,1)).toFixed(3);
+    pills[i].style.transform=PBASE[i]+' scale('+(backOut(tt)*g).toFixed(3)+')';
+  }
+  /* --- the copy ---------------------------------------------------------- */
+  for(let j=0;j<panels.length;j++){
+    /* a panel holds all the way to the end of its own scene and only lets
+       go once the next one has begun, so the reader never rests on a gap */
+    const in0=T[j]+.35, in1=T[j]+.95;
+    const out0=j<T.length-1?T[j+1]:1e9, out1=j<T.length-1?T[j+1]+.4:1e9;
+    panels[j].style.opacity=band(p,in0,in1,out0,out1).toFixed(3);
+    panels[j].style.transform='translateY('+px((1-ease(seg(p,in0,in1)))*18)+')';
+  }
+}
+
+return {el:sec,stages:NST,locate:locate,tick:tick,frame:frame,
+        cap:cap,invalidate:invalidate};
+})();
+
+/* ======================================================================
+   PART3
+   ====================================================================== */
+const PART3=(function(){
+/* ======================================================================
+   SHARED — helpers, sound, stage layout.  One copy serves every part.
+   ====================================================================== */
+const W=1440, H=970;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const seg=(p,a,b)=>clamp((p-a)/(b-a),0,1);
+const band=(p,a,b,c,d)=>Math.min(seg(p,a,b),1-seg(p,c,d));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;              /* inOutQuad */
+const easeOut=t=>1-Math.pow(1-t,3);
+const easeIn=t=>t*t;
+/* overshoots to about 1.18 and settles, so a thing can pop into place */
+const backOut=t=>{const k=2.4,s=t-1;return 1+(k+1)*s*s*s+k*s*s;};
+const px=v=>v.toFixed(1)+'px';
+/* one item's own ramp inside a staggered window */
+function stag(p,a,b,i,n,frac){
+  const hold=(b-a)*frac, step=n>1?((b-a)-hold)/(n-1):0, s=a+step*i;
+  return seg(p,s,s+hold);
+}
+
+
+/* ======================================================================
+   PART 3 — "Conclusion"
+   ====================================================================== */
+
+const sec=document.getElementById('part3');
+const q=s=>sec.querySelector(s);
+
+/* ---- the 2025 table, in its own ordering ------------------------------
+   Exactly the rows Part 1 ends on, listed here by their 2025 rank, since
+   this part never re-sorts them: the table arrives already built.      */
+const ROWS=[
+ ['Information Technology',                              29],
+ ['Professional, Scientific, and Technical Services',    23],
+ ['Educational Services',                                17],
+ ['Finance and Insurance',                               17],
+ ['Real Estate and Rental and Leasing',                  14],
+ ['Health Care and Social Assistance',                   11],
+ ['Administrative and Support and Waste Management and Remediation Services', 10],
+ ['Arts, Entertainment, and Recreation',                  6],
+ ['Retail Trade',                                         6],
+ ['Wholesale Trade',                                      5],
+ ['Construction',                                         4],
+ ['Manufacturing',                                        4],
+ ['Other Services',                                       4],
+ ['Accommodation and Food Services',                      2],
+ ['Transportation and Warehousing',                       2]
+];
+/* Figma's table is 1129 tall (158 header + 15 rows of 64.733).  The stage
+   is 970, so the rows compress to 54.13 and the stars with them -- the
+   same squeeze Part 1 uses, so the table reads as the very same object. */
+const THEAD=158, ROWH=(H-THEAD)/ROWS.length, K=ROWH/64.73333;
+const SX=420, L25={x0:38.2,pitch:33,size:27.73};
+const SSIZE=K*L25.size;
+const starX=k=>SX+K*(L25.x0+L25.pitch*k);
+const starY=r=>THEAD+ROWH*r+(ROWH-SSIZE)/2;
+
+/* ---- the ring ---------------------------------------------------------
+   108 stars in Figma's own frame coordinates, shifted so the ring's own
+   bounding box starts at 0,0.  The two the sample stands for are 43 and
+   105 -- the pair the file lights, identified by matching their sizes to
+   their shrunken twins inside the BTOS mark.                           */
+const RING=[[491.37,3.89,65.35],[701.13,1332.8,75.06],[0,765.28,70.24],[1372.79,724.52,77.75],[175.42,209.52,72.61],[1059.54,1215.96,61.45],[167.87,1102.85,68.25],[1298.07,355.02,57.94],[408.3,36.56,65.35],[789.75,1322.74,75.06],[22.88,851.55,70.24],[1373.04,635.28,77.75],[119.82,279.34,72.61],[1131.3,1162.9,61.45],[230.78,1166.14,68.25],[1253.66,277.61,57.94],[327.59,76.56,65.35],[878.11,1305,75.06],[53.33,936.36,70.24],[1365.58,545.48,77.75],[69.89,354.36,72.61],[1198.96,1103.36,61.45],[299.53,1224.37,68.25],[1202.31,203.55,57.94],[5.83,546.26,78.82],[1310.48,934.58,72.61],[482.76,1310.13,76.72],[1047.53,73.3,68.25],[263.61,132.29,69.95],[954.34,1267.73,77.6],[101.27,1006.34,73.95],[1337.34,465.47,79.32],[42.34,434.61,68.57],[1246.33,1032.98,57.52],[376.05,1261,63.36],[1137.84,148.37,63.55],[0,631.21,76.89],[1338.09,854.03,68.57],[566.45,1325.73,73.83],[970.7,36.56,63.36],[518.16,76.57,62.57],[964.28,1170.26,57.31],[132.33,877.6,59.7],[632.45,4.94,77.75],[214.69,300.18,74.43],[1218.8,900.86,78.94],[390.95,1165.11,78.96],[1177.56,700.48,57.94],[633.84,169.75,57.94],[449.36,237.67,64.74],[295.12,378.56,79.86],[217.02,557.88,74.69],[213.08,749.5,62.76],[297.5,936.09,75.52],[450.08,1068.19,79.76],[639.86,1117.28,68.15],[844.84,1100.96,57],[1010.91,1008,73.5],[1125.97,860.5,79.97],[770.6,158.62,57.94],[907.35,197.32,57.94],[1002.83,257.96,57.94],[1070.38,330.1,57.94],[1126.91,408.84,57.94],[1166.45,493.13,57.94],[1181.88,591.21,57.94],[526.88,202.24,64.74],[341.08,306.78,79.86],[229.66,473.58,74.69],[200.02,665.28,62.76],[241.3,872.02,75.52],[373,1031.84,79.76],[554.7,1120.37,68.15],[746.12,1128.64,57],[939.84,1068.02,73.5],[1078.08,947.7,79.97],[437.14,113.99,62.57],[1039.92,1122.94,57.31],[174.22,956.39,59.7],[866.72,0,88.95],[163.22,373.12,74.43],[1253.66,818.7,78.94],[475.64,1208.05,78.96],[1230.34,394.61,57.94],[358.88,158.62,62.57],[1107.77,1069.71,61.93],[223.16,1032.07,59.7],[803.21,82.7,74.87],[129.62,473.29,78.33],[1295.03,717.41,79.97],[561.3,1235.93,78.96],[1165.05,298.48,57.94],[99.53,657.46,79.85],[1268.83,516.81,76.84],[757.52,1244.03,78.97],[1013.4,152.07,68.25],[298.23,217.96,67.58],[1154.48,998.9,57],[295.27,1109.13,56.93],[672.11,91.63,79.32],[94.27,546.34,76.14],[1284.75,633.2,79.67],[640.06,1245.74,78.22],[1100.74,227.46,63.55],[101.86,747.03,79.88],[751.7,34.3,81.46],[839.73,1221.98,79.88],[915.54,104.99,63.36]];
+const LIT=[43,105];
+const RW=1450.8, RH=1407.9;                 /* the layer the ring lives in */
+/* The whole section is one camera pulling back, in three stops: hard in
+   on the pair the survey came down to, out far enough to see the ring of
+   everyone it did not ask, then out again until the ring is only a mark
+   on a board of the trades it never covers.  Each stop is a scale and
+   the screen point the lit pair's midpoint should sit at, so the two
+   stars stay the thing the camera is holding on to throughout.        */
+const MID=[731.9,59.4];                     /* the pair's midpoint, in layer units */
+/* the first stop stays at 1.0: the star art is a dither pattern and
+   magnifying it past its own size turns the two into moire        */
+const POSES=[[1.00,720,450],[0.62,724.0,100.3],[0.30,252.0,61.6]];
+function poseAt(t){                          /* t runs 0 -> 2 across the stops */
+  const i=clamp(Math.floor(t),0,POSES.length-2), u=clamp(t-i,0,1);
+  const a=POSES[i], b=POSES[i+1];
+  const s=lerp(a[0],b[0],u);
+  return {s:s, tx:lerp(a[1],b[1],u)-MID[0]*s, ty:lerp(a[2],b[2],u)-MID[1]*s};
+}
+const POSEB={cx:250,cy:255};                 /* where the BTOS caption sits */
+/* the ring blooms outward from the lit pair, so it opens like a wave
+   rather than appearing all at once */
+const RC=[RW/2,RH/2];
+const ang=i=>Math.atan2(RING[i][1]+RING[i][2]/2-RC[1],RING[i][0]+RING[i][2]/2-RC[0]);
+const A0=ang(LIT[0]);
+const RORD=[];
+RING.forEach(function(r,i){
+  let d=Math.abs(ang(i)-A0); if(d>Math.PI)d=2*Math.PI-d;
+  RORD.push([d,i]);
+});
+RORD.sort((a,b)=>a[0]-b[0]);
+const RRANK=[]; RORD.forEach((e,k)=>RRANK[e[1]]=k);
+
+/* ---- the trades BTOS leaves out --------------------------------------
+   Figma scatters these down a 1913-tall board; re-placed here to read on
+   a 970 stage, each keeping the side of the mark it sits on.  A cluster
+   is one fixed three-star glyph, straight from the file.              */
+const CSCALE=.72;
+const CGLYPH=[[0,0,76.63],[36.97,73.77,54.97],[-33.48,100.96,42.70]];
+const CLUS=[
+ ['Monetary Authorities',                       660,150, 300],
+ ['Religious grant operations and<br>religious organizations', 1115,185, 380],
+ ['Agriculture production',                     500,425, 300],
+ ['Funds, Trusts, and other<br>financial vehicles', 885,395, 320],
+ ['Private households',                        1215,520, 260],
+ ['Railroads',                                  175,620, 200],
+ ['Unclassified with legal form of<br>organization as tax-exempt or unknown', 860,745, 420],
+ ['Public administration',                      420,790, 280]
+];
+
+/* ---- QCEW: one worker, three covered jobs ----------------------------
+   Figma's diagram runs 598px down a 1498-tall frame; at 0.62 it sits
+   clear of the card on a 970 stage with nothing distorted.            */
+/* Scene 47 is Scene 42's diagram translated into a 1098-tall frame, so the
+   coordinates below are still Scene 42's and only the mapping changes: a
+   light squeeze to clear 970, centred on 893.66 where Figma now puts it. */
+const QS=.85, QY0=440, QFY=733, QCX=893.66;
+const qy=y=>QY0+(y-QFY)*QS;
+const qx=x=>QCX+(x-720)*QS;
+
+/* ---- the job chart, arriving already built ---------------------------
+   25.5px to the million will not fit under a card, so the value axis is
+   squeezed again, to 15, and the ticks thin to every 4M.  Every type
+   size and the 48px buildings stay exactly as Figma draws them.       */
+const JBASE=830, PPM=15, JW=48;
+const JX=[0,83,167,251,335,418,502,586,670,753,837,921,1005,1088,1172];
+const JX0=140.565;
+const CROWN={
+ A:{c:[[4,-4,40,4],[12,-10,24,6],[20,-16,8,6]], a:[22,-28,4,12], l:[22,-32,4,4], h:32},
+ B:{c:[[4,-6,40,6],[12,-12,24,6],[18,-16,12,4]],a:null,         l:null,         h:16},
+ C:{c:[[8,-6,32,6]],                            a:[22,-24,4,18],l:[22,-28,4,4], h:28},
+ D:{c:[[6,-10,18,10]],                          a:[32,-14,4,14],l:[32,-18,4,4], h:18}
+};
+const JOBS=[
+ ['Health Care & Social',        21.28,  1.72, '8.09%', 'A'],
+ ['Retail Trade',                15.54, -0.14, '0.89%', 'B'],
+ ['Accommodation & Food',        13.95,  0.15, '1.10%', 'C'],
+ ['Manufacturing',               12.89, -0.29, '2.24%', 'D'],
+ ['Professional, Sci. & Tech.',  10.79,  0.01, '0.13%', 'B'],
+ ['Admin & Waste Services',       9.31, -0.31, '3.34%', 'C'],
+ ['Construction',                 8.00,  0.30, '3.78%', 'A'],
+ ['Transportation',               6.42,  0.18, '2.74%', 'D'],
+ ['Finance & Insurance',          6.28,  0.02, '0.39%', 'C'],
+ ['Wholesale Trade',              6.06, -0.06, '1.06%', 'B'],
+ ['Other Services',               4.59,  0.11, '2.39%', 'D'],
+ ['Educational Services',         3.08,  0.12, '3.96%', 'A'],
+ ['Information',                  3.03, -0.13, '4.29%', 'C'],
+ ['Arts & Recreation',            2.52,  0.18, '7.28%', 'B'],
+ ['Real Estate',                  2.38,  0.02, '0.89%', 'D']
+];
+const nRows=h=>Math.max(0,Math.floor((h-38)/16)+1);
+
+/* ---- the closing field ------------------------------------------------
+   Figma's finale is 1359 tall: the card sits at the top and the star
+   field below it, so only the field's own spread is compressed (0.625),
+   never a star or a letter.                                          */
+const FY=y=>490+(y-561)*.625;
+const FSTARS=[[130,949],[331,965],[660,843],[660,675],[361,591],[130,701],
+              [190,796],[530,574],[768,574],[874,777],[690,1131],[220,561],
+              [51,561],[51,1161],[220,1095],[500,965],[630,1009],[391,1047],
+              [874,987],[1025,591],[1282,591],[1282,1009],[1187,877],[1350,756]];
+
+/* ---- the cards --------------------------------------------------------
+   text, line count, anchor (c = centred on the stage, t = under the top
+   edge as Figma places it), then when it arrives and when it leaves.  */
+const CARDS=[
+ ['The connection is unclear.',1,'c', 0.35,0.95,  1.75,2.15],
+ ['And the data may not be reliable<br>enough to explain it.',2,'c', 1.95,2.55, 3.35,3.75],
+ ['This data comes from the U.S.<br>Census Bureau, <mark>a government</mark><br><mark>agency</mark> responsible for producing<br>statistics about the nation’s people<br>and economy.',5,'c', 5.25,5.85, 8.05,8.45],
+ ['But ironically, it’s highly likely<br>flawed.',2,'c', 8.35,8.90, 9.65,10.05],
+ ['The QCEW employment dataset<br>uses administrative records and<br>counts covered jobs rather than<br>unique workers.',4,[100,94], 18.5,19.1, 20.5,20.9],
+ ['A person with 3 covered jobs may<br>be counted as 3 jobs.',2,[119,150], 20.8,21.3, 22.65,23.05],
+ ['Let’s get back to<br>our initial question now',2,[119,174], 22.9,23.4, 24.25,24.6],
+ ['AI use is rising while job growth<br>slows, but these trends alone don’t<br>show that one is causing the other.',3,[119,151], 24.5,25.1, 26.05,26.4],
+ ['These trends raise a question.<br>They don’t yet give us an answer.',2,[119,143], 26.3,26.9, 99,99]
+];
+
+/* ---- build the DOM ---------------------------------------------------- */
+const deco=q('.deco'), tbl=q('.tbl'), slayer=q('.slayer'), ringEl=q('.ring'),
+      rtext=q('.rtext'), btos=q('.btos'), clusEl=q('.clus'), qcew=q('.qcew'),
+      wlab=q('.wlab'), worker=q('.worker'), arrows=q('.arrows'),
+      jplot=q('.jplot'), fin=q('.fin'), cardBox=q('.card');
+
+/* the table: rows and their label column, then every star in one layer */
+const tstars=[];
+ROWS.forEach(function(r,i){
+  const el=document.createElement('div');
+  el.className='row';
+  el.style.top=px(THEAD+ROWH*i);
+  el.style.height=px(ROWH);
+  el.innerHTML='<div class="cell"><span></span></div>';
+  el.querySelector('span').textContent=r[0];
+  tbl.appendChild(el);
+  for(let k=0;k<r[1];k++){
+    const s=document.createElement('img');
+    s.className='tstar'; s.src='assets/star-sm-white.png'; s.alt='';
+    s.style.width=s.style.height=px(SSIZE);
+    slayer.appendChild(s);
+    tstars.push({el:s,x:starX(k),y:starY(i)});
+  }
+});
+
+/* the ring */
+const rstars=RING.map(function(r,i){
+  const s=document.createElement('img');
+  s.src=LIT.indexOf(i)>=0?'assets/star-sm-white.png':'assets/star-sm-black.png';
+  s.alt='';
+  s.style.cssText='left:'+px(r[0])+';top:'+px(r[1])+';width:'+px(r[2])+';height:'+px(r[2]);
+  ringEl.insertBefore(s,rtext);
+  return s;
+});
+
+/* the trades BTOS leaves out */
+const clusters=CLUS.map(function(c){
+  const d=document.createElement('div');
+  const gx=c[1], gy=c[2];
+  /* the glyph's own box, so it can be centred on gx,gy */
+  const bx=-33.48*CSCALE, bw=(36.97+54.97+33.48)*CSCALE, bh=(100.96+42.70)*CSCALE;
+  CGLYPH.forEach(function(g){
+    const im=document.createElement('img');
+    im.src='assets/star-sm-black.png'; im.alt='';
+    im.style.cssText='left:'+px(gx-bx/1-bw/2+g[0]*CSCALE+bx)+';top:'+px(gy-bh/2+g[1]*CSCALE)+
+                     ';width:'+px(g[2]*CSCALE)+';height:'+px(g[2]*CSCALE);
+    d.appendChild(im);
+  });
+  const b=document.createElement('b');
+  b.innerHTML=c[0];
+  b.style.cssText='left:'+px(gx)+';top:'+px(gy+bh/2+20)+';width:'+px(c[3]);
+  d.appendChild(b);
+  clusEl.appendChild(d);
+  return d;
+});
+
+/* QCEW */
+wlab.style.left=px(QCX); wlab.style.top=px(QY0);
+worker.style.left=px(720); worker.style.top=px(qy(884.3)-43);
+const jobsBld=[0,1,2].map(function(j){
+  const d=document.createElement('div');
+  d.className='job3';
+  d.style.cssText='left:'+px(qx(342.34+j*271.77))+';top:'+px(qy(1130.88))+
+                  ';transform:scale('+QS+');transform-origin:0 0';
+  d.innerHTML=
+    '<i style="left:100px;top:0;width:12px;height:24px"></i>'+
+    '<i style="left:36px;top:24px;width:141px;height:23px"></i>'+
+    '<i style="left:0;top:47px;width:212px;height:148px"></i>'+
+    '<i class="sh" style="left:189px;top:47px;width:23px;height:148px"></i>'+
+    [[36,71,22,29],[95,71,22,29],[153,71,23,29],
+     [36,118,22,29],[95,118,22,29],[153,118,23,29],
+     [36,159,22,36],[89,159,34,36],[153,159,23,36]]
+      .map(w=>'<i class="w" style="left:'+w[0]+'px;top:'+w[1]+'px;width:'+w[2]+'px;height:'+w[3]+'px"></i>')
+      .join('');
+  qcew.appendChild(d);
+  return d;
+});
+/* the three dashed runs from the worker down to the jobs it is counted in */
+const BX=[qx(342.34)+131.3/2, qx(342.34+271.77)+131.3/2, qx(342.34+543.54)+131.3/2];
+const BTOP=qy(1130.88)-14;
+const PATHS=[
+ 'M '+(720-34)+','+(qy(884.3)+40)+' C '+(BX[0]+40)+','+(qy(884.3)+68)+' '+BX[0]+','+(BTOP-62)+' '+BX[0]+','+BTOP,
+ 'M 720,'+(qy(884.3)+46)+' L 720,'+BTOP,
+ 'M '+(720+34)+','+(qy(884.3)+40)+' C '+(BX[2]-40)+','+(qy(884.3)+68)+' '+BX[2]+','+(BTOP-62)+' '+BX[2]+','+BTOP
+];
+const apaths=PATHS.map(function(d){
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d',d);
+  p.setAttribute('stroke','#fff');p.setAttribute('stroke-width','3');
+  p.setAttribute('fill','none');p.setAttribute('stroke-dasharray','10 8');
+  arrows.appendChild(p);
+  return p;
+});
+const aheads=BX.map(function(x){
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d','M '+(x-10)+','+(BTOP-12)+' L '+x+','+BTOP+' L '+(x+10)+','+(BTOP-12));
+  p.setAttribute('stroke','#fff');p.setAttribute('stroke-width','3');
+  p.setAttribute('fill','none');p.setAttribute('stroke-linecap','square');
+  p.setAttribute('opacity','0');
+  arrows.appendChild(p);
+  return p;
+});
+
+/* the job chart */
+(function(){
+  for(let m=0;m<=24;m+=4){
+    const y=JBASE-m*PPM;
+    const t=document.createElement('div');
+    t.className='jtick';t.style.top=y+'px';t.textContent=m+'M';
+    jplot.appendChild(t);
+    if(m>0){const g=document.createElement('div');
+            g.className='grid';g.style.top=y+'px';jplot.appendChild(g);}
+  }
+  const bl=document.createElement('div');
+  bl.className='jbase';bl.style.top=(JBASE-2)+'px';jplot.appendChild(bl);
+})();
+JOBS.forEach(function(j,i){
+  const cx=JX0+JX[i]+JW/2, cr=CROWN[j[4]], up=j[2]>=0, h=(j[1]+j[2])*PPM;
+  const el=document.createElement('div');
+  el.className='bld'; el.style.left=(JX0+JX[i])+'px';
+  const shaft=document.createElement('div');
+  shaft.className='shaft';
+  shaft.style.bottom=(H-JBASE)+'px'; shaft.style.height=h.toFixed(2)+'px';
+  const n=nRows(h), wh=n>0?(n-1)*16+8:0, wtop=h-30-16*(n-1);
+  const k=n>0?Math.min(n,Math.max(1,Math.round(Math.abs(j[2])*PPM/16))):0;
+  shaft.innerHTML=
+   '<div class="wins" style="top:'+wtop.toFixed(2)+'px;height:'+wh+'px'+(n>0?'':';display:none')+'"></div>'+
+   '<div class="hot" style="top:'+wtop.toFixed(2)+'px;height:'+((k-1)*16+8)+'px;'+
+     '--hw:'+(up?'#ffd21f':'#f0383b')+(k>0?'':';display:none')+'"></div>'+
+   '<div class="shade"></div><div class="door"'+(h<20?' style="display:none"':'')+'></div>'+
+   cr.c.map(c=>'<div class="cr" style="left:'+c[0]+'px;top:'+c[1]+'px;width:'+c[2]+'px;height:'+c[3]+'px"></div>').join('')+
+   (cr.a?'<div class="ant" style="left:'+cr.a[0]+'px;top:'+cr.a[1]+'px;width:'+cr.a[2]+'px;height:'+cr.a[3]+'px"></div>'+
+         '<div class="antl" style="left:'+cr.l[0]+'px;top:'+cr.l[1]+'px;width:'+cr.l[2]+'px;height:'+cr.l[3]+'px"></div>':'');
+  el.appendChild(shaft);
+  const dl=document.createElement('div');
+  dl.className='jlab jd '+(up?'up':'dn');
+  dl.style.color=up?'#7dffa0':'#ff7a7c';
+  dl.style.top=(JBASE-h-cr.h-52)+'px';
+  dl.innerHTML='<b>'+(up?'+':'−')+Math.abs(j[2]).toFixed(2)+'M</b>'+
+               '<i><u></u><em style="font-style:normal">'+j[3]+'</em></i>';
+  el.appendChild(dl);
+  jplot.appendChild(el);
+  const nm=document.createElement('div');
+  nm.className='jname'; nm.textContent=j[0];
+  nm.style.right=(W-(cx+8))+'px'; nm.style.top=(JBASE+10)+'px';
+  jplot.appendChild(nm);
+});
+
+/* the closing field */
+const fLabA=document.createElement('div'), fLabJ=document.createElement('div');
+fLabA.className=fLabJ.className='flab';
+fLabA.textContent='AI Usage Growth'; fLabJ.textContent='Job growth';
+fLabA.style.cssText='left:479.5px;top:'+px(FY(735));
+fLabJ.style.cssText='left:1103px;top:'+px(FY(735));
+fin.appendChild(fLabA); fin.appendChild(fLabJ);
+const bigStar=document.createElement('img');
+bigStar.src='assets/star-sm-yellow.png'; bigStar.alt='';
+bigStar.style.cssText='left:429px;top:'+px(FY(826))+';width:101px;height:101px';
+fin.appendChild(bigStar);
+const fstars=FSTARS.map(function(s){
+  const im=document.createElement('img');
+  im.src='assets/star-sm-yellow.png'; im.alt='';
+  im.style.cssText='left:'+px(s[0])+';top:'+px(FY(s[1]))+';width:60px;height:60px';
+  fin.appendChild(im);
+  return im;
+});
+/* the one building the question was ever about */
+const fbld=document.createElement('div');
+fbld.className='bld';
+fbld.style.left='1085px';
+(function(){
+  const top=FY(831), cr=CROWN.B;
+  fbld.innerHTML='<div class="shaft" style="bottom:0;height:'+px(H-top)+'">'+
+    '<div class="wins" style="top:18px;height:'+(Math.max(0,nRows(H-top)-1)*16+8)+'px"></div>'+
+    '<div class="shade"></div><div class="door"></div>'+
+    cr.c.map(c=>'<div class="cr" style="left:'+c[0]+'px;top:'+c[1]+'px;width:'+c[2]+'px;height:'+c[3]+'px"></div>').join('')+
+    '</div>';
+})();
+fin.appendChild(fbld);
+
+/* the cards */
+const cards=CARDS.map(function(c){
+  const d=document.createElement('div');
+  d.className='card';
+  d.innerHTML='<p>'+c[0]+'</p>';
+  if(c[2]==='c'){                       /* a white card, centred on the stage */
+    d.style.top=px((H-(200+80*c[1]))/2);
+  }else{                                /* bare white type, where Figma puts it */
+    d.classList.add('bare');
+    d.style.left=px(c[2][0]); d.style.top=px(c[2][1]);
+  }
+  cardBox.parentNode.insertBefore(d,cardBox);
+  return d;
+});
+cardBox.remove();
+const censusMarks=[].map.call(cards[2].querySelectorAll('mark'),function(m){
+  const i=document.createElement('i'), b=document.createElement('b');
+  b.textContent=m.textContent; i.appendChild(b); m.appendChild(i);
+  return i;
+});
+
+btos.style.left=px(POSEB.cx); btos.style.top=px(POSEB.cy);
+
+/* ---- scenes -----------------------------------------------------------
+   As everywhere else in the piece, scroll only says which scene you have
+   reached; each scene then plays itself out on its own clock.  B holds
+   the timeline span of each, D how long it takes in seconds.          */
+const B=[0, 0,   1.6, 3.2, 5.0, 6.6, 8.0, 9.4, 10.8, 15.4, 18.2, 20.4, 22.6, 24.2, 26.0, 27.8];
+const D=[   0,   1.8, 1.8, 2.0, 1.8, 1.4, 1.6, 1.6,  4.6,  3.0,  2.4,  2.4,  1.8,  2.0,  2.0];
+const NST=D.length;
+/* the ring and the board it belongs to are one camera move, so the pull
+   back runs on without waiting to be asked for */
+const CHAIN=[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0];
+let stage=-1, t0=0, lastP=-1;
+
+function locate(f01){
+  const f=f01*NST;
+  let k=stage;
+  if(stage<0)            k=clamp(Math.floor(f),0,NST-1);
+  else if(f>stage+1+.04) k=Math.min(NST-1,Math.floor(f));
+  else if(f<stage-.04)   k=Math.max(0,Math.floor(f));
+  if(k!==stage){stage=k;t0=performance.now();}
+}
+function cap(){
+  if(stage<0)return null;
+  const ms=D[stage]*1000;
+  const done=!(ms>0)||(performance.now()-t0)>=ms;
+  return Math.min(1,(stage+(done?1.20:1.03))/NST);
+}
+function chain(){
+  if(stage<0||!CHAIN[stage])return null;
+  const ms=D[stage]*1000;
+  if(ms>0&&(performance.now()-t0)<ms)return null;
+  return (stage+1.1)/NST;
+}
+function invalidate(){lastP=-1;}
+function tick(now){
+  if(stage<0)return;
+  const ms=D[stage]*1000, u=ms>0?clamp((now-t0)/ms,0,1):1;
+  const p=lerp(B[stage],B[stage+1],u);
+  if(p!==lastP){lastP=p;frame(p);}
+}
+
+/* where the two lit stars sit while the camera is still held in close:
+   the whole table is flying to these two points                       */
+const PZ=poseAt(0);
+const TARGET=LIT.map(function(i){
+  const r=RING[i];
+  return {x:PZ.tx+(r[0]+r[2]/2)*PZ.s, y:PZ.ty+(r[1]+r[2]/2)*PZ.s, s:r[2]*PZ.s};
+});
+
+let litYellow=false, rung=0;
+function frame(p){
+  const jump=Math.abs(p-(frame.last||0))>.3; frame.last=p;
+
+  /* === the cards ======================================================= */
+  for(let i=0;i<cards.length;i++){
+    const c=CARDS[i], op=band(p,c[3],c[4],c[5],c[6]);
+    cards[i].style.opacity=op.toFixed(3);
+    cards[i].style.visibility=op>0?'visible':'hidden';
+  }
+  /* the census card names its source, then the phrase that matters lights */
+  for(let i=0;i<censusMarks.length;i++){
+    const w=ease(stag(p,6.80,7.70,i,censusMarks.length,.62));
+    censusMarks[i].style.width=(w*100).toFixed(2)+'%';
+  }
+
+  deco.style.opacity=(.5*Math.max(band(p,0.20,0.80, 3.30,3.90),
+                                  Math.max(band(p,18.4,19, 20.5,21),
+                                           band(p,22.8,23.4, 99,99)))).toFixed(3);
+
+  /* === the 2025 table, already built =================================== */
+  const dim=1-.65*band(p,5.10,5.70, 9.60,10.10);
+  tbl.style.opacity=(band(p,3.45,4.05, 10.85,11.35)*dim).toFixed(3);
+
+  /* === the survey collapses into two stars ============================= */
+  const gone=seg(p,12.10,12.45);
+  slayer.style.opacity=(seg(p,3.45,4.05)*dim*(1-gone)).toFixed(3);
+  for(let i=0;i<tstars.length;i++){
+    const t=tstars[i], T=TARGET[i&1];
+    const u=ease(stag(p,10.95,12.30,i,tstars.length,.45));
+    const x=lerp(t.x,T.x-T.s/2,u), y=lerp(t.y,T.y-T.s/2,u);
+    const sc=lerp(1,T.s/SSIZE,u);
+    t.el.style.transform='translate('+px(x)+','+px(y)+') scale('+sc.toFixed(3)+')';
+  }
+
+  /* === the ring: the population those two were drawn from ==============
+     The pair lands alone and holds for a beat, then the camera pulls back
+     and the ring opens around them -- the sample first, the population it
+     was taken from second, which is the whole point of the picture.    */
+  const P=poseAt(ease(seg(p,12.75,13.80))+ease(seg(p,15.45,16.95)));
+  ringEl.style.transform='translate('+px(P.tx)+','+px(P.ty)+') scale('+P.s.toFixed(4)+')';
+  ringEl.style.opacity=(seg(p,12.05,12.35)*(1-seg(p,18.15,18.55))).toFixed(3);
+  const bloom=seg(p,12.95,14.00);
+  for(let i=0;i<rstars.length;i++){
+    if(LIT.indexOf(i)>=0){rstars[i].style.opacity='1';continue;}
+    rstars[i].style.opacity=clamp(stag(p,12.95,14.00,RRANK[i],rstars.length,.30)*2.5,0,1).toFixed(3);
+  }
+  /* once it is a mark rather than a chart, the pair goes to the colour the
+     rest of the piece gives AI */
+  const wantYellow=p>16.4;
+  if(wantYellow!==litYellow){
+    litYellow=wantYellow;
+    LIT.forEach(function(i){
+      rstars[i].src=wantYellow?'assets/star-sm-yellow.png':'assets/star-sm-white.png';
+    });
+  }
+  /* the line the whole ring is there to make: it arrives as the last
+     stars land and holds until the camera starts to leave           */
+  rtext.style.opacity=band(p,13.55,14.05, 15.40,15.85).toFixed(3);
+  if(bloom>=1&&!rung){rung=1;if(!jump)ting(3,.07);} else if(bloom<.9)rung=0;
+
+  /* === and the trades it never asked ==================================== */
+  btos.style.opacity=band(p,16.5,17.1, 18.15,18.55).toFixed(3);
+  clusEl.style.opacity=(1-seg(p,18.15,18.55)).toFixed(3);
+  /* these settle in rather than springing in: they are the ground the
+     survey never covered, not an arrival                               */
+  for(let i=0;i<clusters.length;i++){
+    clusters[i].style.opacity=ease(stag(p,16.6,18.05,i,clusters.length,.42)).toFixed(3);
+  }
+
+  /* === QCEW: one worker, three covered jobs ============================ */
+  qcew.style.opacity=(1-seg(p,20.4,20.8)).toFixed(3);
+  const win=seg(p,19.15,19.6);
+  wlab.style.opacity=win.toFixed(3);
+  worker.style.opacity=win.toFixed(3);
+  worker.style.transform='translateX(-50%) scale('+backOut(win).toFixed(3)+')';
+  for(let i=0;i<apaths.length;i++){
+    apaths[i].setAttribute('opacity',stag(p,19.5,20.05,i,3,.5).toFixed(3));
+    aheads[i].setAttribute('opacity',seg(p,18.70+.07*i,18.98+.07*i).toFixed(3));
+  }
+  for(let i=0;i<jobsBld.length;i++){
+    const c=stag(p,19.9,20.35,i,3,.4);
+    jobsBld[i].style.opacity=clamp(c*3,0,1).toFixed(3);
+    jobsBld[i].style.transform='scale('+(QS*backOut(c)).toFixed(4)+')';
+  }
+
+  /* === the job chart, already built ==================================== */
+  jplot.style.opacity=band(p,21.2,22, 22.6,23.05).toFixed(3);
+
+  /* === back to the question we started with ============================ */
+  fin.style.opacity=seg(p,23.25,23.75).toFixed(3);
+  const bs=seg(p,23.4,23.95);
+  bigStar.style.opacity=clamp(bs*3,0,1).toFixed(3);
+  bigStar.style.transform='scale('+backOut(bs).toFixed(3)+')';
+  fLabA.style.opacity=(seg(p,23.25,23.75)*(1-seg(p,26.4,27))).toFixed(3);
+  for(let i=0;i<fstars.length;i++){
+    const c=stag(p,24.7,25.85,i,fstars.length,.35);
+    fstars[i].style.opacity=clamp(c*3,0,1).toFixed(3);
+    fstars[i].style.transform='scale('+backOut(c).toFixed(3)+')';
+  }
+  /* the one building the question was ever about sinks out of the frame,
+     and the stars are what is left */
+  const sink=ease(seg(p,26.45,27.45))*420;
+  fLabJ.style.transform='translateX(-50%) translateY('+px(sink)+')';
+  fbld.style.transform='translateY('+px(sink)+')';
+}
+
+return {el:sec,stages:NST,locate:locate,tick:tick,frame:frame,
+        cap:cap,chain:chain,invalidate:invalidate};
+})();
+
+/* ======================================================================
+   SHARED DRIVER.  Scroll says which part and which scene the reader has
+   reached; each scene then plays itself out on its own clock.
+   ====================================================================== */
+const PARTS=[INTRO,PART1,PART2,PART3];
+function layout(){
+  const sc=Math.min(innerWidth/W,innerHeight/H);
+  PARTS.forEach(function(part){
+    const st=part.el.querySelectorAll('.stage');
+    for(let i=0;i<st.length;i++)st[i].style.transform='scale('+sc+')';
+    if(part.sweepSize)part.sweepSize(innerWidth,innerHeight);
+    if(part.invalidate)part.invalidate();
+    part.el.style.height=(part.stages*innerHeight+innerHeight)+'px';
+  });
+  measure();
+}
+function measure(){
+  PARTS.forEach(function(part){
+    const range=part.el.offsetHeight-innerHeight;
+    part.locate(range>0?clamp((scrollY-part.el.offsetTop)/range,0,1):0);
+  });
+}
+/* ---- the hold: a scene that is still playing keeps the page where it is.
+   A part the reader has left never holds, and neither does a part's last
+   scene -- there the next part takes over.                             */
+function limit(part){
+  if(!part.cap)return null;
+  const range=part.el.offsetHeight-innerHeight, top=part.el.offsetTop;
+  if(range<=0||scrollY<top||scrollY>top+range)return null;
+  const c=part.cap();
+  return (c==null||c>=1)?null:top+c*range;
+}
+function gate(){
+  for(let i=0;i<PARTS.length;i++){
+    const y=limit(PARTS[i]);
+    if(y!=null&&scrollY>y+1){scrollTo(0,Math.round(y));return;}
+  }
+}
+function held(){
+  for(let i=0;i<PARTS.length;i++){
+    const y=limit(PARTS[i]);
+    if(y!=null&&scrollY>=y-1)return true;
+  }
+  return false;
+}
+/* a chained scene carries the page on by itself; the stage is pinned, so
+   moving the scroll shows nothing -- it only hands over the clock */
+function advance(){
+  for(let i=0;i<PARTS.length;i++){
+    const part=PARTS[i];
+    if(!part.chain)continue;
+    const range=part.el.offsetHeight-innerHeight, top=part.el.offsetTop;
+    if(range<=0||scrollY<top||scrollY>top+range)continue;
+    const f=part.chain();
+    if(f==null)continue;
+    const y=Math.round(top+f*range);
+    if(y>scrollY){scrollTo(0,y);measure();return;}
+  }
+}
+function loop(now){
+  PARTS.forEach(function(part){part.tick(now);});
+  advance();
+  gate();
+  requestAnimationFrame(loop);
+}
+addEventListener('scroll',function(){gate();measure();},{passive:true});
+addEventListener('wheel',function(e){if(e.deltaY>0&&held())e.preventDefault();},{passive:false});
+addEventListener('touchmove',function(e){if(held())e.preventDefault();},{passive:false});
+addEventListener('resize',layout);
+layout(); label();
+requestAnimationFrame(loop);
+/* let the first frame settle before any note can fire */
+requestAnimationFrame(function(){requestAnimationFrame(function(){silent=false;});});
 </script>
 </html>
