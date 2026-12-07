@@ -61,9 +61,14 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 /* --- the 2025 AI usage table, arriving already built ------------------ */
 #part3 .tbl{left:0;top:0;width:1440px;height:970px;opacity:0}
 #part3 .thead{position:absolute;left:0;top:0;width:1440px;height:158px;
-              border-bottom:1px solid #fff;display:flex;align-items:center;
-              justify-content:space-between;padding:10px 30px}
+              border-bottom:1px solid #fff;display:flex;flex-direction:column;
+              justify-content:center;gap:10px;padding:10px 30px}
+#part3 .trow{display:flex;align-items:center;justify-content:space-between;flex:none}
 #part3 .ttl{white-space:nowrap;font-weight:600;font-size:64px;line-height:80px;color:#fff}
+/* where the numbers came from, as the design sets it: Inter 15 at half
+   strength, ten pixels under the title it belongs to */
+#part3 .src{flex:none;font-size:15px;line-height:18px;color:#fff;opacity:.5;
+            white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #part3 .legend{display:flex;gap:10px;align-items:center;flex:none}
 #part3 .legend img{width:20px;height:20px;transform:rotate(9.79deg);image-rendering:pixelated}
 #part3 .legend span{font-family:'Anonymous Pro',monospace;font-size:20px;color:#fff}
@@ -199,8 +204,11 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
       <img class="deco" src="assets/star-lg-blue.png" alt="">
       <div class="tbl">
         <div class="thead">
-          <div class="ttl">2025 AI Usage in Business by Industries</div>
-          <div class="legend"><img src="assets/star-sm-white.png" alt=""><span>&#8776; 1%</span></div>
+          <div class="trow">
+            <div class="ttl">2025 AI Usage in Business by Industries</div>
+            <div class="legend"><img src="assets/star-sm-white.png" alt=""><span>&#8776; 1%</span></div>
+          </div>
+          <div class="src">Source: U.S. Census Bureau. Business Trends and Outlook Survey (BTOS). 2023&ndash;2025.</div>
         </div>
       </div>
       <div class="slayer"></div>

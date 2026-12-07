@@ -172,8 +172,13 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 /* --- the table --------------------------------------------------------- */
 #part1 .tbl{left:0;top:0;width:1440px;height:970px;opacity:0}
 #part1 .thead{position:absolute;left:0;top:0;width:1440px;height:158px;
-              border-bottom:1px solid #fff;display:flex;align-items:center;
-              justify-content:space-between;padding:10px 30px}
+              border-bottom:1px solid #fff;display:flex;flex-direction:column;
+              justify-content:center;gap:10px;padding:10px 30px}
+#part1 .trow{display:flex;align-items:center;justify-content:space-between;flex:none}
+/* where the numbers came from, as the design sets it: Inter 15 at half
+   strength, ten pixels under the title it belongs to */
+#part1 .src{flex:none;font-size:15px;line-height:18px;color:#fff;opacity:.5;
+            white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #part1 .ttlwrap{position:relative;flex:none;height:80px}
 #part1 .ttl{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;
             font-size:64px;line-height:80px;color:#fff;opacity:0}
@@ -217,12 +222,17 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
              opacity:0;pointer-events:none;background:transparent}
 #part1 .jhead{position:absolute;left:0;top:0;width:1440px;height:158px;
               border-bottom:1px solid #000}
-#part1 .jttlwrap{position:absolute;left:30px;top:38.5px;height:80px}
+#part1 .jttlwrap{position:absolute;left:30px;top:24.5px;height:80px}
 #part1 .jttl{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;
              font-size:64px;line-height:80px;color:var(--blue);opacity:0}
-#part1 .jleg{position:absolute;right:30px;top:78.5px;transform:translateY(-50%);
+/* this chart names a different year in each of its two states, so its
+   source line changes with the title rather than standing still */
+#part1 .jsrcwrap{position:absolute;left:30px;right:30px;top:114.5px;height:18px}
+#part1 .jsrc{position:absolute;left:0;top:0;white-space:nowrap;font-size:15px;
+             line-height:18px;color:var(--blue);opacity:0}
+#part1 .jleg{position:absolute;right:30px;top:64.5px;transform:translateY(-50%);
              display:flex;gap:8px;align-items:center;opacity:0}
-#part1 .jlegpair{position:absolute;right:30px;top:78.5px;transform:translateY(-50%);
+#part1 .jlegpair{position:absolute;right:30px;top:64.5px;transform:translateY(-50%);
                  display:flex;gap:24px;align-items:center}
 #part1 .jlegpair .jleg{position:static;right:auto;top:auto;transform:none}
 #part1 .jleg span{font-size:15px;color:#000;white-space:nowrap}
@@ -419,9 +429,14 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 /* --- the 2025 AI usage table, arriving already built ------------------ */
 #part3 .tbl{left:0;top:0;width:1440px;height:970px;opacity:0}
 #part3 .thead{position:absolute;left:0;top:0;width:1440px;height:158px;
-              border-bottom:1px solid #fff;display:flex;align-items:center;
-              justify-content:space-between;padding:10px 30px}
+              border-bottom:1px solid #fff;display:flex;flex-direction:column;
+              justify-content:center;gap:10px;padding:10px 30px}
+#part3 .trow{display:flex;align-items:center;justify-content:space-between;flex:none}
 #part3 .ttl{white-space:nowrap;font-weight:600;font-size:64px;line-height:80px;color:#fff}
+/* where the numbers came from, as the design sets it: Inter 15 at half
+   strength, ten pixels under the title it belongs to */
+#part3 .src{flex:none;font-size:15px;line-height:18px;color:#fff;opacity:.5;
+            white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #part3 .legend{display:flex;gap:10px;align-items:center;flex:none}
 #part3 .legend img{width:20px;height:20px;transform:rotate(9.79deg);image-rendering:pixelated}
 #part3 .legend span{font-family:'Anonymous Pro',monospace;font-size:20px;color:#fff}
@@ -640,12 +655,15 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
       <div class="card"><div>Shouldn&rsquo;t that be different case for<br>different industries?</div></div>
       <div class="tbl">
         <div class="thead">
-          <div class="ttlwrap">
-            <div class="ttl">2023 AI Usage in Business by Industries</div>
-            <div class="ttl">2025 AI Usage in Business by Industries</div>
-            <div class="ttl">Growth Rate between 2023 and 2025</div>
+          <div class="trow">
+            <div class="ttlwrap">
+              <div class="ttl">2023 AI Usage in Business by Industries</div>
+              <div class="ttl">2025 AI Usage in Business by Industries</div>
+              <div class="ttl">Growth Rate between 2023 and 2025</div>
+            </div>
+            <div class="legend"><img src="assets/star-sm-white.png" alt=""><span>&#8776; 1%</span></div>
           </div>
-          <div class="legend"><img src="assets/star-sm-white.png" alt=""><span>&#8776; 1%</span></div>
+          <div class="src">Source: U.S. Census Bureau. Business Trends and Outlook Survey (BTOS). 2023&ndash;2025.</div>
         </div>
       </div>
     </div>
@@ -655,6 +673,10 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
         <div class="jttlwrap">
           <div class="jttl">Job Employment in 2023</div>
           <div class="jttl">Job Employment in 2025</div>
+        </div>
+        <div class="jsrcwrap">
+          <div class="jsrc">Source: U.S. Bureau of Labor Statistics. 2023 Quarterly Census of Employment and Wages (QCEW).</div>
+          <div class="jsrc">Source: U.S. Bureau of Labor Statistics. 2025 Quarterly Census of Employment and Wages (QCEW).</div>
         </div>
         <div class="jleg jleg1"><i class="sw1"></i><span>light on = jobs</span></div>
         <div class="jlegpair">
@@ -705,8 +727,11 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
       <img class="deco" src="assets/star-lg-blue.png" alt="">
       <div class="tbl">
         <div class="thead">
-          <div class="ttl">2025 AI Usage in Business by Industries</div>
-          <div class="legend"><img src="assets/star-sm-white.png" alt=""><span>&#8776; 1%</span></div>
+          <div class="trow">
+            <div class="ttl">2025 AI Usage in Business by Industries</div>
+            <div class="legend"><img src="assets/star-sm-white.png" alt=""><span>&#8776; 1%</span></div>
+          </div>
+          <div class="src">Source: U.S. Census Bureau. Business Trends and Outlook Survey (BTOS). 2023&ndash;2025.</div>
         </div>
       </div>
       <div class="slayer"></div>
@@ -1454,7 +1479,8 @@ const nRows=h=>Math.max(0,Math.floor((h-38)/16)+1);
 
 const jobsEl=sec.querySelector('.jobs'), jplot=sec.querySelector('.jplot'),
       jhead=sec.querySelector('.jhead'), jcard=sec.querySelector('.jcard'),
-      jttls=sec.querySelectorAll('.jttl'), jlegs=sec.querySelectorAll('.jleg'),
+      jttls=sec.querySelectorAll('.jttl'), jsrcs=sec.querySelectorAll('.jsrc'),
+      jlegs=sec.querySelectorAll('.jleg'),
       sweep=sec.querySelector('.sweep'), sctx=sweep.getContext('2d');
 let bandWhite=null;
 
@@ -1613,6 +1639,10 @@ function jtitle(i,in0,in1,out0,out1){
   else if(P>out0)ty=-seg(P,out0,out1)*26;
   el.style.opacity=op.toFixed(3);
   el.style.transform='translateY('+ty.toFixed(1)+'px)';
+  /* the source comes and goes with the title it names, at the half
+     strength the design gives it */
+  const sr=jsrcs[i];
+  if(sr){sr.style.opacity=(op*.5).toFixed(3); sr.style.transform=el.style.transform;}
 }
 function sweepSize(w,h){sweep.width=w;sweep.height=h;bandWhite=makeBand(w,255,255,255);swLast=-1;
   SC=Math.min(w/W,h/H); TOP=(h-H*SC)/2;}
