@@ -2774,7 +2774,7 @@ btos.style.left=px(POSEB.cx); btos.style.top=px(POSEB.cy);
    one trend we can stand behind, the skyline that said it, the close, and
    the citation.  One scroll each, and each long enough to be read. */
 const B=[0, 0,   1.6, 3.2, 5.0, 6.6, 8.0, 9.4, 10.8, 15.4, 18.2, 19.6, 21.8, 23.6, 26.0, 28.2, 30.4, 33.0, 35.4, 37.6, 39.8];
-const D=[   0,   1.8, 1.8, 3.2, 1.8, 1.4, 1.6, 1.6,  5.0,  3.0,  2.6,  2.4,  2.2,  2.8,  2.4,  2.2,  2.6,  3.2,  2.8,  2.4];
+const D=[   0,   1.8, 1.8, 3.2, 4.6, 1.4, 1.6, 1.6,  5.0,  3.0,  2.6,  2.4,  2.2,  2.8,  2.4,  2.2,  2.6,  3.2,  2.8,  2.4];
 const NST=D.length;
 /* the ring and the board it belongs to are one camera move, so the pull
    back runs on without waiting to be asked for */
@@ -2788,7 +2788,11 @@ const NST=D.length;
    highly likely flawed", running straight on into the stars leaving it. */
 /* 9 carries on into 10 by itself: the board finishes building and the line
    it was all for arrives without the reader having to ask for it. */
-const CHAIN=[0,0,0,1,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0];
+/* 4 carries on into 5 for the same reason: the words that matter in the
+   census card light themselves, which is a remark on a card already on
+   screen and not a thing worth a scroll of its own.  Scene 4 is given
+   4.6s rather than 1.8 so the five lines are read before they are. */
+const CHAIN=[0,0,0,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0];
 let stage=-1, t0=0, lastP=-1;
 
 function locate(f01){
