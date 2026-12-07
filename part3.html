@@ -512,6 +512,9 @@ const deco=q('.deco'), tbl=q('.tbl'), slayer=q('.slayer'), ringEl=q('.ring'),
       cfin=q('.cfin'), csky=q('.csky'), ccity=q('.ccity'),
       cite=q('.cite'), cbody=q('.cbody'), pin=sec.querySelector('.pin');
 const ctxt=[].map.call(sec.querySelectorAll('.ctxt'),x=>x);
+/* the lines of each statement, so a statement made of two separate
+   sentences can say them one after the other instead of at once */
+const cline=ctxt.map(e=>[].map.call(e.querySelectorAll('p'),x=>x));
 
 /* the table: rows and their label column, then every star in one layer */
 const tstars=[];
@@ -1000,12 +1003,21 @@ function frame(p){
   const cpan=ease(seg(p,35.60,36.45));
   csky.style.transform='translateY('+px(cpan*CPANS)+')';
   ccity.style.transform='translateY('+px(crise+cpan*CPANC)+')';
+  /* Two of these statements are two sentences, not one sentence over two
+     lines, so each sentence comes up on its own, 0.8 apart: the second is
+     an answer to the first and should not arrive with it.  The three that
+     are a single sentence have one line and are unaffected.  They all
+     leave together, as one statement, on the block's own fade.        */
   const CIN =[26.55,28.55,30.75,33.35,36.55];
   const COUT=[28.20,30.40,33.00,35.40,37.60];
+  const CGAP=0.80;
   for(let i=0;i<ctxt.length;i++){
-    const up=seg(p,CIN[i],CIN[i]+0.60), op=up*(1-seg(p,COUT[i],COUT[i]+0.35));
-    ctxt[i].style.opacity=op.toFixed(3);
-    ctxt[i].style.transform=rise(up);
+    ctxt[i].style.opacity=(1-seg(p,COUT[i],COUT[i]+0.35)).toFixed(3);
+    for(let j=0;j<cline[i].length;j++){
+      const a=CIN[i]+j*CGAP, up=seg(p,a,a+0.60);
+      cline[i][j].style.opacity=up.toFixed(3);
+      cline[i][j].style.transform=rise(up);
+    }
   }
 
   /* === the citation ====================================================
