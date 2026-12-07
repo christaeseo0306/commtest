@@ -96,8 +96,15 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 #part3 .rtext{position:absolute;left:326.6px;top:544px;width:797.7px;
               font-weight:600;font-size:64px;line-height:80px;color:#fff;
               text-align:center;opacity:0}
-#part3 .btos{font-weight:600;font-size:64px;line-height:80px;color:#fff;
-             text-align:center;width:300px;transform:translate(-50%,-50%);opacity:0}
+/* The mark in the middle of the ring now says what the initials stand
+   for.  The two sit in one block so they arrive and leave together; the
+   -6 closes the slack in the 80px line box above, which is what puts the
+   second line where the design has it. */
+#part3 .btos{color:#fff;text-align:center;width:340px;
+             transform:translate(-50%,-50%);opacity:0}
+#part3 .btos b{display:block;font-weight:600;font-size:64px;line-height:80px}
+#part3 .btos i{display:block;margin-top:-6px;font-style:normal;font-weight:500;
+               font-size:19px;line-height:24.7px}
 
 /* --- the trades BTOS leaves out --------------------------------------- */
 #part3 .clus{left:0;top:0;width:1440px;height:970px;opacity:0}
@@ -213,7 +220,7 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
       </div>
       <div class="slayer"></div>
       <div class="ring"><div class="rtext">Only about 12–16% of<br>the sampled businesses<br>responded during<br>that period</div></div>
-      <div class="btos">BTOS</div>
+      <div class="btos"><b>BTOS</b><i>(Business Trends and<br>Outlook Survey)</i></div>
       <div class="clus"></div>
       <div class="bstat">The survey left out some<br>groups, so the estimates<br>don’t show how widely<br>those groups used AI.</div>
       <div class="qcew">
@@ -379,7 +386,12 @@ function poseAt(t){                          /* t runs 0 -> 2 across the stops *
   const s=lerp(a[0],b[0],u);
   return {s:s, tx:lerp(a[1],b[1],u)-MID[0]*s, ty:lerp(a[2],b[2],u)-MID[1]*s};
 }
-const POSEB={cx:422.8,cy:302.5};             /* the middle of the mark */
+/* the middle of the mark, now that it carries a second line: BTOS is
+   centred on 269.7 and the line under it on 328.5, which puts the middle
+   of the pair here.  (Figma draws this scene 1007 tall against a 970
+   stage, so every y of it comes through the same 0.96325 the clusters
+   use; the type itself is left at the size it is drawn.)              */
+const POSEB={cx:422.8,cy:291.4};
 /* the ring blooms outward from the lit pair, so it opens like a wave
    rather than appearing all at once */
 const RC=[RW/2,RH/2];
@@ -847,7 +859,14 @@ const TARGET=LIT.map(function(i){
 /* the climb every piece of type in this part makes under its fade */
 const RISE=22;
 function rise(u){
-  return u<1?'translateY('+((1-easeOut(u))*RISE).toFixed(1)+'px)':'none';
+  return u<1?riseY(u):'none';
+}
+/* the same climb as a transform function rather than a whole value, for
+   the one place that has to follow something else.  "none" is a whole
+   value, and pasting it after a translate makes the declaration invalid,
+   which leaves the element wearing whatever it had on the frame before. */
+function riseY(u){
+  return 'translateY('+((1-easeOut(u))*RISE).toFixed(1)+'px)';
 }
 
 let litYellow=false, rung=0;
@@ -922,7 +941,7 @@ function frame(p){
   /* === and the trades it never asked ==================================== */
   const bup=seg(p,16.5,17.1);
   btos.style.opacity=(bup*(1-seg(p,19.62,19.82))).toFixed(3);
-  btos.style.transform='translate(-50%,-50%) '+rise(bup);
+  btos.style.transform='translate(-50%,-50%) '+riseY(bup);
   /* the board holds for the whole of its own scene and leaves on the
      scroll out of it, just under the card coming in -- it used to go
      while that scene was still running, leaving the reader to scroll
