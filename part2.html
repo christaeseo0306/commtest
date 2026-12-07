@@ -300,6 +300,23 @@ const panels=[].slice.call(sec.querySelectorAll('.copy .panel'));
 const panelW=q('.copyw .panel'), copyw=q('.copyw'), flood=q('.flood');
 const lines=panels.map(d=>[].slice.call(d.querySelectorAll('p span')));
 const linesW=[].slice.call(panelW.querySelectorAll('p span'));
+/* An assumption is two panels -- a question and the answer to it -- and both
+   carry the same eyebrow.  Fading a whole panel in and out took the eyebrow
+   with it, so "Assumption 3" blinked away and came back between the two
+   halves of its own pair.  The eyebrow is therefore driven apart from the
+   sentences under it: the question's copy carries the pair from the moment
+   the question arrives until the answer leaves, and the answer's copy is
+   never drawn.  EYEIN[j] says whose eyebrow panel j sits under; EYEOUT[q]
+   says which panel's exit q's eyebrow waits for.  The closing panel has no
+   pair and so answers only to itself.                                    */
+const eyes=panels.map(d=>d.querySelector('em')),
+      bodies=panels.map(d=>d.querySelector('p')),
+      eyeW=panelW.querySelector('em'), bodyW=panelW.querySelector('p');
+const EYEIN=[], EYEOUT=[];
+panels.forEach(function(d,j){
+  const q=(j<panels.length-1&&j%2)?j-1:j;
+  EYEIN[j]=q; EYEOUT[q]=j;             /* ascending, so the later half wins */
+});
 /* which industries each step keeps alight, as 1 / 0.2 per row */
 const LIT=COPY.map(function(c,k){
   /* the closing card lets the whole plot sink behind it */
@@ -538,7 +555,14 @@ function frame(p){
        go once the next one has begun, so the reader never rests on a gap */
     const in0=T[j]+.35, in1=T[j]+.95;
     const out0=j<T.length-1?T[j+1]:1e9, out1=j<T.length-1?T[j+1]+.4:1e9;
-    panels[j].style.opacity=band(p,in0,in1,out0,out1).toFixed(3);
+    /* the panel itself only positions; what fades is the copy inside it */
+    panels[j].style.opacity=1;
+    bodies[j].style.opacity=band(p,in0,in1,out0,out1).toFixed(3);
+    if(EYEIN[j]===j){
+      const e=EYEOUT[j];               /* the panel this eyebrow leaves with */
+      eyes[j].style.opacity=band(p,in0,in1,
+        e<T.length-1?T[e+1]:1e9, e<T.length-1?T[e+1]+.4:1e9).toFixed(3);
+    }else eyes[j].style.opacity=0;
     if(j!==LAST)panels[j].style.transform='translateY('+px((1-easeOut(seg(p,in0,in1)))*22)+')';
     /* the sentences inside a panel arrive one at a time: a line to read, a
        moment to spend on the plot, then the line that answers it.  The
@@ -567,6 +591,8 @@ function frame(p){
             ') scale('+zoom.toFixed(4)+')';
   panels[LAST].style.transform=panelW.style.transform=ftf;
   panelW.style.opacity=panels[LAST].style.opacity;
+  eyeW.style.opacity=eyes[LAST].style.opacity;
+  bodyW.style.opacity=bodies[LAST].style.opacity;
   for(let k=0;k<linesW.length;k++){
     linesW[k].style.opacity=lines[LAST][k].style.opacity;
     linesW[k].style.transform=lines[LAST][k].style.transform;
