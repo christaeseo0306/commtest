@@ -411,7 +411,7 @@ const CARDS=[
  ['And the data may not be reliable<br>enough to explain it.',2,'m', 1.95,2.55, 3.35,3.75],
  ['This data comes from the U.S.<br>Census Bureau, <mark>a government</mark><br><mark>agency</mark> responsible for producing<br>statistics about the nation’s people<br>and economy.',5,'c', 5.25,5.85, 8.05,8.45],
  ['But ironically, it’s highly likely<br>flawed.',2,'c', 8.35,8.90, 9.65,10.05],
- ['The QCEW employment dataset<br>uses administrative records and<br>counts covered jobs rather than<br>unique workers.',4,[100,94], 19.9,20.5, 21.9,22.3],
+ ['The QCEW employment dataset<br>uses administrative records and<br>counts covered jobs rather than<br>unique workers.',4,[100,94], 19.78,20.10, 21.9,22.3],
  ['A person with 3 covered jobs may<br>be counted as 3 jobs.',2,[119,150], 22.2,22.7, 23.65,24.00],
  ['So it counts jobs, not people —<br>which is why this dataset is<br>flawed too.',3,[119,151], 24.0,24.55, 26.05,26.40],
  ['Let’s get back to<br>our initial question now',2,[119,174], 26.3,26.8, 27.65,28.00],
@@ -664,14 +664,19 @@ btos.style.left=px(POSEB.cx); btos.style.top=px(POSEB.cy);
    above it and moves nothing at all, 12 draws the conclusion and lets the
    three jobs fly into the chart. */
 const B=[0, 0,   1.6, 3.2, 5.0, 6.6, 8.0, 9.4, 10.8, 15.4, 18.2, 19.6, 21.8, 23.6, 26.0, 27.6, 29.4, 31.2];
-const D=[   0,   1.8, 1.8, 2.0, 1.8, 1.4, 1.6, 1.6,  4.6,  3.0,  2.6,  2.4,  2.2,  2.8,  1.8,  2.0,  2.0];
+const D=[   0,   1.8, 1.8, 3.2, 1.8, 1.4, 1.6, 1.6,  4.6,  3.0,  2.6,  2.4,  2.2,  2.8,  1.8,  2.0,  2.0];
 const NST=D.length;
 /* the ring and the board it belongs to are one camera move, so the pull
    back runs on without waiting to be asked for */
 /* Scene 7 shows the 2025 table in full after "it's highly likely flawed",
    and then runs straight on into the stars leaving it: one gesture, not two
    scrolls. */
-const CHAIN=[0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0];
+/* Scene 3 draws the 2025 table and then has nothing left to do, so it
+   holds the finished table for a beat and hands over by itself: where the
+   data came from is an aside on this table, not a thing to be asked for.
+   Scene 7 is flagged for the same reason -- the table in full after "it's
+   highly likely flawed", running straight on into the stars leaving it. */
+const CHAIN=[0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,0];
 let stage=-1, t0=0, lastP=-1;
 
 function locate(f01){
@@ -761,7 +766,7 @@ function frame(p){
      was taken from second, which is the whole point of the picture.    */
   const P=poseAt(ease(seg(p,12.75,13.80))+ease(seg(p,15.45,16.95)));
   ringEl.style.transform='translate('+px(P.tx)+','+px(P.ty)+') scale('+P.s.toFixed(4)+')';
-  ringEl.style.opacity=(seg(p,12.05,12.35)*(1-seg(p,19.25,19.60))).toFixed(3);
+  ringEl.style.opacity=(seg(p,12.05,12.35)*(1-seg(p,19.62,19.82))).toFixed(3);
   const bloom=seg(p,12.95,14.00);
   for(let i=0;i<rstars.length;i++){
     if(LIT.indexOf(i)>=0){rstars[i].style.opacity='1';continue;}
@@ -785,13 +790,17 @@ function frame(p){
 
   /* === and the trades it never asked ==================================== */
   const bup=seg(p,16.5,17.1);
-  btos.style.opacity=(bup*(1-seg(p,19.25,19.60))).toFixed(3);
+  btos.style.opacity=(bup*(1-seg(p,19.62,19.82))).toFixed(3);
   btos.style.transform='translate(-50%,-50%) '+rise(bup);
-  clusEl.style.opacity=(1-seg(p,19.25,19.60)).toFixed(3);
+  /* the board holds for the whole of its own scene and leaves on the
+     scroll out of it, just under the card coming in -- it used to go
+     while that scene was still running, leaving the reader to scroll
+     into an empty frame */
+  clusEl.style.opacity=(1-seg(p,19.62,19.82)).toFixed(3);
   /* the line all of it is for: it arrives once the board is settled, and
      the board waits on screen while it is read */
   const sup=seg(p,18.35,18.85);
-  bstat.style.opacity=(sup*(1-seg(p,19.25,19.60))).toFixed(3);
+  bstat.style.opacity=(sup*(1-seg(p,19.62,19.82))).toFixed(3);
   bstat.style.transform=rise(sup);
   /* these settle in rather than springing in: they are the ground the
      survey never covered, not an arrival                               */
