@@ -653,7 +653,10 @@ const NST=D.length;
    own clock is out: the stem reaching down and the stars draining into it
    are one gesture, so the reader should not have to ask for the second
    half of it.  Everything else still waits for a scroll. */
-const CHAIN=[0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+/* Scene 3 is also flagged: the table arriving empty and the stars dropping
+   into it are one beat.  Left unchained the reader is parked in front of a
+   blank table with nothing moving, and no way to tell a scroll is wanted. */
+const CHAIN=[0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 let stage=-1, t0=0, lastP=-1;
 
 /* A little slack either side of a boundary, so hovering on one does not

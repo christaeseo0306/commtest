@@ -47,6 +47,10 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
    in Figma (Scenes 43-47).  Only the white scenes keep a box. */
 #part3 .card.bare{background:none;padding:0;width:1120px}
 #part3 .card.bare p{color:#fff}
+/* Scenes 48-49 open the conclusion on the blue ground itself: the same
+   box geometry, but no white behind it -- white type centred on blue. */
+#part3 .card.mid{background:none;text-align:center}
+#part3 .card.mid p{color:#fff}
 
 #part3 .card mark{position:relative;display:inline-block;background:none;color:#000}
 #part3 .card mark i{position:absolute;inset:0;width:0;overflow:hidden;
@@ -87,15 +91,19 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 #part3 .rtext{position:absolute;left:326.6px;top:544px;width:797.7px;
               font-weight:600;font-size:64px;line-height:80px;color:#fff;
               text-align:center;opacity:0}
-#part3 .btos{font-weight:600;font-size:40px;line-height:48px;color:#fff;
+#part3 .btos{font-weight:600;font-size:64px;line-height:80px;color:#fff;
              text-align:center;width:300px;transform:translate(-50%,-50%);opacity:0}
 
 /* --- the trades BTOS leaves out --------------------------------------- */
 #part3 .clus{left:0;top:0;width:1440px;height:970px;opacity:0}
 #part3 .clus>div{position:absolute;opacity:0}
 #part3 .clus img{position:absolute;image-rendering:pixelated}
-#part3 .clus b{position:absolute;display:block;font-weight:500;font-size:26px;
-               line-height:1.3;color:#fff;text-align:center;transform:translateX(-50%)}
+#part3 .clus b{position:absolute;display:block;font-weight:500;font-size:19px;
+               line-height:1.3;color:#fff;text-align:center}
+/* the line the board is for: Inter SemiBold 64/80, ranged right in the
+   quarter the clusters leave empty */
+#part3 .bstat{left:566px;top:593px;width:785px;font-weight:600;font-size:64px;
+              line-height:80px;color:#fff;text-align:right;opacity:0}
 
 /* --- QCEW: one worker, three covered jobs ----------------------------- */
 #part3 .qcew{left:0;top:0;width:1440px;height:970px;opacity:0}
@@ -176,6 +184,7 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
       <div class="ring"><div class="rtext">Only about 12–16% of<br>the sampled businesses<br>responded during<br>that period</div></div>
       <div class="btos">BTOS</div>
       <div class="clus"></div>
+      <div class="bstat">The survey left out some<br>groups, so the estimates<br>don’t show how widely<br>those groups used AI.</div>
       <div class="qcew">
         <div class="wlab">1 Worker</div>
         <div class="worker"><i class="hd"></i><i class="bd"></i></div>
@@ -301,14 +310,14 @@ const RW=1450.8, RH=1407.9;                 /* the layer the ring lives in */
 const MID=[731.9,59.4];                     /* the pair's midpoint, in layer units */
 /* the first stop stays at 1.0: the star art is a dither pattern and
    magnifying it past its own size turns the two into moire        */
-const POSES=[[1.00,720,450],[0.62,724.0,100.3],[0.30,252.0,61.6]];
+const POSES=[[1.00,720,450],[0.62,724.0,100.3],[0.2688,426.7,125.3]];
 function poseAt(t){                          /* t runs 0 -> 2 across the stops */
   const i=clamp(Math.floor(t),0,POSES.length-2), u=clamp(t-i,0,1);
   const a=POSES[i], b=POSES[i+1];
   const s=lerp(a[0],b[0],u);
   return {s:s, tx:lerp(a[1],b[1],u)-MID[0]*s, ty:lerp(a[2],b[2],u)-MID[1]*s};
 }
-const POSEB={cx:250,cy:255};                 /* where the BTOS caption sits */
+const POSEB={cx:422.8,cy:302.5};             /* the middle of the mark */
 /* the ring blooms outward from the lit pair, so it opens like a wave
    rather than appearing all at once */
 const RC=[RW/2,RH/2];
@@ -326,17 +335,24 @@ const RRANK=[]; RORD.forEach((e,k)=>RRANK[e[1]]=k);
    Figma scatters these down a 1913-tall board; re-placed here to read on
    a 970 stage, each keeping the side of the mark it sits on.  A cluster
    is one fixed three-star glyph, straight from the file.              */
-const CSCALE=.72;
+const CSCALE=.5936;
 const CGLYPH=[[0,0,76.63],[36.97,73.77,54.97],[-33.48,100.96,42.70]];
+/* text, then the first star's top-left, then the caption's box: left, top
+   and width.  Straight off the 1440x1007 board, with only the y squeezed
+   to a 970 stage (x and every size are left alone), and the lower right
+   deliberately empty -- that quarter is the statement's.              */
+const CYS=970/1007;
 const CLUS=[
- ['Monetary Authorities',                       660,150, 300],
- ['Religious grant operations and<br>religious organizations', 1115,185, 380],
- ['Agriculture production',                     500,425, 300],
- ['Funds, Trusts, and other<br>financial vehicles', 885,395, 320],
- ['Private households',                        1215,520, 260],
- ['Railroads',                                  175,620, 200],
- ['Unclassified with legal form of<br>organization as tax-exempt or unknown', 860,745, 420],
- ['Public administration',                      420,790, 280]
+ ['Railroads',                                       128.56,  87.10,   67, 199.69,  84],
+ ['Agriculture<br>production',                       745.67,  72.10,  685, 189.11, 101],
+ ['Monetary<br>Authorities',                        1011.27, 124.10,  942, 224.23, 100],
+ ['Public administration',                          1278.01,  96.10, 1166, 198.72, 191],
+ ['Funds, Trusts, and<br>other financial vehicles',  142.93, 418.10,   27, 526.13, 210],
+ ['Religious grant operations<br>and religious organizations',
+                                                     888.96, 353.10,  748, 459.39, 266.3],
+ ['Private households',                             1180.10, 319.10, 1077, 421.72, 174],
+ ['Unclassified with legal form of<br>organization as tax-exempt or<br>unknown',
+                                                     301.70, 642.10,  151, 752.91, 283.8]
 ];
 
 /* ---- QCEW: one worker, three covered jobs ----------------------------
@@ -391,20 +407,22 @@ const FSTARS=[[130,949],[331,965],[660,843],[660,675],[361,591],[130,701],
    text, line count, anchor (c = centred on the stage, t = under the top
    edge as Figma places it), then when it arrives and when it leaves.  */
 const CARDS=[
- ['The connection is unclear.',1,'c', 0.35,0.95,  1.75,2.15],
- ['And the data may not be reliable<br>enough to explain it.',2,'c', 1.95,2.55, 3.35,3.75],
+ ['Clearly, the connection is unclear',1,'m', 0.35,0.95,  1.75,2.15],
+ ['And the data may not be reliable<br>enough to explain it.',2,'m', 1.95,2.55, 3.35,3.75],
  ['This data comes from the U.S.<br>Census Bureau, <mark>a government</mark><br><mark>agency</mark> responsible for producing<br>statistics about the nation’s people<br>and economy.',5,'c', 5.25,5.85, 8.05,8.45],
  ['But ironically, it’s highly likely<br>flawed.',2,'c', 8.35,8.90, 9.65,10.05],
- ['The QCEW employment dataset<br>uses administrative records and<br>counts covered jobs rather than<br>unique workers.',4,[100,94], 18.5,19.1, 20.5,20.9],
- ['A person with 3 covered jobs may<br>be counted as 3 jobs.',2,[119,150], 20.8,21.3, 22.65,23.05],
- ['Let’s get back to<br>our initial question now',2,[119,174], 22.9,23.4, 24.25,24.6],
- ['AI use is rising while job growth<br>slows, but these trends alone don’t<br>show that one is causing the other.',3,[119,151], 24.5,25.1, 26.05,26.4],
- ['These trends raise a question.<br>They don’t yet give us an answer.',2,[119,143], 26.3,26.9, 99,99]
+ ['The QCEW employment dataset<br>uses administrative records and<br>counts covered jobs rather than<br>unique workers.',4,[100,94], 19.9,20.5, 21.9,22.3],
+ ['A person with 3 covered jobs may<br>be counted as 3 jobs.',2,[119,150], 22.2,22.7, 23.65,24.00],
+ ['So it counts jobs, not people —<br>which is why this dataset is<br>flawed too.',3,[119,151], 24.0,24.55, 26.05,26.40],
+ ['Let’s get back to<br>our initial question now',2,[119,174], 26.3,26.8, 27.65,28.00],
+ ['AI use is rising while job growth<br>slows, but these trends alone don’t<br>show that one is causing the other.',3,[119,151], 27.9,28.5, 29.45,29.80],
+ ['These trends raise a question.<br>They don’t yet give us an answer.',2,[119,143], 29.7,30.3, 99,99]
 ];
 
 /* ---- build the DOM ---------------------------------------------------- */
 const deco=q('.deco'), tbl=q('.tbl'), slayer=q('.slayer'), ringEl=q('.ring'),
-      rtext=q('.rtext'), btos=q('.btos'), clusEl=q('.clus'), qcew=q('.qcew'),
+      rtext=q('.rtext'), btos=q('.btos'), clusEl=q('.clus'), bstat=q('.bstat'),
+      qcew=q('.qcew'),
       wlab=q('.wlab'), worker=q('.worker'), arrows=q('.arrows'), qfly=q('.qfly'),
       jplot=q('.jplot'), fin=q('.fin'), cardBox=q('.card');
 
@@ -440,19 +458,16 @@ const rstars=RING.map(function(r,i){
 /* the trades BTOS leaves out */
 const clusters=CLUS.map(function(c){
   const d=document.createElement('div');
-  const gx=c[1], gy=c[2];
-  /* the glyph's own box, so it can be centred on gx,gy */
-  const bx=-33.48*CSCALE, bw=(36.97+54.97+33.48)*CSCALE, bh=(100.96+42.70)*CSCALE;
   CGLYPH.forEach(function(g){
     const im=document.createElement('img');
     im.src='assets/star-sm-black.png'; im.alt='';
-    im.style.cssText='left:'+px(gx-bx/1-bw/2+g[0]*CSCALE+bx)+';top:'+px(gy-bh/2+g[1]*CSCALE)+
+    im.style.cssText='left:'+px(c[1]+g[0]*CSCALE)+';top:'+px(c[2]*CYS+g[1]*CSCALE)+
                      ';width:'+px(g[2]*CSCALE)+';height:'+px(g[2]*CSCALE);
     d.appendChild(im);
   });
   const b=document.createElement('b');
   b.innerHTML=c[0];
-  b.style.cssText='left:'+px(gx)+';top:'+px(gy+bh/2+20)+';width:'+px(c[3]);
+  b.style.cssText='left:'+px(c[3])+';top:'+px(c[4]*CYS)+';width:'+px(c[5]);
   d.appendChild(b);
   clusEl.appendChild(d);
   return d;
@@ -620,8 +635,10 @@ const cards=CARDS.map(function(c){
   const d=document.createElement('div');
   d.className='card';
   d.innerHTML='<p>'+c[0]+'</p>';
-  if(c[2]==='c'){                       /* a white card, centred on the stage */
+  if(c[2]==='c'||c[2]==='m'){           /* centred on the stage: 'c' in a white
+                                           box, 'm' on the blue with no box */
     d.style.top=px((H-(200+80*c[1]))/2);
+    if(c[2]==='m')d.classList.add('mid');
   }else{                                /* bare white type, where Figma puts it */
     d.classList.add('bare');
     d.style.left=px(c[2][0]); d.style.top=px(c[2][1]);
@@ -642,12 +659,19 @@ btos.style.left=px(POSEB.cx); btos.style.top=px(POSEB.cy);
    As everywhere else in the piece, scroll only says which scene you have
    reached; each scene then plays itself out on its own clock.  B holds
    the timeline span of each, D how long it takes in seconds.          */
-const B=[0, 0,   1.6, 3.2, 5.0, 6.6, 8.0, 9.4, 10.8, 15.4, 18.2, 20.4, 22.6, 24.2, 26.0, 27.8];
-const D=[   0,   1.8, 1.8, 2.0, 1.8, 1.4, 1.6, 1.6,  4.6,  3.0,  2.4,  2.4,  1.8,  2.0,  2.0];
+/* The QCEW diagram is one picture carrying three sentences, so it gets
+   three scenes rather than two: 10 builds it, 11 changes only the words
+   above it and moves nothing at all, 12 draws the conclusion and lets the
+   three jobs fly into the chart. */
+const B=[0, 0,   1.6, 3.2, 5.0, 6.6, 8.0, 9.4, 10.8, 15.4, 18.2, 19.6, 21.8, 23.6, 26.0, 27.6, 29.4, 31.2];
+const D=[   0,   1.8, 1.8, 2.0, 1.8, 1.4, 1.6, 1.6,  4.6,  3.0,  2.6,  2.4,  2.2,  2.8,  1.8,  2.0,  2.0];
 const NST=D.length;
 /* the ring and the board it belongs to are one camera move, so the pull
    back runs on without waiting to be asked for */
-const CHAIN=[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0];
+/* Scene 7 shows the 2025 table in full after "it's highly likely flawed",
+   and then runs straight on into the stars leaving it: one gesture, not two
+   scrolls. */
+const CHAIN=[0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0];
 let stage=-1, t0=0, lastP=-1;
 
 function locate(f01){
@@ -703,8 +727,8 @@ function frame(p){
   }
 
   deco.style.opacity=(.5*Math.max(band(p,0.20,0.80, 3.30,3.90),
-                                  Math.max(band(p,18.4,19, 20.5,21),
-                                           band(p,22.8,23.4, 99,99)))).toFixed(3);
+                                  Math.max(band(p,19.8,20.4, 24.3,24.8),
+                                           band(p,26.2,26.8, 99,99)))).toFixed(3);
 
   /* === the 2025 table, already built =================================== */
   const dim=1-.65*band(p,5.10,5.70, 9.60,10.10);
@@ -727,7 +751,7 @@ function frame(p){
      was taken from second, which is the whole point of the picture.    */
   const P=poseAt(ease(seg(p,12.75,13.80))+ease(seg(p,15.45,16.95)));
   ringEl.style.transform='translate('+px(P.tx)+','+px(P.ty)+') scale('+P.s.toFixed(4)+')';
-  ringEl.style.opacity=(seg(p,12.05,12.35)*(1-seg(p,18.15,18.55))).toFixed(3);
+  ringEl.style.opacity=(seg(p,12.05,12.35)*(1-seg(p,19.25,19.60))).toFixed(3);
   const bloom=seg(p,12.95,14.00);
   for(let i=0;i<rstars.length;i++){
     if(LIT.indexOf(i)>=0){rstars[i].style.opacity='1';continue;}
@@ -748,8 +772,11 @@ function frame(p){
   if(bloom>=1&&!rung){rung=1;if(!jump)ting(3,.07);} else if(bloom<.9)rung=0;
 
   /* === and the trades it never asked ==================================== */
-  btos.style.opacity=band(p,16.5,17.1, 18.15,18.55).toFixed(3);
-  clusEl.style.opacity=(1-seg(p,18.15,18.55)).toFixed(3);
+  btos.style.opacity=band(p,16.5,17.1, 19.25,19.60).toFixed(3);
+  clusEl.style.opacity=(1-seg(p,19.25,19.60)).toFixed(3);
+  /* the line all of it is for: it arrives once the board is settled, and
+     the board waits on screen while it is read */
+  bstat.style.opacity=band(p,18.35,18.85, 19.25,19.60).toFixed(3);
   /* these settle in rather than springing in: they are the ground the
      survey never covered, not an arrival                               */
   for(let i=0;i<clusters.length;i++){
@@ -757,16 +784,16 @@ function frame(p){
   }
 
   /* === QCEW: one worker, three covered jobs ============================ */
-  const qout=seg(p,20.35,20.75);          /* the worker and its arrows leave */
+  const qout=seg(p,24.25,24.65);          /* the worker and its arrows leave */
   qcew.style.opacity=(1-qout).toFixed(3);
-  const win=seg(p,19.15,19.6);
+  const win=seg(p,20.55,21.0);
   wlab.style.opacity=win.toFixed(3);
   worker.style.opacity=win.toFixed(3);
   worker.style.transform='translateX(-50%) scale('+backOut(win).toFixed(3)+')';
   /* each run draws itself down to its building and the head lands as it
      arrives, so no chevron is ever hanging over empty ground */
   for(let i=0;i<apaths.length;i++){
-    const t=stag(p,19.30,20.05,i,3,.55);
+    const t=stag(p,20.70,21.45,i,3,.55);
     aclip[i].setAttribute('height',nq(ease(t)*(ACB-ACT)));
     aheads[i].setAttribute('opacity',clamp((t-.86)/.14,0,1).toFixed(3));
   }
@@ -776,8 +803,8 @@ function frame(p){
      are finished by 0.85 of each one's window, and the last stretch is the
      building dissolving into the column it has become. */
   for(let i=0;i<jobsBld.length;i++){
-    const c=stag(p,19.9,20.35,i,3,.4);
-    const f=stag(p,20.80,21.95,i,3,.62);
+    const c=stag(p,21.30,21.75,i,3,.4);
+    const f=stag(p,24.25,25.40,i,3,.62);
     /* it comes down to the size of a bar first and travels second, so a
        building the height of the whole chart is never sliding over it */
     const sh=ease(clamp(f/.50,0,1)), g=ease(clamp(f/.85,0,1));
@@ -790,22 +817,22 @@ function frame(p){
 
   /* === the job chart, already built ==================================== */
   /* it has to be on screen before the three jobs reach it */
-  jplot.style.opacity=band(p,21.0,21.6, 22.6,23.05).toFixed(3);
+  jplot.style.opacity=band(p,24.10,24.65, 26.05,26.50).toFixed(3);
 
   /* === back to the question we started with ============================ */
-  fin.style.opacity=seg(p,23.25,23.75).toFixed(3);
-  const bs=seg(p,23.4,23.95);
+  fin.style.opacity=seg(p,26.65,27.15).toFixed(3);
+  const bs=seg(p,26.8,27.35);
   bigStar.style.opacity=clamp(bs*3,0,1).toFixed(3);
   bigStar.style.transform='scale('+backOut(bs).toFixed(3)+')';
-  fLabA.style.opacity=(seg(p,23.25,23.75)*(1-seg(p,26.4,27))).toFixed(3);
+  fLabA.style.opacity=(seg(p,26.65,27.15)*(1-seg(p,29.8,30.4))).toFixed(3);
   for(let i=0;i<fstars.length;i++){
-    const c=stag(p,24.7,25.85,i,fstars.length,.35);
+    const c=stag(p,28.1,29.25,i,fstars.length,.35);
     fstars[i].style.opacity=clamp(c*3,0,1).toFixed(3);
     fstars[i].style.transform='scale('+backOut(c).toFixed(3)+')';
   }
   /* the one building the question was ever about sinks out of the frame,
      and the stars are what is left */
-  const sink=ease(seg(p,26.45,27.45))*420;
+  const sink=ease(seg(p,29.85,30.85))*420;
   fLabJ.style.transform='translateX(-50%) translateY('+px(sink)+')';
   fbld.style.transform='translateY('+px(sink)+')';
 }

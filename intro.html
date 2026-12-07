@@ -177,10 +177,15 @@ const W=1440, H=970, STORY=16, BAND=240, CELL=4;   /* CELL = dither grain, to ma
    each of those beats: the story clock stands still while the reader scrolls
    through the hold, and everything before and after keeps its own timings.
    Each entry is [story time to pause at, screens of scroll to pause for].  */
-const HOLDS=[[3.00,1.2],   /* Do you remember the 2023, where it all began? */
-             [8.65,0.8],   /* As AI becomes more capable...  (+ the clippings) */
-             [10.20,1.2],  /* But, should we be concerned?                  */
-             [11.35,1.2]]; /* First, is AI usage increasing?                */
+const HOLDS=[[ 3.00,1.4],  /* Do you remember the 2023, where it all began? */
+             [ 4.85,1.0],  /* the four products and their user counts       */
+             [ 6.15,1.4],  /* The beginning was simple                      */
+             [ 7.40,1.4],  /* Today, AI can automate workflows...           */
+             [ 8.70,1.4],  /* As AI becomes more capable  (+ the clippings) */
+             [10.20,1.4],  /* But, should we be concerned?                  */
+             [11.35,1.4],  /* First, is AI usage increasing?                */
+             [12.75,1.2],  /* In 2023, only 3.7% of U.S. businesses         */
+             [14.10,1.2]]; /* In 2025, 10%                                  */
 const UNITS=STORY+HOLDS.reduce((a,h)=>a+h[1],0);   /* scroll length, holds included */
 function story(s){                                 /* scroll units -> story units */
   let off=0;
@@ -206,6 +211,27 @@ function bounce(x){
   return n*(x-=2.625/d)*x+.984375;
 }
 const IMPACT=1/2.75;                     /* where easeOutBounce first lands */
+
+/* --- the two falls play themselves ---------------------------------------
+   A star that comes down a few pixels per notch of the wheel does not read
+   as a fall at all.  So the scroll only decides WHEN each fall is armed:
+   from there the stars drop on their own clock, at their own speed, whether
+   the reader keeps scrolling or stops dead.  Scrolling back above the
+   trigger arms it again.  Each entry is [armed at, landed at, milliseconds];
+   the span is the one the stagger below was written against, so nothing in
+   the drop itself has to change.                                        */
+const FALL=[[11.90,12.435,900],[13.05,13.575,1000]];
+const fallT=[0,0];                       /* 0 armed-not-started, -1 landed */
+function fall(i,p){
+  const f=FALL[i];
+  if(p<f[0]){fallT[i]=0;return p;}
+  if(fallT[i]===-1)return f[1];
+  if(!fallT[i])fallT[i]=performance.now();
+  const u=clamp((performance.now()-fallT[i])/f[2],0,1);
+  if(u>=1)fallT[i]=-1;
+  return f[0]+(f[1]-f[0])*u;
+}
+function falling(){return fallT[0]>0||fallT[1]>0;}
 const $=id=>document.getElementById(id);
 
 /* ------------------------------------------------------------------ stars */
@@ -350,7 +376,10 @@ const track=$('track'),stage=$('stage'),hero=$('hero'),bigstar=$('bigstar'),
       cardA=$('cardA'),cardB=$('cardB'),cardC=$('cardC'),
       n2023=$('n2023'),n2025=$('n2025');
 
-function apply(s){frame(story(s));}
+let lastS=0;
+function apply(s){lastS=s;frame(story(s));}
+/* a fall in the air has to be redrawn even when the page is not moving */
+function tick(){if(falling())frame(story(lastS));}
 function frame(p){
   /* ---- background: blue floods in, then white takes it back ---- */
   const phaseA = p<9.35;
@@ -386,8 +415,15 @@ function frame(p){
     const rim=Math.max(0,oy+bowlTop*sc);
     if(rim<sweep.height){
       sctx.fillStyle='#0052fe';
-      sctx.fillRect(0,rim,ox,sweep.height-rim);
-      sctx.fillRect(sweep.width-ox,rim,ox,sweep.height-rim);
+      /* The gutter and the bowl's own blue meet on a fractional boundary, and
+         the sub-pixel gap between the canvas rect and the SVG edge shows as a
+         white hairline -- on a retina screen at every window width.  So each
+         gutter is carried two pixels INTO the stage, where the bowl is solid
+         blue below the rim anyway, and there is no seam left to show. */
+      const over=2;
+      sctx.fillRect(0,rim,Math.ceil(ox)+over,sweep.height-rim);
+      const rx=Math.floor(sweep.width-ox)-over;
+      sctx.fillRect(rx,rim,sweep.width-rx,sweep.height-rim);
     }
   }
 
@@ -397,6 +433,7 @@ function frame(p){
   thrBlue.style.opacity=thrWhite.style.opacity=thrOp;
 
   let rang=0;
+  const pf=fall(0,p);                 /* story time the four falling stars see */
   for(let i=0;i<4;i++){
     const s=SMALL[i];
     const baseY=lerp(lerp(s.y1,s.yL,lock),s.yD,desc);
@@ -413,23 +450,24 @@ function frame(p){
     lw.style.opacity=inv; lb.style.opacity=1-inv;
 
     /* star: hangs, then drops into the bowl */
-    const d=bounce(seg(p,11.90+i*.045,12.30+i*.045));
+    const d=bounce(seg(pf,11.90+i*.045,12.30+i*.045));
     const x=lerp(s.x,s.bx,Math.min(1,d*1.5));
     const y=lerp(baseY,s.by+bowlOff,d);
     placeStar(stars[i],x,y,blueAt(y+50),dim);
 
-    const dp=seg(p,11.90+i*.045,12.30+i*.045);
+    const dp=seg(pf,11.90+i*.045,12.30+i*.045);
     if(dp>=IMPACT&&!stars[i].rung){stars[i].rung=true;if(rang++<3)ting(i);}
     else if(dp<IMPACT-.02)stars[i].rung=false;
   }
 
   /* ---- the six extra stars drop in from above the frame ---- */
+  const pg=fall(1,p);                 /* and the six that come in from above */
   for(let i=0;i<EXTRA.length;i++){
     const s=stars[4+i],[bx,by]=EXTRA[i];
     const a=13.05+i*.035, b=13.40+i*.035;
-    const dp=seg(p,a,b), d=bounce(dp);
+    const dp=seg(pg,a,b), d=bounce(dp);
     const y=lerp(-140,by+bowlOff,d);
-    placeStar(s,bx,y,blueAt(y+50),p>13.00?1:0);
+    placeStar(s,bx,y,blueAt(y+50),pg>13.00?1:0);
     if(dp>=IMPACT&&!s.rung){s.rung=true;if(rang++<3)ting(4+i);}
     else if(dp<IMPACT-.02)s.rung=false;
   }
@@ -478,6 +516,9 @@ addEventListener('scroll',function(){
 addEventListener('resize',function(){layout();measure();});
 
 layout();measure();label();
+/* the falls run on real time, so the frame is redrawn while one is in the
+   air even if the reader has stopped scrolling */
+(function pump(){tick();requestAnimationFrame(pump);})();
 /* let the first frame settle before any note can fire */
 requestAnimationFrame(function(){requestAnimationFrame(function(){silent=false;});});
 </script>

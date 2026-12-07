@@ -106,6 +106,15 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
                  letter-spacing:-1px;white-space:nowrap}
 #part2 .panel p{margin:0;font-weight:600;font-size:32px;line-height:40px;
                 letter-spacing:-1.6px;white-space:pre-wrap}
+#part2 .panel p span{display:block;opacity:0}
+/* The closing line is drawn twice: blue underneath, and white on top clipped
+   to whatever the blue flood has already covered.  That way the words are
+   never the colour of the ground they are standing on. */
+/* The blue has to swallow the plot too, not only the ground behind it, so
+   a second blue climbs the stage on the same clip as the white words. */
+#part2 .flood{z-index:4;background:var(--blue);clip-path:inset(100% 0 0 0)}
+#part2 .copyw{z-index:5;clip-path:inset(100% 0 0 0)}
+#part2 .copyw .panel{color:#fff}
 </style>
 
 <section class="track" id="part2">
@@ -133,6 +142,8 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
       </div>
       <div class="lay plot"></div>
       <div class="lay copy"></div>
+      <div class="lay flood"></div>
+      <div class="lay copyw"></div>
     </div>
   </div>
 </section>
@@ -172,7 +183,12 @@ const q=s=>sec.querySelector(s);
    554.5px is 0% job growth, and one percent is 46.25px across and
    43.75px up.  Every dot, star, guide and gridline below is derived. */
 const PX0=88, SX=46.25, PY0=554.5, SY=43.75;
-const STARY=818;                       /* the row the AI stars stand on */
+/* Where the star row is BUILT.  It does not stay here: the row and the tick
+   labels are carried by the AI axis itself (see frame), because the axis
+   moves into the plot and anything nailed to a fixed y is left behind --
+   which is how the stars and their own labels ended up stranded 264px under
+   the line they belong to. */
+const STARY=818;
 const AX=p=>PX0+SX*p, AY=p=>PY0-SY*p;
 
 /* name, AI-usage growth %, job growth %, where its name tag sits */
@@ -254,24 +270,31 @@ const glyphs=[].slice.call(sec.querySelectorAll('.glyph'));
 
 /* ---- the three assumptions ------------------------------------------- */
 const COPY=[
- [904,329,'Assumption 1','Information jobs dropped as AI use surged.  Is AI cutting knowledge-work jobs?',
+ [904,329,'Assumption 1','Information jobs dropped as AI use surged.\nIs AI cutting knowledge-work jobs?',
   [],['Information']],
  [904,329,'Assumption 1','Not necessarily. \nEducation, finance, and professional services also saw big jumps in AI use, and their jobs still grew.',
   ['Information'],['Education','Finance & insurance','Real estate']],
  [904,329,'Assumption 2','Is physical labor generally decreasing in employment?',
   [],['Manufacturing']],
- [904,329,'Assumption 2','Not quite. Look at construction, for instance. Employment in that industry is actually rising.',
+ [904,329,'Assumption 2','Not quite. Look at construction, for instance.\nEmployment in that industry is actually rising.',
   ['Manufacturing'],['Construction']],
  [904,329,'Assumption 3','Are repetitive workflows being replaced by AI automation?',
   [],['Retail','Wholesale','Manufacturing','Admin & waste services']],
  [904,329,'Assumption 3','Construction employment grew by 3.78%.',
   ['Retail','Wholesale','Manufacturing','Admin & waste services'],['Construction']],
- [470,386,'So what?','High-skill, hands-on, or repetitive, no type of work follows a simple ‘more AI, fewer jobs’ rule.',
+ [470,386,'What does this mean?','Whether the work is high-skill, hands-on, or repetitive,\nmore AI does not reliably mean fewer jobs.',
   [],[]]
 ];
-q('.copy').innerHTML=COPY.map(c=>
-  '<div class="panel" style="left:'+c[0]+'px;top:'+c[1]+'px"><em>'+c[2]+'</em><p>'+c[3]+'</p></div>').join('');
-const panels=[].slice.call(sec.querySelectorAll('.panel'));
+/* Each sentence is its own span, so a panel can hand the reader one line,
+   let them look at the plot, and then give them the next. */
+const panelHTML=c=>'<div class="panel" style="left:'+c[0]+'px;top:'+c[1]+'px"><em>'+c[2]+
+  '</em><p>'+c[3].split('\n').map(t=>'<span>'+t.trim()+'</span>').join('')+'</p></div>';
+q('.copy').innerHTML=COPY.map(panelHTML).join('');
+q('.copyw').innerHTML=panelHTML(COPY[COPY.length-1]);
+const panels=[].slice.call(sec.querySelectorAll('.copy .panel'));
+const panelW=q('.copyw .panel'), copyw=q('.copyw'), flood=q('.flood');
+const lines=panels.map(d=>[].slice.call(d.querySelectorAll('p span')));
+const linesW=[].slice.call(panelW.querySelectorAll('p span'));
 /* which industries each step keeps alight, as 1 / 0.2 per row */
 const LIT=COPY.map(function(c,k){
   /* the closing card lets the whole plot sink behind it */
@@ -322,6 +345,8 @@ const bico2=q('.bico2');
 const xax=q('.xax'), yax=q('.yax');
 const xtip=q('.xax i'), ytip=q('.yax i');
 const aiside=q('.aiside'), jobside=q('.jobside'), row=q('.row'), glyphL=q('.glyphs');
+const xtickL=q('.xticks'), pin=sec.querySelector('.pin');
+panelW.style.transformOrigin=panels[panels.length-1].style.transformOrigin='250px 99px';
 
 /* ---- scenes -----------------------------------------------------------
    Scroll only says which scene you have reached; each scene then plays
@@ -330,8 +355,12 @@ const aiside=q('.aiside'), jobside=q('.jobside'), row=q('.row'), glyphL=q('.glyp
    timeline reads as seconds of story.                                   */
 const B=[0, 0.8, 1.6, 3.0, 4.8, 6.2, 8.8, 11.2, 15.0,
          17.0, 18.4, 19.8, 21.2, 22.6, 24.0, 25.4, 27.2];
+/* The seven panel scenes used to get a flat 1.4s each, which is why they
+   read as flying past.  B is untouched -- only the seconds change -- so the
+   ones carrying two sentences get time for both, and the closing scene gets
+   room for the zoom and the blue. */
 const D=[0, 1.6, 1.4, 1.8, 1.4, 2.6, 2.4, 3.8, 2.0,
-         1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.8];
+         3.2, 3.2, 2.4, 3.2, 2.4, 2.4, 3.0];
 const NST=D.length;
 const T=[17.0,18.4,19.8,21.2,22.6,24.0,25.4];   /* when each panel opens */
 /* the three opening scenes answer the wheel directly: the two icons rise and
@@ -415,6 +444,11 @@ function frame(p){
   const xy=lerp(lerp(854,545,a1),554.5,a2);
   const xw=lerp(992.5,841,a2);
   xax.style.top=px(xy); xax.style.width=px(xw*dx);
+  /* The stars and the x labels belong to this line, so they travel with it
+     rather than sitting at the y they happened to be built at. */
+  const AXY=xy, rowDy=px(AXY-STARY);
+  row.style.transform='translateY('+rowDy+')';
+  xtickL.style.transform='translateY('+rowDy+')';
   const yx=lerp(39,88,a2), yt=lerp(-2,144,a2), yh=lerp(972,674,a2);
   yax.style.left=px(yx);
   yax.style.top=px(yt+yh*(1-dy));          /* the foot stays, the head climbs */
@@ -457,8 +491,9 @@ function frame(p){
     const s0=GA+GSTEP*RANK[i];                  /* this row's own window */
     const g=ease(seg(p,s0,s0+GHOLD));
     const fade=1-seg(p,15.0,16.0);
-    lv[i].style.top=px(STARY-(STARY-cy)*g);
-    lv[i].style.height=px((STARY-cy)*g);
+    const run=(cy-AXY)*g;                     /* up or down, from the line */
+    lv[i].style.top=px(Math.min(AXY,AXY+run));
+    lv[i].style.height=px(Math.abs(run));
     lv[i].style.opacity=fade.toFixed(3);
     lh[i].style.width=px((cx-PX0)*g);
     lh[i].style.opacity=fade.toFixed(3);
@@ -489,14 +524,44 @@ function frame(p){
     pills[i].style.transform=PBASE[i]+' scale('+(backOut(tt)*g).toFixed(3)+')';
   }
   /* --- the copy ---------------------------------------------------------- */
+  const LAST=panels.length-1;
   for(let j=0;j<panels.length;j++){
     /* a panel holds all the way to the end of its own scene and only lets
        go once the next one has begun, so the reader never rests on a gap */
     const in0=T[j]+.35, in1=T[j]+.95;
     const out0=j<T.length-1?T[j+1]:1e9, out1=j<T.length-1?T[j+1]+.4:1e9;
     panels[j].style.opacity=band(p,in0,in1,out0,out1).toFixed(3);
-    panels[j].style.transform='translateY('+px((1-ease(seg(p,in0,in1)))*18)+')';
+    if(j!==LAST)panels[j].style.transform='translateY('+px((1-ease(seg(p,in0,in1)))*18)+')';
+    /* the sentences inside a panel arrive one at a time: a line to read, a
+       moment to spend on the plot, then the line that answers it */
+    const L=lines[j];
+    for(let k=0;k<L.length;k++){
+      const a=in0+k*.45;
+      L[k].style.opacity=seg(p,a,a+.25).toFixed(3);
+    }
   }
+
+  /* --- the closing line takes the screen --------------------------------
+     It scales up about the middle of the stage while the blue rises from
+     the bottom of the window.  The words are drawn twice -- blue underneath,
+     white on top clipped to whatever the blue has already reached -- so they
+     are never the colour of the ground behind them.  Part 3 opens on this
+     same blue, so the two parts meet without a cut.                      */
+  const zoom=1+1.25*ease(seg(p,26.35,27.15));
+  const ftf='translateY('+px((1-ease(seg(p,T[LAST]+.35,T[LAST]+.95)))*18)+
+            ') scale('+zoom.toFixed(4)+')';
+  panels[LAST].style.transform=panelW.style.transform=ftf;
+  panelW.style.opacity=panels[LAST].style.opacity;
+  for(let k=0;k<linesW.length;k++)linesW[k].style.opacity=lines[LAST][k].style.opacity;
+
+  const wipe=ease(seg(p,26.55,27.20));
+  const SC=Math.min(innerWidth/W,innerHeight/H);
+  const yv=innerHeight*(1-wipe);                /* the blue's top, in window px */
+  pin.style.background=wipe>0
+    ? 'linear-gradient(#fff 0 '+yv.toFixed(1)+'px, var(--blue) '+yv.toFixed(1)+'px)'
+    : '#fff';
+  const cut=wipe>0?clamp((yv-(innerHeight-H*SC)/2)/SC,0,H).toFixed(1)+'px':'100%';
+  copyw.style.clipPath=flood.style.clipPath='inset('+cut+' 0 0 0)';
 }
 
 return {el:sec,stages:NST,locate:locate,tick:tick,frame:frame,
