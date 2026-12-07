@@ -307,16 +307,17 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 
 /* The way back to the top, offered only once the piece has finished
    saying its piece.  It comes up from below like every other line here,
-   and sits on the blue the conclusion ends on. */
+   and sits on the white sheet the citation ends on, so it is a solid
+   blue pill rather than the white one the blue would have called for. */
 #restart{position:fixed;left:50%%;bottom:40px;z-index:10;appearance:none;
          cursor:pointer;opacity:0;pointer-events:none;
          transform:translateX(-50%%) translateY(16px);
          font:600 16px/1 Inter,sans-serif;letter-spacing:-.2px;
-         color:var(--blue);background:#fff;border:0;border-radius:999px;
+         color:#fff;background:var(--blue);border:0;border-radius:999px;
          padding:15px 28px;
          transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1)}
 #restart.on{opacity:1;pointer-events:auto;transform:translateX(-50%%) translateY(0)}
-#restart:hover{background:#e7eeff}
+#restart:hover{background:#003fc4}
 
 %(css)s
 </style>

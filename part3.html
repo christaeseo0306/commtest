@@ -163,11 +163,34 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 #part3 .jd.up u{border-bottom:8px solid currentColor}
 #part3 .jd.dn u{border-top:8px solid currentColor}
 
-/* --- the closing field ------------------------------------------------ */
-#part3 .fin{left:0;top:0;width:1440px;height:970px;opacity:0}
-#part3 .fin .flab{position:absolute;width:400px;text-align:center;font-weight:500;
-                  font-size:40px;line-height:52px;color:#fff;transform:translateX(-50%)}
-#part3 .fin img{position:absolute;image-rendering:pixelated;transform-origin:50% 50%}
+/* --- the conclusion ----------------------------------------------------
+   Five frames standing on one ground, and then the citation.  Figma draws
+   them 1440x880 against a 1440x970 stage, so every y goes through CY and
+   the buildings' heights with it; x and every type size are left alone.
+   The sky and the city are separate layers because the close pans them at
+   different rates -- the towers travel further than the stars do.     */
+#part3 .cfin{left:0;top:0;width:1440px;height:970px;opacity:0}
+#part3 .csky,#part3 .ccity{position:absolute;left:0;top:0;width:1440px;height:970px}
+#part3 .csky img{position:absolute;image-rendering:pixelated;transform-origin:50% 50%}
+#part3 .ctxt{position:absolute;font-weight:600;font-size:64px;line-height:80px;
+             color:#fff;opacity:0}
+#part3 .ctxt p{margin:0}
+#part3 .ctxt em{font-style:italic;font-weight:600}
+#part3 .ctxt.c2 p+p{margin-top:32px}
+#part3 .ctxt.c5{text-align:center}
+/* the citation: the one white page in the part, and it arrives the way the
+   blue arrived at the end of part 2 -- a sheet climbing the window, with
+   the ground beside the stage painted on the same line */
+#part3 .cite{left:0;top:0;width:1440px;height:970px;background:#fff;
+             clip-path:inset(100% 0 0 0)}
+#part3 .cbody{position:absolute;inset:0;opacity:0}
+#part3 .cite h2{position:absolute;left:103px;top:150px;margin:0;
+                font-weight:600;font-size:64px;line-height:80px;color:var(--blue)}
+#part3 .cite ul{position:absolute;left:103px;top:300px;width:1219px;margin:0;
+                padding-left:24px;font-weight:600;font-size:20px;line-height:80px;
+                color:var(--blue)}
+#part3 .cite li{margin:0}
+#part3 .cite em{font-style:italic;font-weight:600}
 </style>
 
 <section class="track" id="part3">
@@ -192,8 +215,33 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
       </div>
       <div class="jplot"></div>
       <div class="qfly"></div>
-      <div class="fin"></div>
+      <div class="cfin">
+        <div class="csky"></div>
+        <div class="ccity"></div>
+        <div class="ctxt c1" style="left:119px;top:397px;width:1120px">
+          <p>Back to our initial question:</p>
+          <p><em>Should we actually be concerned?</em></p></div>
+        <div class="ctxt c2" style="left:124px;top:379px;width:1217px">
+          <p>Bad news and yet good news</p>
+          <p>No one has the answer to the question.</p></div>
+        <div class="ctxt c3" style="left:124px;top:397px;width:1217px">
+          <p>One thing we can tell is that there is a<br>trend of AI usage increasing</p></div>
+        <div class="ctxt c4" style="left:124px;top:265px;width:1217px">
+          <p>Until the evidence is clearer, treat AI&rsquo;s<br>impact on jobs as an open question,<br>not a conclusion.</p></div>
+        <div class="ctxt c5" style="left:124px;top:397px;width:1217px">
+          <p>STAY AWARE,<br>NOT ALARMED</p></div>
+      </div>
       <div class="card"></div>
+      <div class="cite"><div class="cbody">
+        <h2>Citation</h2>
+        <ul>
+          <li>Business AI use. U.S. Census Bureau. <em>Business Trends and Outlook Survey (BTOS).</em> Estimates of business AI use by state and industry, 2023&ndash;2025.</li>
+          <li>Employment change. U.S. Bureau of Labor Statistics. <em>Quarterly Census of Employment and Wages (QCEW).</em> We calculated the percentage change in employment using 2023 and 2025 data.</li>
+          <li>Fried, I. (2025, August 26). AI is already taking jobs away from entry-level workers. <em>Axios</em>.</li>
+          <li>Lichtenberg, N. (2026, September 30). Ford&rsquo;s Jim Farley: many jobs &lsquo;are definitely going to be changed and eliminated&rsquo; but blue-collar trades will use AI as a &lsquo;companion&rsquo;. <em>Fortune</em>.</li>
+          <li>Reuters. (2026). Factbox-Companies cutting jobs as investments shift toward AI. <em>Investing.com</em>.</li>
+        </ul>
+      </div></div>
     </div>
   </div>
 </section>
@@ -406,15 +454,37 @@ const JOBS=[
 ];
 const nRows=h=>Math.max(0,Math.floor((h-38)/16)+1);
 
-/* ---- the closing field ------------------------------------------------
-   Figma's finale is 1359 tall: the card sits at the top and the star
-   field below it, so only the field's own spread is compressed (0.625),
-   never a star or a letter.                                          */
-const FY=y=>490+(y-561)*.625;
-const FSTARS=[[130,949],[331,965],[660,843],[660,675],[361,591],[130,701],
-              [190,796],[530,574],[768,574],[874,777],[690,1131],[220,561],
-              [51,561],[51,1161],[220,1095],[500,965],[630,1009],[391,1047],
-              [874,987],[1025,591],[1282,591],[1282,1009],[1187,877],[1350,756]];
+/* ---- the conclusion ---------------------------------------------------
+   Figma draws the five closing frames 1440x880 against a 970 stage, so
+   every y goes through CY and every x is left alone.                  */
+const CY=y=>y*(970/880);
+/* the sky: fifteen white stars standing from the first frame, and three
+   more waiting above the top edge for the close to pan down to them */
+const CSTARS=[[183,388],[426,713],[419,178],[60,637],[53,102],[700,657],[693,122],
+              [986,637],[979,102],[782,388],[537,477],[1199,428],[1192,-107],
+              [1353,806],[1346,271],[483,-71],[1076,-111],[782,-179]];
+/* the eight that arrive yellow.  The first is the one that grows.      */
+const CYEL=[[295,63],[692,517],[335,517],[183,713],[732,806],[1179,134],
+            [1161,557],[966,417]];
+const CSTAR=40, CBIG=135;
+/* the skyline, standing on one line 1015 down Figma's frame -- below the
+   stage, so the towers run off the bottom as they do in the design.
+   x, the tower's own height in 48px-tower units, the scale it is drawn
+   at, and whether its industry gained jobs or lost them.  The height of
+   a tower is the same number in both pairs because the design draws one
+   building at two sizes; only the scale differs.                      */
+/* CROWS: how many rows of windows the change lights, as the design draws
+   it -- one.  CGROW: how many rows the roof actually travels, two, so the
+   movement is something you can see and not a shiver.                 */
+const CGROUND=CY(1015), CROWS=1, CGROW=2, CSTEP=16;
+const CITY=[
+ [ 299, 282, 1.5583, 1],[ 706.1, 282, 1.5583, 1],[1041.8, 282, 1.5583, 1],
+ [ 179.4, 282, 1.8604, 1],[ 813.8, 282, 1.8604, 1],[1294.8, 282, 1.8604, 1],
+ [ 421, 204, 1.5583, 0],[ 609.8, 204, 1.5583, 0],[1153.8, 204, 1.5583, 0],
+ [  80, 204, 1.2917, 0],[ 913.2, 204, 1.2917, 0],[1394.2, 204, 1.2917, 0]
+];
+/* the close is a parallax: the towers travel further than the sky does */
+const CPANS=CY(159), CPANC=CY(236);
 
 /* ---- the cards --------------------------------------------------------
    text, line count, anchor (c = centred on the stage, t = under the top
@@ -430,10 +500,7 @@ const CARDS=[
  ['But ironically, it’s highly likely<br>flawed.',2,'c', 8.35,8.90, 9.65,10.05],
  ['The QCEW employment dataset<br>uses administrative records and<br>counts covered jobs rather than<br>unique workers.',4,[100,94], 19.78,20.10, 21.9,22.3],
  ['A person with 3 covered jobs may<br>be counted as 3 jobs.',2,[119,150], 22.2,22.7, 23.65,24.00],
- ['So it counts jobs, not people —<br>which is why this dataset is<br>flawed too.',3,[119,94], 24.0,24.55, 26.05,26.40],
- ['Let’s get back to<br>our initial question now',2,[119,174], 26.3,26.8, 27.65,28.00],
- ['AI use is rising while job growth<br>slows, but these trends alone don’t<br>show that one is causing the other.',3,[119,151], 27.9,28.5, 29.45,29.80],
- ['These trends raise a question.<br>They don’t yet give us an answer.',2,[119,143], 29.7,30.3, 99,99]
+ ['So it counts jobs, not people —<br>which is why this dataset is<br>flawed too.',3,[119,94], 24.0,24.55, 26.05,26.40]
 ];
 
 /* ---- build the DOM ---------------------------------------------------- */
@@ -441,7 +508,10 @@ const deco=q('.deco'), tbl=q('.tbl'), slayer=q('.slayer'), ringEl=q('.ring'),
       rtext=q('.rtext'), btos=q('.btos'), clusEl=q('.clus'), bstat=q('.bstat'),
       qcew=q('.qcew'),
       wlab=q('.wlab'), worker=q('.worker'), arrows=q('.arrows'), qfly=q('.qfly'),
-      jplot=q('.jplot'), fin=q('.fin'), cardBox=q('.card');
+      jplot=q('.jplot'), cardBox=q('.card'),
+      cfin=q('.cfin'), csky=q('.csky'), ccity=q('.ccity'),
+      cite=q('.cite'), cbody=q('.cbody'), pin=sec.querySelector('.pin');
+const ctxt=[].map.call(sec.querySelectorAll('.ctxt'),x=>x);
 
 /* the table: rows and their label column, then every star in one layer */
 const tstars=[];
@@ -616,37 +686,57 @@ JOBS.forEach(function(j,i){
   jplot.appendChild(nm);
 });
 
-/* the closing field */
-const fLabA=document.createElement('div'), fLabJ=document.createElement('div');
-fLabA.className=fLabJ.className='flab';
-fLabA.textContent='AI Usage Growth'; fLabJ.textContent='Job growth';
-fLabA.style.cssText='left:479.5px;top:'+px(FY(735));
-fLabJ.style.cssText='left:1103px;top:'+px(FY(735));
-fin.appendChild(fLabA); fin.appendChild(fLabJ);
-const bigStar=document.createElement('img');
-bigStar.src='assets/star-sm-yellow.png'; bigStar.alt='';
-bigStar.style.cssText='left:429px;top:'+px(FY(826))+';width:101px;height:101px';
-fin.appendChild(bigStar);
-const fstars=FSTARS.map(function(s){
+/* ---- the conclusion's sky and skyline --------------------------------- */
+function cstar(a,src,w){
   const im=document.createElement('img');
-  im.src='assets/star-sm-yellow.png'; im.alt='';
-  im.style.cssText='left:'+px(s[0])+';top:'+px(FY(s[1]))+';width:60px;height:60px';
-  fin.appendChild(im);
+  im.src=src; im.alt='';
+  im.style.cssText='left:'+px(a[0])+';top:'+px(CY(a[1]))+';width:'+w+'px;height:'+w+'px';
+  csky.appendChild(im);
   return im;
-});
-/* the one building the question was ever about */
-const fbld=document.createElement('div');
-fbld.className='bld';
-fbld.style.left='1085px';
-(function(){
-  const top=FY(831), cr=CROWN.B;
-  fbld.innerHTML='<div class="shaft" style="bottom:0;height:'+px(H-top)+'">'+
-    '<div class="wins" style="top:18px;height:'+(Math.max(0,nRows(H-top)-1)*16+8)+'px"></div>'+
+}
+const cstars=CSTARS.map(a=>cstar(a,'assets/star-sm-white.png',CSTAR));
+const cyel=CYEL.map(a=>cstar(a,'assets/star-sm-yellow.png',CSTAR));
+
+/* Twelve towers, built the same way as the ones in the job chart so that
+   the ending really is that chart again: a shaft on a fixed ground line,
+   a grid of windows whose BOTTOM row never moves, and a crown.  Growing
+   the shaft therefore adds rows at the top, which is what the lit band
+   marks -- yellow for the jobs an industry gained, red for the jobs
+   another lost.  Each tower is drawn at 48px wide and scaled: sideways by
+   the size the design asks for, and a tenth more again downwards, since
+   Figma's 880 frame has to reach the bottom of a 970 stage. */
+const cbld=CITY.map(function(c){
+  const up=!!c[3], cr=up?CROWN.A:CROWN.B, loc=c[1]-cr.h, kx=c[2], ky=kx*(970/880);
+  const d=document.createElement('div');
+  d.className='bld';
+  d.style.left=px(c[0]);
+  d.style.transformOrigin='0 '+px(CGROUND);
+  d.style.transform='scale('+kx.toFixed(4)+','+ky.toFixed(4)+')';
+  if(!up)d.style.setProperty('--hw','#f0383b');
+  d.innerHTML='<div class="shaft" style="bottom:'+px(H-CGROUND)+'">'+
+    '<div class="wins"></div><div class="hot"></div>'+
     '<div class="shade"></div><div class="door"></div>'+
-    cr.c.map(c=>'<div class="cr" style="left:'+c[0]+'px;top:'+c[1]+'px;width:'+c[2]+'px;height:'+c[3]+'px"></div>').join('')+
+    cr.c.map(a=>'<div class="cr" style="left:'+a[0]+'px;top:'+a[1]+'px;width:'+a[2]+'px;height:'+a[3]+'px"></div>').join('')+
+    (cr.a?'<div class="ant" style="left:'+cr.a[0]+'px;top:'+cr.a[1]+'px;width:'+cr.a[2]+'px;height:'+cr.a[3]+'px"></div>':'')+
+    (cr.l?'<div class="antl" style="left:'+cr.l[0]+'px;top:'+cr.l[1]+'px;width:'+cr.l[2]+'px;height:'+cr.l[3]+'px"></div>':'')+
     '</div>';
-})();
-fin.appendChild(fbld);
+  /* it arrives at the height it had before the change, and ends at the
+     height the design draws -- taller if it gained, shorter if it lost */
+  return {el:d, shaft:d.querySelector('.shaft'), wins:d.querySelector('.wins'),
+          hot:d.querySelector('.hot'), up:up,
+          h0:loc+(up?-CGROW*CSTEP:CGROW*CSTEP), h1:loc};
+});
+cbld.forEach(b=>ccity.appendChild(b.el));
+function cshape(b,u){
+  const h=lerp(b.h0,b.h1,u), n=nRows(h), wtop=h-30-16*(n-1);
+  b.shaft.style.height=px(h);
+  b.wins.style.top=px(wtop);
+  b.wins.style.height=(n>0?(n-1)*16+8:0)+'px';
+  b.hot.style.top=px(wtop);
+  b.hot.style.height=((CROWS-1)*16+8)+'px';
+  b.hot.style.opacity=clamp(u*2,0,1).toFixed(3);
+}
+cbld.forEach(b=>cshape(b,0));
 
 /* the cards */
 const cards=CARDS.map(function(c){
@@ -681,8 +771,11 @@ btos.style.left=px(POSEB.cx); btos.style.top=px(POSEB.cy);
    three scenes rather than two: 10 builds it, 11 changes only the words
    above it and moves nothing at all, 12 draws the conclusion and lets the
    three jobs fly into the chart. */
-const B=[0, 0,   1.6, 3.2, 5.0, 6.6, 8.0, 9.4, 10.8, 15.4, 18.2, 19.6, 21.8, 23.6, 26.0, 27.6, 29.4, 31.2];
-const D=[   0,   1.8, 1.8, 3.2, 1.8, 1.4, 1.6, 1.6,  5.0,  3.0,  2.6,  2.4,  2.2,  2.8,  1.8,  2.0,  2.0];
+/* 14-19 are the conclusion: the question again, the two-sided answer, the
+   one trend we can stand behind, the skyline that said it, the close, and
+   the citation.  One scroll each, and each long enough to be read. */
+const B=[0, 0,   1.6, 3.2, 5.0, 6.6, 8.0, 9.4, 10.8, 15.4, 18.2, 19.6, 21.8, 23.6, 26.0, 28.2, 30.4, 33.0, 35.4, 37.6, 39.8];
+const D=[   0,   1.8, 1.8, 3.2, 1.8, 1.4, 1.6, 1.6,  5.0,  3.0,  2.6,  2.4,  2.2,  2.8,  2.4,  2.2,  2.6,  3.2,  2.8,  2.4];
 const NST=D.length;
 /* the ring and the board it belongs to are one camera move, so the pull
    back runs on without waiting to be asked for */
@@ -696,7 +789,7 @@ const NST=D.length;
    highly likely flawed", running straight on into the stars leaving it. */
 /* 9 carries on into 10 by itself: the board finishes building and the line
    it was all for arrives without the reader having to ask for it. */
-const CHAIN=[0,0,0,1,0,0,0,1,1,1,0,0,0,0,0,0,0];
+const CHAIN=[0,0,0,1,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0];
 let stage=-1, t0=0, lastP=-1;
 
 function locate(f01){
@@ -762,8 +855,7 @@ function frame(p){
   }
 
   deco.style.opacity=(.5*Math.max(band(p,0.20,0.80, 3.30,3.90),
-                                  Math.max(band(p,19.8,20.4, 24.3,24.8),
-                                           band(p,26.2,26.8, 99,99)))).toFixed(3);
+                                  band(p,19.8,20.4, 24.3,24.8))).toFixed(3);
 
   /* === the 2025 table, already built =================================== */
   const dim=1-.65*band(p,5.10,5.70, 9.60,10.10);
@@ -878,22 +970,59 @@ function frame(p){
   /* it has to be on screen before the three jobs reach it */
   jplot.style.opacity=band(p,24.10,24.65, 26.05,26.50).toFixed(3);
 
-  /* === back to the question we started with ============================ */
-  fin.style.opacity=seg(p,26.65,27.15).toFixed(3);
-  const bs=seg(p,26.8,27.35);
-  bigStar.style.opacity=clamp(bs*3,0,1).toFixed(3);
-  bigStar.style.transform='scale('+backOut(bs).toFixed(3)+')';
-  fLabA.style.opacity=(seg(p,26.65,27.15)*(1-seg(p,29.8,30.4))).toFixed(3);
-  for(let i=0;i<fstars.length;i++){
-    const c=stag(p,28.1,29.25,i,fstars.length,.35);
-    fstars[i].style.opacity=clamp(c*3,0,1).toFixed(3);
-    fstars[i].style.transform='scale('+backOut(c).toFixed(3)+')';
+  /* === the conclusion ================================================== */
+  /* the night the rest of the part was always standing in: the field of
+     white stars comes out first, and the five statements stand in it */
+  cfin.style.opacity=seg(p,26.10,26.70).toFixed(3);
+  for(let i=0;i<cstars.length;i++){
+    const c=stag(p,26.15,27.15,i,cstars.length,.40);
+    cstars[i].style.opacity=clamp(c*3,0,1).toFixed(3);
+    cstars[i].style.transform='scale('+backOut(c).toFixed(3)+')';
   }
-  /* the one building the question was ever about sinks out of the frame,
-     and the stars are what is left */
-  const sink=ease(seg(p,29.85,30.85))*420;
-  fLabJ.style.transform='translateX(-50%) translateY('+px(sink)+')';
-  fbld.style.transform='translateY('+px(sink)+')';
+  /* eight more arrive yellow with the one trend we can stand behind:
+     AI use is going up, and the sky says so before the sentence does */
+  for(let i=0;i<cyel.length;i++){
+    const c=stag(p,30.75,32.35,i,cyel.length,.45);
+    cyel[i].style.opacity=clamp(c*3,0,1).toFixed(3);
+    const gr=i===0?ease(seg(p,33.35,34.25)):0;   /* the first of them is the
+                   one that grows, and it grows onto the spot the design
+                   gives it: a little left and a little down from here */
+    cyel[i].style.transform='translate('+px(-24.5*gr)+','+px(30.3*gr)+') scale('+
+      (backOut(c)*lerp(1,CBIG/CSTAR,gr)).toFixed(3)+')';
+  }
+  /* the skyline rises under that star, and once it is standing the twelve
+     towers change height: the lit band is the jobs gained or lost */
+  const crise=(1-ease(seg(p,33.30,34.30)))*520;
+  for(let i=0;i<cbld.length;i++)cshape(cbld[i],ease(stag(p,34.40,35.30,i,cbld.length,.5)));
+  /* then the camera lifts: the towers fall away faster than the sky does,
+     and three stars that were above the frame come down into it.  The
+     words of the close only arrive once that has settled. */
+  const cpan=ease(seg(p,35.60,36.45));
+  csky.style.transform='translateY('+px(cpan*CPANS)+')';
+  ccity.style.transform='translateY('+px(crise+cpan*CPANC)+')';
+  const CIN =[26.55,28.55,30.75,33.35,36.55];
+  const COUT=[28.20,30.40,33.00,35.40,37.60];
+  for(let i=0;i<ctxt.length;i++){
+    const up=seg(p,CIN[i],CIN[i]+0.60), op=up*(1-seg(p,COUT[i],COUT[i]+0.35));
+    ctxt[i].style.opacity=op.toFixed(3);
+    ctxt[i].style.transform=rise(up);
+  }
+
+  /* === the citation ====================================================
+     One more scroll and the night is papered over: a white sheet climbs
+     the window, painted on the pin as well so the band either side of
+     the stage comes with it, exactly as the blue did at the end of part 2. */
+  const wipe=ease(seg(p,37.95,38.75));
+  const SC=Math.min(innerWidth/W,innerHeight/H);
+  const yv=innerHeight*(1-wipe);
+  pin.style.background=wipe>0
+    ? 'linear-gradient(var(--blue) 0 '+yv.toFixed(1)+'px, #fff '+yv.toFixed(1)+'px)'
+    : '';
+  cite.style.clipPath=wipe>0
+    ? 'inset('+clamp((yv-(innerHeight-H*SC)/2)/SC,0,H).toFixed(1)+'px 0 0 0)'
+    : 'inset(100% 0 0 0)';
+  cbody.style.opacity=seg(p,38.75,39.35).toFixed(3);
+  cbody.style.transform=rise(seg(p,38.75,39.35));
 }
 
 return {el:sec,stages:NST,locate:locate,tick:tick,frame:frame,
