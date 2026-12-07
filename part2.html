@@ -531,13 +531,17 @@ function frame(p){
     const in0=T[j]+.35, in1=T[j]+.95;
     const out0=j<T.length-1?T[j+1]:1e9, out1=j<T.length-1?T[j+1]+.4:1e9;
     panels[j].style.opacity=band(p,in0,in1,out0,out1).toFixed(3);
-    if(j!==LAST)panels[j].style.transform='translateY('+px((1-ease(seg(p,in0,in1)))*18)+')';
+    if(j!==LAST)panels[j].style.transform='translateY('+px((1-easeOut(seg(p,in0,in1)))*22)+')';
     /* the sentences inside a panel arrive one at a time: a line to read, a
-       moment to spend on the plot, then the line that answers it */
+       moment to spend on the plot, then the line that answers it.  The
+       first rides the panel's own rise; the later ones, which arrive on a
+       panel already standing still, carry a short rise of their own so
+       they come up rather than simply being there. */
     const L=lines[j];
     for(let k=0;k<L.length;k++){
-      const a=in0+k*.45;
-      L[k].style.opacity=seg(p,a,a+.25).toFixed(3);
+      const a=in0+k*.45, u=seg(p,a,a+.25);
+      L[k].style.opacity=u.toFixed(3);
+      L[k].style.transform=(k&&u<1)?'translateY('+px((1-easeOut(u))*14)+')':'none';
     }
   }
 
@@ -548,11 +552,14 @@ function frame(p){
      are never the colour of the ground behind them.  Part 3 opens on this
      same blue, so the two parts meet without a cut.                      */
   const zoom=1+1.25*ease(seg(p,26.35,27.15));
-  const ftf='translateY('+px((1-ease(seg(p,T[LAST]+.35,T[LAST]+.95)))*18)+
+  const ftf='translateY('+px((1-easeOut(seg(p,T[LAST]+.35,T[LAST]+.95)))*22)+
             ') scale('+zoom.toFixed(4)+')';
   panels[LAST].style.transform=panelW.style.transform=ftf;
   panelW.style.opacity=panels[LAST].style.opacity;
-  for(let k=0;k<linesW.length;k++)linesW[k].style.opacity=lines[LAST][k].style.opacity;
+  for(let k=0;k<linesW.length;k++){
+    linesW[k].style.opacity=lines[LAST][k].style.opacity;
+    linesW[k].style.transform=lines[LAST][k].style.transform;
+  }
 
   const wipe=ease(seg(p,26.55,27.20));
   const SC=Math.min(innerWidth/W,innerHeight/H);

@@ -710,15 +710,25 @@ const TARGET=LIT.map(function(i){
   return {x:PZ.tx+(r[0]+r[2]/2)*PZ.s, y:PZ.ty+(r[1]+r[2]/2)*PZ.s, s:r[2]*PZ.s};
 });
 
+/* the climb every piece of type in this part makes under its fade */
+const RISE=22;
+function rise(u){
+  return u<1?'translateY('+((1-easeOut(u))*RISE).toFixed(1)+'px)':'none';
+}
+
 let litYellow=false, rung=0;
 function frame(p){
   const jump=Math.abs(p-(frame.last||0))>.3; frame.last=p;
 
   /* === the cards ======================================================= */
+  /* each one comes UP as it comes in: appearing in place reads as a
+     dissolve, the words suddenly simply there.  RISE is the short climb
+     every piece of type in this part makes under its fade. */
   for(let i=0;i<cards.length;i++){
-    const c=CARDS[i], op=band(p,c[3],c[4],c[5],c[6]);
+    const c=CARDS[i], up=seg(p,c[3],c[4]), op=up*(1-seg(p,c[5],c[6]));
     cards[i].style.opacity=op.toFixed(3);
     cards[i].style.visibility=op>0?'visible':'hidden';
+    cards[i].style.transform=rise(up);
   }
   /* the census card names its source, then the phrase that matters lights */
   for(let i=0;i<censusMarks.length;i++){
@@ -768,19 +778,27 @@ function frame(p){
   }
   /* the line the whole ring is there to make: it arrives as the last
      stars land and holds until the camera starts to leave           */
-  rtext.style.opacity=band(p,13.55,14.05, 15.40,15.85).toFixed(3);
+  const rup=seg(p,13.55,14.05);
+  rtext.style.opacity=(rup*(1-seg(p,15.40,15.85))).toFixed(3);
+  rtext.style.transform=rise(rup);
   if(bloom>=1&&!rung){rung=1;if(!jump)ting(3,.07);} else if(bloom<.9)rung=0;
 
   /* === and the trades it never asked ==================================== */
-  btos.style.opacity=band(p,16.5,17.1, 19.25,19.60).toFixed(3);
+  const bup=seg(p,16.5,17.1);
+  btos.style.opacity=(bup*(1-seg(p,19.25,19.60))).toFixed(3);
+  btos.style.transform='translate(-50%,-50%) '+rise(bup);
   clusEl.style.opacity=(1-seg(p,19.25,19.60)).toFixed(3);
   /* the line all of it is for: it arrives once the board is settled, and
      the board waits on screen while it is read */
-  bstat.style.opacity=band(p,18.35,18.85, 19.25,19.60).toFixed(3);
+  const sup=seg(p,18.35,18.85);
+  bstat.style.opacity=(sup*(1-seg(p,19.25,19.60))).toFixed(3);
+  bstat.style.transform=rise(sup);
   /* these settle in rather than springing in: they are the ground the
      survey never covered, not an arrival                               */
   for(let i=0;i<clusters.length;i++){
-    clusters[i].style.opacity=ease(stag(p,16.6,18.05,i,clusters.length,.42)).toFixed(3);
+    const u=stag(p,16.6,18.05,i,clusters.length,.42);
+    clusters[i].style.opacity=ease(u).toFixed(3);
+    clusters[i].style.transform=rise(u);
   }
 
   /* === QCEW: one worker, three covered jobs ============================ */

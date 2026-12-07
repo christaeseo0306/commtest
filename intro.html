@@ -203,6 +203,7 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const seg=(p,a,b)=>clamp((p-a)/(b-a),0,1);
 const band=(p,a,b,c,d)=>Math.min(seg(p,a,b),1-seg(p,c,d));
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;             /* inOutQuad */
+const easeOut=t=>1-Math.pow(1-t,3);
 function bounce(x){
   const n=7.5625,d=2.75;
   if(x<1/d)return n*x*x;
@@ -252,6 +253,15 @@ function cue(k,p,at,ms){
   return u;
 }
 function cueing(){for(const k in cueT)if(cueT[k]>0)return true;return false;}
+/* A line comes UP as it comes in.  Appearing in place reads as a
+   dissolve -- the words are suddenly simply there -- so each one carries
+   a short rise under its fade and arrives from below instead.        */
+const RISE=22;
+function say(el,k,p,at,c,d){
+  const u=cue(k,p,at,CUEMS);
+  el.style.opacity=(u*(c===undefined?1:1-seg(p,c,d))).toFixed(3);
+  el.style.transform=u<1?'translateY('+((1-easeOut(u))*RISE).toFixed(1)+'px)':'none';
+}
 /* arrives on its own clock, leaves with the scroll */
 function sayt(k,p,at,c,d){return cue(k,p,at,CUEMS)*(1-seg(p,c,d));}
 const $=id=>document.getElementById(id);
@@ -497,17 +507,19 @@ function frame(p){
   starLayer.classList.toggle('spinning',p>SPIN_AT);
 
   /* ---- copy ---- */
-  tRemember.style.opacity =sayt('rem',p, 2.30,  3.55, 3.75);
-  cardA.style.opacity     =sayt('cA' ,p, 5.35,  6.72, 6.90);
-  cardB.style.opacity     =sayt('cB' ,p, 6.90,  7.78, 7.96);
-  tBlue.style.opacity     =sayt('blu',p, 7.96,  9.25, 9.45);
+  say(tRemember ,'rem',p, 2.30,  3.55, 3.75);
+  say(cardA     ,'cA' ,p, 5.35,  6.72, 6.90);
+  say(cardB     ,'cB' ,p, 6.90,  7.78, 7.96);
+  say(tBlue     ,'blu',p, 7.96,  9.25, 9.45);
+  say(tConcerned,'cnc',p, 9.55, 10.70,10.88);
+  say(tFirst    ,'fst',p,10.88, 11.70,11.88);
+  say(cite      ,'cit',p,11.95, 14.55,14.73);
+  say(t2023     ,'t23',p,12.05, 13.15,13.33);
+  say(t2025     ,'t25',p,13.33, 14.55,14.73);
+  say(cardC     ,'cC' ,p,14.75);
+  /* the clippings already rise one after another on their own transition,
+     so the block they sit in only fades */
   news.style.opacity      =sayt('nws',p, 8.30,  9.25, 9.45);
-  tConcerned.style.opacity=sayt('cnc',p, 9.55, 10.70,10.88);
-  tFirst.style.opacity    =sayt('fst',p,10.88, 11.70,11.88);
-  cite.style.opacity      =sayt('cit',p,11.95, 14.55,14.73);
-  t2023.style.opacity     =sayt('t23',p,12.05, 13.15,13.33);
-  t2025.style.opacity     =sayt('t25',p,13.33, 14.55,14.73);
-  cardC.style.opacity     =cue('cC',p,14.75,CUEMS);
 
   /* the two figures count up on their own clock as well, so the number
      is never caught halfway by a reader who has stopped scrolling */

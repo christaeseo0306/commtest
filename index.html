@@ -764,6 +764,7 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const seg=(p,a,b)=>clamp((p-a)/(b-a),0,1);
 const band=(p,a,b,c,d)=>Math.min(seg(p,a,b),1-seg(p,c,d));
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;             /* inOutQuad */
+const easeOut=t=>1-Math.pow(1-t,3);
 function bounce(x){
   const n=7.5625,d=2.75;
   if(x<1/d)return n*x*x;
@@ -813,6 +814,15 @@ function cue(k,p,at,ms){
   return u;
 }
 function cueing(){for(const k in cueT)if(cueT[k]>0)return true;return false;}
+/* A line comes UP as it comes in.  Appearing in place reads as a
+   dissolve -- the words are suddenly simply there -- so each one carries
+   a short rise under its fade and arrives from below instead.        */
+const RISE=22;
+function say(el,k,p,at,c,d){
+  const u=cue(k,p,at,CUEMS);
+  el.style.opacity=(u*(c===undefined?1:1-seg(p,c,d))).toFixed(3);
+  el.style.transform=u<1?'translateY('+((1-easeOut(u))*RISE).toFixed(1)+'px)':'none';
+}
 /* arrives on its own clock, leaves with the scroll */
 function sayt(k,p,at,c,d){return cue(k,p,at,CUEMS)*(1-seg(p,c,d));}
 const $=id=>document.getElementById(id);
@@ -1017,17 +1027,19 @@ function frame(p){
   starLayer.classList.toggle('spinning',p>SPIN_AT);
 
   /* ---- copy ---- */
-  tRemember.style.opacity =sayt('rem',p, 2.30,  3.55, 3.75);
-  cardA.style.opacity     =sayt('cA' ,p, 5.35,  6.72, 6.90);
-  cardB.style.opacity     =sayt('cB' ,p, 6.90,  7.78, 7.96);
-  tBlue.style.opacity     =sayt('blu',p, 7.96,  9.25, 9.45);
+  say(tRemember ,'rem',p, 2.30,  3.55, 3.75);
+  say(cardA     ,'cA' ,p, 5.35,  6.72, 6.90);
+  say(cardB     ,'cB' ,p, 6.90,  7.78, 7.96);
+  say(tBlue     ,'blu',p, 7.96,  9.25, 9.45);
+  say(tConcerned,'cnc',p, 9.55, 10.70,10.88);
+  say(tFirst    ,'fst',p,10.88, 11.70,11.88);
+  say(cite      ,'cit',p,11.95, 14.55,14.73);
+  say(t2023     ,'t23',p,12.05, 13.15,13.33);
+  say(t2025     ,'t25',p,13.33, 14.55,14.73);
+  say(cardC     ,'cC' ,p,14.75);
+  /* the clippings already rise one after another on their own transition,
+     so the block they sit in only fades */
   news.style.opacity      =sayt('nws',p, 8.30,  9.25, 9.45);
-  tConcerned.style.opacity=sayt('cnc',p, 9.55, 10.70,10.88);
-  tFirst.style.opacity    =sayt('fst',p,10.88, 11.70,11.88);
-  cite.style.opacity      =sayt('cit',p,11.95, 14.55,14.73);
-  t2023.style.opacity     =sayt('t23',p,12.05, 13.15,13.33);
-  t2025.style.opacity     =sayt('t25',p,13.33, 14.55,14.73);
-  cardC.style.opacity     =cue('cC',p,14.75,CUEMS);
 
   /* the two figures count up on their own clock as well, so the number
      is never caught halfway by a reader who has stopped scrolling */
@@ -1385,11 +1397,14 @@ function jframe(p){
   jlegs[2].style.opacity=seg(p,17.15,17.55).toFixed(3);
 
   /* --- the chart leaves, the closing card arrives ----------------------- */
-  const bye=ease(seg(p,19.45,20.05));
+  /* the chart goes and the question lands early in the scene, so most of
+     the scene's clock -- which the page is held for -- is spent with the
+     question up and nothing else moving */
+  const bye=ease(seg(p,19.45,19.90));
   jhead.style.opacity=jplot.style.opacity=(1-bye).toFixed(3);
-  const cin=seg(p,19.85,20.45);
+  const cin=seg(p,19.80,20.15);
   jcard.style.opacity=cin.toFixed(3);
-  jcard.style.transform='translateY('+((1-ease(cin))*24).toFixed(1)+'px)';
+  jcard.style.transform='translateY('+((1-easeOut(cin))*22).toFixed(1)+'px)';
 
   /* how far each scene has carried every building */
   const recede = ease(seg(p,14.65,15.25));      /* 12: the shrinking trades dim */
@@ -1460,10 +1475,15 @@ function sweepSize(w,h){sweep.width=w;sweep.height=h;bandWhite=makeBand(w,255,25
    turning, and nothing is left frozen in mid-air when the wheel stops.
    B holds the timeline span of each scene, D how long it takes in seconds.
    Scene 0 has no span: it is the opening frame, held until you scroll on. */
+/* The closing question gets a scene to itself after the one that brings
+   it in.  It used to be the last scene of the part, and a part's last
+   scene never holds the page -- so the card arrived and the next scroll
+   took the reader straight into part 2, before the question had been
+   read.  With a beat behind it, the card is held like any other. */
 const B=[0, 0,    1.95, 3.40, 4.20, 5.50, 6.60, 7.80, 8.30, 9.80, 11,
-         12.4, 14.6, 17.0, 19.4, 20.8];
+         12.4, 14.6, 17.0, 19.4, 20.8, 22.2];
 const D=[   0,    2.0,  2.6,  1.3,  2.8,  1.5,  3.0,  0.6,  2.4,  1.2,
-         1.6,  2.4,  2.6,  2.6,  1.6];
+         1.6,  2.4,  2.6,  2.6,  2.6,  2.6];
 const NST=D.length;
 /* A scene flagged here runs straight on into the next one the moment its
    own clock is out: the stem reaching down and the stars draining into it
@@ -1472,7 +1492,7 @@ const NST=D.length;
 /* Scene 3 is also flagged: the table arriving empty and the stars dropping
    into it are one beat.  Left unchained the reader is parked in front of a
    blank table with nothing moving, and no way to tell a scroll is wanted. */
-const CHAIN=[0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const CHAIN=[0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 let stage=-1, t0=0, lastP=-1;
 
 /* A little slack either side of a boundary, so hovering on one does not
@@ -2031,13 +2051,17 @@ function frame(p){
     const in0=T[j]+.35, in1=T[j]+.95;
     const out0=j<T.length-1?T[j+1]:1e9, out1=j<T.length-1?T[j+1]+.4:1e9;
     panels[j].style.opacity=band(p,in0,in1,out0,out1).toFixed(3);
-    if(j!==LAST)panels[j].style.transform='translateY('+px((1-ease(seg(p,in0,in1)))*18)+')';
+    if(j!==LAST)panels[j].style.transform='translateY('+px((1-easeOut(seg(p,in0,in1)))*22)+')';
     /* the sentences inside a panel arrive one at a time: a line to read, a
-       moment to spend on the plot, then the line that answers it */
+       moment to spend on the plot, then the line that answers it.  The
+       first rides the panel's own rise; the later ones, which arrive on a
+       panel already standing still, carry a short rise of their own so
+       they come up rather than simply being there. */
     const L=lines[j];
     for(let k=0;k<L.length;k++){
-      const a=in0+k*.45;
-      L[k].style.opacity=seg(p,a,a+.25).toFixed(3);
+      const a=in0+k*.45, u=seg(p,a,a+.25);
+      L[k].style.opacity=u.toFixed(3);
+      L[k].style.transform=(k&&u<1)?'translateY('+px((1-easeOut(u))*14)+')':'none';
     }
   }
 
@@ -2048,11 +2072,14 @@ function frame(p){
      are never the colour of the ground behind them.  Part 3 opens on this
      same blue, so the two parts meet without a cut.                      */
   const zoom=1+1.25*ease(seg(p,26.35,27.15));
-  const ftf='translateY('+px((1-ease(seg(p,T[LAST]+.35,T[LAST]+.95)))*18)+
+  const ftf='translateY('+px((1-easeOut(seg(p,T[LAST]+.35,T[LAST]+.95)))*22)+
             ') scale('+zoom.toFixed(4)+')';
   panels[LAST].style.transform=panelW.style.transform=ftf;
   panelW.style.opacity=panels[LAST].style.opacity;
-  for(let k=0;k<linesW.length;k++)linesW[k].style.opacity=lines[LAST][k].style.opacity;
+  for(let k=0;k<linesW.length;k++){
+    linesW[k].style.opacity=lines[LAST][k].style.opacity;
+    linesW[k].style.transform=lines[LAST][k].style.transform;
+  }
 
   const wipe=ease(seg(p,26.55,27.20));
   const SC=Math.min(innerWidth/W,innerHeight/H);
@@ -2546,15 +2573,25 @@ const TARGET=LIT.map(function(i){
   return {x:PZ.tx+(r[0]+r[2]/2)*PZ.s, y:PZ.ty+(r[1]+r[2]/2)*PZ.s, s:r[2]*PZ.s};
 });
 
+/* the climb every piece of type in this part makes under its fade */
+const RISE=22;
+function rise(u){
+  return u<1?'translateY('+((1-easeOut(u))*RISE).toFixed(1)+'px)':'none';
+}
+
 let litYellow=false, rung=0;
 function frame(p){
   const jump=Math.abs(p-(frame.last||0))>.3; frame.last=p;
 
   /* === the cards ======================================================= */
+  /* each one comes UP as it comes in: appearing in place reads as a
+     dissolve, the words suddenly simply there.  RISE is the short climb
+     every piece of type in this part makes under its fade. */
   for(let i=0;i<cards.length;i++){
-    const c=CARDS[i], op=band(p,c[3],c[4],c[5],c[6]);
+    const c=CARDS[i], up=seg(p,c[3],c[4]), op=up*(1-seg(p,c[5],c[6]));
     cards[i].style.opacity=op.toFixed(3);
     cards[i].style.visibility=op>0?'visible':'hidden';
+    cards[i].style.transform=rise(up);
   }
   /* the census card names its source, then the phrase that matters lights */
   for(let i=0;i<censusMarks.length;i++){
@@ -2604,19 +2641,27 @@ function frame(p){
   }
   /* the line the whole ring is there to make: it arrives as the last
      stars land and holds until the camera starts to leave           */
-  rtext.style.opacity=band(p,13.55,14.05, 15.40,15.85).toFixed(3);
+  const rup=seg(p,13.55,14.05);
+  rtext.style.opacity=(rup*(1-seg(p,15.40,15.85))).toFixed(3);
+  rtext.style.transform=rise(rup);
   if(bloom>=1&&!rung){rung=1;if(!jump)ting(3,.07);} else if(bloom<.9)rung=0;
 
   /* === and the trades it never asked ==================================== */
-  btos.style.opacity=band(p,16.5,17.1, 19.25,19.60).toFixed(3);
+  const bup=seg(p,16.5,17.1);
+  btos.style.opacity=(bup*(1-seg(p,19.25,19.60))).toFixed(3);
+  btos.style.transform='translate(-50%,-50%) '+rise(bup);
   clusEl.style.opacity=(1-seg(p,19.25,19.60)).toFixed(3);
   /* the line all of it is for: it arrives once the board is settled, and
      the board waits on screen while it is read */
-  bstat.style.opacity=band(p,18.35,18.85, 19.25,19.60).toFixed(3);
+  const sup=seg(p,18.35,18.85);
+  bstat.style.opacity=(sup*(1-seg(p,19.25,19.60))).toFixed(3);
+  bstat.style.transform=rise(sup);
   /* these settle in rather than springing in: they are the ground the
      survey never covered, not an arrival                               */
   for(let i=0;i<clusters.length;i++){
-    clusters[i].style.opacity=ease(stag(p,16.6,18.05,i,clusters.length,.42)).toFixed(3);
+    const u=stag(p,16.6,18.05,i,clusters.length,.42);
+    clusters[i].style.opacity=ease(u).toFixed(3);
+    clusters[i].style.transform=rise(u);
   }
 
   /* === QCEW: one worker, three covered jobs ============================ */
