@@ -705,6 +705,12 @@ function stag(p,a,b,i,n,frac){
   const hold=(b-a)*frac, step=n>1?((b-a)-hold)/(n-1):0, s=a+step*i;
   return seg(p,s,s+hold);
 }
+/* A hop, for something that has already landed and is asked to say so
+   again: up quickly, down, and a smaller second bounce as it settles.
+   Flat at both ends, and 1 at the top of the first hop.              */
+function hop(u){
+  return (u<=0||u>=1)?0:Math.abs(Math.sin(u*Math.PI*2))*(1-u)*(4/3);
+}
 
 let actx=null,muted=false,armed=false,silent=true;
 const NOTES=[1046.5,1318.5,1568,1760,2093,1174.7,2349.3,1396.9,2637,1864.7];
@@ -2169,6 +2175,12 @@ function stag(p,a,b,i,n,frac){
   const hold=(b-a)*frac, step=n>1?((b-a)-hold)/(n-1):0, s=a+step*i;
   return seg(p,s,s+hold);
 }
+/* A hop, for something that has already landed and is asked to say so
+   again: up quickly, down, and a smaller second bounce as it settles.
+   Flat at both ends, and 1 at the top of the first hop.              */
+function hop(u){
+  return (u<=0||u>=1)?0:Math.abs(Math.sin(u*Math.PI*2))*(1-u)*(4/3);
+}
 
 
 /* ======================================================================
@@ -2602,7 +2614,9 @@ const NST=D.length;
    data came from is an aside on this table, not a thing to be asked for.
    Scene 7 is flagged for the same reason -- the table in full after "it's
    highly likely flawed", running straight on into the stars leaving it. */
-const CHAIN=[0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,0];
+/* 9 carries on into 10 by itself: the board finishes building and the line
+   it was all for arrives without the reader having to ask for it. */
+const CHAIN=[0,0,0,1,0,0,0,1,1,1,0,0,0,0,0,0,0];
 let stage=-1, t0=0, lastP=-1;
 
 function locate(f01){
@@ -2728,10 +2742,12 @@ function frame(p){
   clusEl.style.opacity=(1-seg(p,19.62,19.82)).toFixed(3);
   /* the line all of it is for: it arrives once the board is settled, and
      the board waits on screen while it is read */
-  /* the last cluster lands at 18.05; the statement used to wait until 18.35
-     before even starting to rise, so the finished board sat there for most
-     of a second with nothing happening.  It now leaves with the clusters. */
-  const sup=seg(p,18.00,18.50);
+  /* The statement belongs to scene 10 and has to begin at its very first
+     instant: 18.20 is that boundary.  Starting at 18.00 put the first fifth
+     of the rise at the end of scene 9, where the clock stops -- the words
+     froze part-faded until the reader scrolled.  Scene 9 is chained now, so
+     the board finishes and this runs straight on from it.              */
+  const sup=seg(p,18.20,18.75);
   bstat.style.opacity=(sup*(1-seg(p,19.62,19.82))).toFixed(3);
   bstat.style.transform=rise(sup);
   /* these settle in rather than springing in: they are the ground the
@@ -2764,12 +2780,16 @@ function frame(p){
   for(let i=0;i<jobsBld.length;i++){
     const c=stag(p,21.30,21.75,i,3,.4);
     const f=stag(p,24.25,25.40,i,3,.62);
+    /* once the line about one person and three jobs is up, the three count
+       themselves off again, left to right */
+    const hp=20*hop(stag(p,22.75,23.35,i,3,.5));   /* 20: the roof mast
+                              clears the arrowhead above it at the top */
     /* it comes down to the size of a bar first and travels second, so a
        building the height of the whole chart is never sliding over it */
     const sh=ease(clamp(f/.50,0,1)), g=ease(clamp(f/.85,0,1));
     const a=BFOOT[i], t=FLYTO[i];
     jobsBld[i].style.left=px(lerp(a[0],t[0],g)-106);
-    jobsBld[i].style.top =px(lerp(a[1],t[1],g)-195-70*Math.sin(g*Math.PI));
+    jobsBld[i].style.top =px(lerp(a[1],t[1],g)-195-70*Math.sin(g*Math.PI)-hp);
     jobsBld[i].style.opacity=(clamp(c*3,0,1)*(1-clamp((f-.85)/.15,0,1))).toFixed(3);
     jobsBld[i].style.transform='scale('+lerp(QS*backOut(c),t[2],sh).toFixed(4)+')';
   }
