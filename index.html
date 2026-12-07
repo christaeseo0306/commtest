@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Usage in Business by Industries</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anonymous+Pro:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 :root{--blue:#0052fe;--acid:#E5FF50;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--blue);font-family:'Anonymous Pro',monospace;color:#fff}
@@ -46,6 +46,29 @@ html,body{margin:0;background:var(--blue);font-family:'Anonymous Pro',monospace;
             display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* sources, after the last scene */
+.sources{background:var(--blue);border-top:1px solid #fff}
+.sbar{max-width:1440px;margin:0 auto;height:60px;display:flex;align-items:center;
+      padding:10px 30px;border-bottom:1px solid #fff}
+.sbar h2{margin:0;font-weight:700;font-size:24px;line-height:30px;text-transform:uppercase}
+.swrap{max-width:1440px;margin:0 auto;padding:46px 30px 96px;
+       display:grid;grid-template-columns:1.6fr 1fr;gap:24px 64px}
+.sgroup{margin:0 0 40px}
+.sgroup:last-child{margin-bottom:0}
+.sgroup h3{margin:0 0 20px;font-weight:700;font-size:16px;line-height:1.2;text-transform:uppercase;letter-spacing:.05em}
+/* APA reference entries: hanging indent */
+.ref{margin:0 0 16px;font-size:15px;line-height:1.55;padding-left:2em;text-indent:-2em}
+.ref:last-child{margin-bottom:0}
+.ref cite{font-style:italic}
+.note{margin:0 0 16px;font-size:15px;line-height:1.55}
+.note:last-child{margin-bottom:0}
+.note b{font-weight:700}
+@media(max-width:900px){
+  .swrap{grid-template-columns:1fr;gap:40px;padding:34px 20px 64px}
+  .sbar{padding:10px 20px}.sbar h2{font-size:19px}
+  .ref,.note{font-size:14px}
+}
 </style>
 
 <section class="scrolly" id="scrolly">
@@ -58,6 +81,31 @@ html,body{margin:0;background:var(--blue);font-family:'Anonymous Pro',monospace;
       <div class="rule"></div>
       <div class="band" id="band1"></div>
       <div class="band" id="band2"></div>
+    </div>
+  </div>
+</section>
+<section class="sources">
+  <div class="sbar"><h2>Sources</h2></div>
+  <div class="swrap">
+    <div>
+      <section class="sgroup">
+        <h3>Data sets</h3>
+        <p class="ref">U.S. Bureau of Labor Statistics. (n.d.). <cite>Quarterly Census of Employment and Wages</cite> [Data set].</p>
+        <p class="ref">U.S. Census Bureau. (n.d.). <cite>Business Trends and Outlook Survey</cite> [Data set].</p>
+      </section>
+      <section class="sgroup">
+        <h3>News articles</h3>
+        <p class="ref">Fried, I. (2025, August 26). AI is already taking jobs away from entry-level workers. <cite>Axios</cite>.</p>
+        <p class="ref">Lichtenberg, N. (2026, September 30). Ford&rsquo;s Jim Farley: Many jobs &lsquo;are definitely going to be changed and eliminated&rsquo; but blue-collar trades will use AI as a &lsquo;companion&rsquo;. <cite>Fortune</cite>.</p>
+        <p class="ref">Reuters. (2026, July 8). Factbox-Companies cutting jobs as investments shift toward AI. <cite>Investing.com</cite>.</p>
+      </section>
+    </div>
+    <div>
+      <section class="sgroup">
+        <h3>Data use in this project</h3>
+        <p class="note"><b>Business AI use.</b> We used BTOS estimates to compare business AI use across states and industries from 2023 to 2025.</p>
+        <p class="note"><b>Employment change.</b> We used QCEW data to calculate the percentage change in employment from 2023 to 2025.</p>
+      </section>
     </div>
   </div>
 </section>
