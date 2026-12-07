@@ -564,13 +564,21 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 #part3 .cite{left:0;top:0;width:1440px;height:970px;background:#fff;
              clip-path:inset(100% 0 0 0)}
 #part3 .cbody{position:absolute;inset:0;opacity:0}
-#part3 .cite h2{position:absolute;left:103px;top:150px;margin:0;
+#part3 .cite h2{position:absolute;left:103px;top:110px;margin:0;
                 font-weight:600;font-size:64px;line-height:80px;color:var(--blue)}
-#part3 .cite ul{position:absolute;left:103px;top:300px;width:1219px;margin:0;
-                padding-left:24px;font-weight:600;font-size:20px;line-height:80px;
-                color:var(--blue)}
-#part3 .cite li{margin:0}
-#part3 .cite em{font-style:italic;font-weight:600}
+/* APA: three named groups rather than one bulleted run, and each reference
+   hangs its turnover lines under its own first word.  The groups sit in
+   normal flow inside one positioned box, so a line that wraps pushes what
+   follows down the page instead of landing on top of it. */
+#part3 .clist{position:absolute;left:103px;top:250px;width:1234px;color:var(--blue)}
+#part3 .clist h3{margin:30px 0 14px;font-weight:600;font-size:26px;line-height:34px}
+#part3 .clist h3:first-child{margin-top:0}
+#part3 .clist p{margin:0 0 13px;padding-left:36px;text-indent:-36px;
+                font-weight:400;font-size:20px;line-height:30px}
+/* the last group is a note about our own working, not a reference list, so
+   it reads as plain paragraphs with no hanging indent */
+#part3 .clist p.note{padding-left:0;text-indent:0}
+#part3 .cite em{font-style:italic;font-weight:inherit}
 </style>
 
 <section class="track" id="intro">
@@ -772,13 +780,18 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
       <div class="card"></div>
       <div class="cite"><div class="cbody">
         <h2>Citation</h2>
-        <ul>
-          <li>Business AI use. U.S. Census Bureau. <em>Business Trends and Outlook Survey (BTOS).</em> Estimates of business AI use by state and industry, 2023&ndash;2025.</li>
-          <li>Employment change. U.S. Bureau of Labor Statistics. <em>Quarterly Census of Employment and Wages (QCEW).</em> We calculated the percentage change in employment using 2023 and 2025 data.</li>
-          <li>Fried, I. (2025, August 26). AI is already taking jobs away from entry-level workers. <em>Axios</em>.</li>
-          <li>Lichtenberg, N. (2026, September 30). Ford&rsquo;s Jim Farley: many jobs &lsquo;are definitely going to be changed and eliminated&rsquo; but blue-collar trades will use AI as a &lsquo;companion&rsquo;. <em>Fortune</em>.</li>
-          <li>Reuters. (2026). Factbox-Companies cutting jobs as investments shift toward AI. <em>Investing.com</em>.</li>
-        </ul>
+        <div class="clist">
+          <h3>Data sets</h3>
+          <p>U.S. Bureau of Labor Statistics. (n.d.). <em>Quarterly Census of Employment and Wages</em> [Data set].</p>
+          <p>U.S. Census Bureau. (n.d.). <em>Business Trends and Outlook Survey</em> [Data set].</p>
+          <h3>News articles</h3>
+          <p>Fried, I. (2025, August 26). AI is already taking jobs away from entry-level workers. <em>Axios</em>.</p>
+          <p>Lichtenberg, N. (2026, September 30). Ford&rsquo;s Jim Farley: Many jobs &lsquo;are definitely going to be changed and eliminated&rsquo; but blue-collar trades will use AI as a &lsquo;companion&rsquo;. <em>Fortune</em>.</p>
+          <p>Reuters. (2026, July 8). Factbox-Companies cutting jobs as investments shift toward AI. <em>Investing.com</em>.</p>
+          <h3>Data use in this project</h3>
+          <p class="note"><em>Business AI use.</em> We used BTOS estimates to compare business AI use across states and industries from 2023 to 2025.</p>
+          <p class="note"><em>Employment change.</em> We used QCEW data to calculate the percentage change in employment from 2023 to 2025.</p>
+        </div>
       </div></div>
     </div>
   </div>
