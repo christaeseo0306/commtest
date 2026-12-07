@@ -203,7 +203,8 @@ const W=1440, H=970, STORY=16, BAND=240, CELL=4;   /* CELL = dither grain, to ma
    Each entry is [story time to pause at, screens of scroll to pause for].  */
 const HOLDS=[[ 3.00,1.4],  /* Do you remember the 2023, where it all began? */
              [ 4.85,1.0],  /* the four products and their user counts       */
-             [ 6.15,1.4],  /* AI helped us with individual tasks            */
+             [ 6.15,0.6],  /* AI helped us with individual tasks (the card  */
+                           /*   now reads and changes on its own clock)     */
              [ 7.40,1.4],  /* AI can handle entire workflows                */
              [ 8.70,1.4],  /* As AI becomes more capable  (+ the clippings) */
              [10.20,1.4],  /* Should we actually be concerned?              */
@@ -268,11 +269,14 @@ function falling(){return fallT[0]>0||fallT[1]>0;}
    an exit point should not watch the screen empty itself.             */
 const CUEMS=240, NUMMS=900;              /* a line, and a number counting */
 const cueT={};
-function cue(k,p,at,ms){
+/* `wait` holds the cue still for that many milliseconds after it is armed
+   before the run begins -- reading time, charged to the clock rather than
+   to the reader's wheel. */
+function cue(k,p,at,ms,wait){
   if(p<at){cueT[k]=0;return 0;}
   if(cueT[k]===-1)return 1;
   if(!cueT[k])cueT[k]=performance.now();
-  const u=clamp((performance.now()-cueT[k])/ms,0,1);
+  const u=clamp((performance.now()-cueT[k]-(wait||0))/ms,0,1);
   if(u>=1)cueT[k]=-1;
   return u;
 }
@@ -455,9 +459,12 @@ const CBOX=[[170,1100,133],[40,1360,140]];
    the change out on its own clock, at the same speed every time, and
    stops for anyone who stops.  The numbers below are fractions of that
    run, not story units.                                              */
-const MORPHMS=3200;
+/* It is armed by the card's own arrival, not by scrolling off the card:
+   the reader gets MORPHWAIT to read the three tasks, and then the change
+   plays itself whether or not the wheel has moved since.             */
+const MORPHMS=3200, MORPHWAIT=3600;
 function morph(p){
-  const u=cue('mrp',p,6.20,MORPHMS);
+  const u=cue('mrp',p,5.35,MORPHMS,MORPHWAIT);
   for(let i=0;i<strikes.length;i++){
     const a=.04+i*.13;                      /* struck off one at a time */
     strikes[i].style.backgroundSize=(100*ease(seg(u,a,a+.22))).toFixed(1)+'% 3px';
