@@ -1042,12 +1042,21 @@ toBox.style.width='0';
 /* 1100x704 at 170,133 becomes 1360x676 at 40,140: the box the design
    draws for each of the two, grown from one into the other */
 const CBOX=[[170,1100,133],[40,1360,140]];
+/* Six things happen here in a row, and hanging them on scroll distance
+   meant a reader who kept scrolling watched the whole change go by in
+   about a screen.  So the scroll only says WHEN, the way it does for
+   every line of copy in this part: once past the hold the card plays
+   the change out on its own clock, at the same speed every time, and
+   stops for anyone who stops.  The numbers below are fractions of that
+   run, not story units.                                              */
+const MORPHMS=3200;
 function morph(p){
+  const u=cue('mrp',p,6.20,MORPHMS);
   for(let i=0;i<strikes.length;i++){
-    const a=6.25+i*.17;                     /* struck off one at a time */
-    strikes[i].style.backgroundSize=(100*ease(seg(p,a,a+.30))).toFixed(1)+'% 3px';
+    const a=.04+i*.13;                      /* struck off one at a time */
+    strikes[i].style.backgroundSize=(100*ease(seg(u,a,a+.22))).toFixed(1)+'% 3px';
   }
-  const fold=1-ease(seg(p,6.80,7.05));      /* the icons go with the list */
+  const fold=1-ease(seg(u,.50,.64));        /* the icons go with the list */
   for(let i=0;i<icons.length;i++){
     icons[i].style.width =(ICON[i][0]*fold).toFixed(1)+'px';
     icons[i].style.height=(ICON[i][1]*fold).toFixed(1)+'px';
@@ -1057,15 +1066,15 @@ function morph(p){
   /* one title at a time: half of each at once is a double exposure, not
      a change of mind.  The old one goes, then the new one comes up the
      way every other line in the intro does. */
-  const up=easeOut(seg(p,7.12,7.30));
-  titleA.style.opacity=(1-ease(seg(p,6.95,7.12))).toFixed(3);
+  const up=easeOut(seg(u,.68,.82));
+  titleA.style.opacity=(1-ease(seg(u,.58,.68))).toFixed(3);
   titleB.style.opacity=up.toFixed(3);
   titleB.style.transform=up<1?'translateY('+((1-up)*RISE).toFixed(1)+'px)':'none';
-  const grow=ease(seg(p,7.00,7.30));
+  const grow=ease(seg(u,.60,.84));
   cardA.style.left =lerp(CBOX[0][0],CBOX[1][0],grow).toFixed(1)+'px';
   cardA.style.width=lerp(CBOX[0][1],CBOX[1][1],grow).toFixed(1)+'px';
   cardA.style.top  =lerp(CBOX[0][2],CBOX[1][2],grow).toFixed(1)+'px';
-  toBox.style.width=(TOW*ease(seg(p,7.05,7.32))).toFixed(1)+'px';
+  toBox.style.width=(TOW*ease(seg(u,.66,.92))).toFixed(1)+'px';
 }
 
 let lastS=0;
