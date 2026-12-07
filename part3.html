@@ -814,7 +814,10 @@ function frame(p){
   clusEl.style.opacity=(1-seg(p,19.62,19.82)).toFixed(3);
   /* the line all of it is for: it arrives once the board is settled, and
      the board waits on screen while it is read */
-  const sup=seg(p,18.35,18.85);
+  /* the last cluster lands at 18.05; the statement used to wait until 18.35
+     before even starting to rise, so the finished board sat there for most
+     of a second with nothing happening.  It now leaves with the clusters. */
+  const sup=seg(p,18.00,18.50);
   bstat.style.opacity=(sup*(1-seg(p,19.62,19.82))).toFixed(3);
   bstat.style.transform=rise(sup);
   /* these settle in rather than springing in: they are the ground the
