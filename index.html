@@ -42,6 +42,19 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
        border:1px solid rgba(0,0,0,.25);border-radius:999px;padding:7px 13px}
 #sound:hover{border-color:rgba(0,0,0,.5)}
 
+/* The way back to the top, offered only once the piece has finished
+   saying its piece.  It comes up from below like every other line here,
+   and sits on the blue the conclusion ends on. */
+#restart{position:fixed;left:50%;bottom:40px;z-index:10;appearance:none;
+         cursor:pointer;opacity:0;pointer-events:none;
+         transform:translateX(-50%) translateY(16px);
+         font:600 16px/1 Inter,sans-serif;letter-spacing:-.2px;
+         color:var(--blue);background:#fff;border:0;border-radius:999px;
+         padding:15px 28px;
+         transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1)}
+#restart.on{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+#restart:hover{background:#e7eeff}
+
 /* ======================================================================
    INTRO.  Written before the parts settled on a shape, so its rules are
    scoped to #intro here rather than in the file itself.
@@ -664,6 +677,7 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 <div id="tail"></div>
 
 <button id="sound" type="button" aria-pressed="false">&#9834; sound off</button>
+<button id="restart" type="button">Start over</button>
 
 <script>
 'use strict';
@@ -2758,7 +2772,24 @@ function measure(){
     part.locate(range>0?clamp((scrollY-part.el.offsetTop)/range,0,1):0);
   });
   show();
+  restart.classList.toggle('on',ending());
 }
+/* ---- start over -------------------------------------------------------
+   Offered from halfway through the last scene of the last part, which is
+   where its closing line is fully up, and on through the tail below it.
+   Every part reads its own state back from the scroll, and every cue
+   re-arms once the story is behind it again, so putting the page back at
+   the top is the whole of starting over.                              */
+const restart=document.getElementById('restart');
+function ending(){
+  const last=PARTS[PARTS.length-1], range=span(last);
+  return range>0&&scrollY>=last.el.offsetTop+range*((last.stages-.5)/last.stages);
+}
+restart.addEventListener('click',function(){
+  scrollTo(0,0);
+  measure();
+  restart.blur();
+});
 /* ---- the hold: a scene that is still playing keeps the page where it is.
    A part the reader has left never holds, and neither does a part's last
    scene -- there the next part takes over.                             */
