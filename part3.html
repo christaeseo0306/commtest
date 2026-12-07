@@ -405,7 +405,11 @@ const FSTARS=[[130,949],[331,965],[660,843],[660,675],[361,591],[130,701],
 
 /* ---- the cards --------------------------------------------------------
    text, line count, anchor (c = centred on the stage, t = under the top
-   edge as Figma places it), then when it arrives and when it leaves.  */
+   edge as Figma places it), then when it arrives and when it leaves.
+   The concluding QCEW card sits higher than the rest: it is the only one
+   that shares the frame with the job chart, whose tallest delta label
+   reaches y 401, and three lines from y 151 left ten pixels between
+   them. */
 const CARDS=[
  ['Clearly, the connection is unclear',1,'m', 0.35,0.95,  1.75,2.15],
  ['And the data may not be reliable<br>enough to explain it.',2,'m', 1.95,2.55, 3.35,3.75],
@@ -413,7 +417,7 @@ const CARDS=[
  ['But ironically, it’s highly likely<br>flawed.',2,'c', 8.35,8.90, 9.65,10.05],
  ['The QCEW employment dataset<br>uses administrative records and<br>counts covered jobs rather than<br>unique workers.',4,[100,94], 19.78,20.10, 21.9,22.3],
  ['A person with 3 covered jobs may<br>be counted as 3 jobs.',2,[119,150], 22.2,22.7, 23.65,24.00],
- ['So it counts jobs, not people —<br>which is why this dataset is<br>flawed too.',3,[119,151], 24.0,24.55, 26.05,26.40],
+ ['So it counts jobs, not people —<br>which is why this dataset is<br>flawed too.',3,[119,94], 24.0,24.55, 26.05,26.40],
  ['Let’s get back to<br>our initial question now',2,[119,174], 26.3,26.8, 27.65,28.00],
  ['AI use is rising while job growth<br>slows, but these trends alone don’t<br>show that one is causing the other.',3,[119,151], 27.9,28.5, 29.45,29.80],
  ['These trends raise a question.<br>They don’t yet give us an answer.',2,[119,143], 29.7,30.3, 99,99]
