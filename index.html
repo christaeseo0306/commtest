@@ -355,6 +355,11 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 #part2 .flood{z-index:4;background:var(--blue);clip-path:inset(100% 0 0 0)}
 #part2 .copyw{z-index:5;clip-path:inset(100% 0 0 0)}
 #part2 .copyw .panel{color:#fff}
+/* the closing panel carries a full sentence per line, so it is given the
+   width the longer of the two needs (690px) rather than the 500 the side
+   panels use -- otherwise both sentences wrap and "hands-on" breaks in half */
+#part2 .copy .panel:last-child,
+#part2 .copyw .panel{width:720px}
 
 /* ======================================================================
    PART 3 — "Conclusion".  Every rule is scoped to #part3 so the part can
@@ -1814,9 +1819,9 @@ const COPY=[
   ['Manufacturing'],['Construction']],
  [904,329,'Assumption 3','Are repetitive workflows being replaced by AI automation?',
   [],['Retail','Wholesale','Manufacturing','Admin & waste services']],
- [904,329,'Assumption 3','Construction employment grew by 3.78%.',
+ [904,329,'Assumption 3','But construction is using more AI too, and it still added jobs: up 3.78%.',
   ['Retail','Wholesale','Manufacturing','Admin & waste services'],['Construction']],
- [470,386,'What does this mean?','Whether the work is high-skill, hands-on, or repetitive,\nmore AI does not reliably mean fewer jobs.',
+ [360,426,'What does this mean?','Whether the work is high-skill, hands-on, or repetitive,\nmore AI does not reliably mean fewer jobs.',
   [],[]]
 ];
 /* Each sentence is its own span, so a panel can hand the reader one line,
@@ -1880,7 +1885,10 @@ const xax=q('.xax'), yax=q('.yax');
 const xtip=q('.xax i'), ytip=q('.yax i');
 const aiside=q('.aiside'), jobside=q('.jobside'), row=q('.row'), glyphL=q('.glyphs');
 const xtickL=q('.xticks'), pin=sec.querySelector('.pin');
-panelW.style.transformOrigin=panels[panels.length-1].style.transformOrigin='250px 99px';
+/* The closing panel's zoom used to be pinned to '250px 99px' -- the middle
+   of the old 500x198 box, written out by hand.  That is simply the default
+   origin, and it stops being the middle the moment the copy changes, so it
+   is left to the browser. */
 
 /* ---- scenes -----------------------------------------------------------
    Scroll only says which scene you have reached; each scene then plays
@@ -2085,7 +2093,10 @@ function frame(p){
      white on top clipped to whatever the blue has already reached -- so they
      are never the colour of the ground behind them.  Part 3 opens on this
      same blue, so the two parts meet without a cut.                      */
-  const zoom=1+1.25*ease(seg(p,26.35,27.15));
+  /* 2.25x suited the old 500px panel, whose widest line ended up 1125px
+     across.  The line is 690px on one line now, so 1.65x lands the closing
+     frame at that same size instead of running off the edges. */
+  const zoom=1+0.65*ease(seg(p,26.35,27.15));
   const ftf='translateY('+px((1-easeOut(seg(p,T[LAST]+.35,T[LAST]+.95)))*22)+
             ') scale('+zoom.toFixed(4)+')';
   panels[LAST].style.transform=panelW.style.transform=ftf;
@@ -2214,22 +2225,29 @@ const RRANK=[]; RORD.forEach((e,k)=>RRANK[e[1]]=k);
    is one fixed three-star glyph, straight from the file.              */
 const CSCALE=.5936;
 const CGLYPH=[[0,0,76.63],[36.97,73.77,54.97],[-33.48,100.96,42.70]];
-/* text, then the first star's top-left, then the caption's box: left, top
-   and width.  Straight off the 1440x1007 board, with only the y squeezed
-   to a 970 stage (x and every size are left alone), and the lower right
-   deliberately empty -- that quarter is the statement's.              */
+/* How far the glyph reaches either side of the first star's left edge, and
+   where its middle falls, so a cluster can be hung on its caption's centre
+   instead of on the x the board happened to give it.                   */
+const CGMID=(Math.min.apply(null,CGLYPH.map(g=>g[0]))+
+             Math.max.apply(null,CGLYPH.map(g=>g[0]+g[2])))/2*CSCALE;
+/* text, then the glyph's top, then the caption's box: left, top and width.
+   Straight off the 1440x1007 board, with only the y squeezed to a 970 stage
+   (every size is left alone), and the lower right deliberately empty -- that
+   quarter is the statement's.  The board set each glyph's x by eye, which
+   left all eight sitting 25-37px to the right of their own caption; the x is
+   derived from the caption instead, so the stars stand over their words. */
 const CYS=970/1007;
 const CLUS=[
- ['Railroads',                                       128.56,  87.10,   67, 199.69,  84],
- ['Agriculture<br>production',                       745.67,  72.10,  685, 189.11, 101],
- ['Monetary<br>Authorities',                        1011.27, 124.10,  942, 224.23, 100],
- ['Public administration',                          1278.01,  96.10, 1166, 198.72, 191],
- ['Funds, Trusts, and<br>other financial vehicles',  142.93, 418.10,   27, 526.13, 210],
+ ['Railroads',                                        87.10,   67, 199.69,  84],
+ ['Agriculture<br>production',                        72.10,  685, 189.11, 101],
+ ['Monetary<br>Authorities',                         124.10,  942, 224.23, 100],
+ ['Public administration',                            96.10, 1166, 198.72, 191],
+ ['Funds, Trusts, and<br>other financial vehicles',  418.10,   27, 526.13, 210],
  ['Religious grant operations<br>and religious organizations',
-                                                     888.96, 353.10,  748, 459.39, 266.3],
- ['Private households',                             1180.10, 319.10, 1077, 421.72, 174],
+                                                     353.10,  748, 459.39, 266.3],
+ ['Private households',                              319.10, 1077, 421.72, 174],
  ['Unclassified with legal form of<br>organization as tax-exempt or<br>unknown',
-                                                     301.70, 642.10,  151, 752.91, 283.8]
+                                                     642.10,  151, 752.91, 283.8]
 ];
 
 /* ---- QCEW: one worker, three covered jobs ----------------------------
@@ -2339,16 +2357,17 @@ const rstars=RING.map(function(r,i){
 /* the trades BTOS leaves out */
 const clusters=CLUS.map(function(c){
   const d=document.createElement('div');
+  const gx=c[2]+c[4]/2-CGMID;            /* the glyph, centred on its caption */
   CGLYPH.forEach(function(g){
     const im=document.createElement('img');
     im.src='assets/star-sm-black.png'; im.alt='';
-    im.style.cssText='left:'+px(c[1]+g[0]*CSCALE)+';top:'+px(c[2]*CYS+g[1]*CSCALE)+
+    im.style.cssText='left:'+px(gx+g[0]*CSCALE)+';top:'+px(c[1]*CYS+g[1]*CSCALE)+
                      ';width:'+px(g[2]*CSCALE)+';height:'+px(g[2]*CSCALE);
     d.appendChild(im);
   });
   const b=document.createElement('b');
   b.innerHTML=c[0];
-  b.style.cssText='left:'+px(c[3])+';top:'+px(c[4]*CYS)+';width:'+px(c[5]);
+  b.style.cssText='left:'+px(c[2])+';top:'+px(c[3]*CYS)+';width:'+px(c[4]);
   d.appendChild(b);
   clusEl.appendChild(d);
   return d;
@@ -2545,7 +2564,7 @@ btos.style.left=px(POSEB.cx); btos.style.top=px(POSEB.cy);
    above it and moves nothing at all, 12 draws the conclusion and lets the
    three jobs fly into the chart. */
 const B=[0, 0,   1.6, 3.2, 5.0, 6.6, 8.0, 9.4, 10.8, 15.4, 18.2, 19.6, 21.8, 23.6, 26.0, 27.6, 29.4, 31.2];
-const D=[   0,   1.8, 1.8, 3.2, 1.8, 1.4, 1.6, 1.6,  4.6,  3.0,  2.6,  2.4,  2.2,  2.8,  1.8,  2.0,  2.0];
+const D=[   0,   1.8, 1.8, 3.2, 1.8, 1.4, 1.6, 1.6,  5.0,  3.0,  2.6,  2.4,  2.2,  2.8,  1.8,  2.0,  2.0];
 const NST=D.length;
 /* the ring and the board it belongs to are one camera move, so the pull
    back runs on without waiting to be asked for */
@@ -2665,7 +2684,10 @@ function frame(p){
   /* the line the whole ring is there to make: it arrives as the last
      stars land and holds until the camera starts to leave           */
   const rup=seg(p,13.55,14.05);
-  rtext.style.opacity=(rup*(1-seg(p,15.40,15.85))).toFixed(3);
+  /* the ring's own line used to go at 15.40, leaving the circle standing
+     empty until BTOS arrived at 16.50; it now reads through that gap and
+     hands straight over.                                                */
+  rtext.style.opacity=(rup*(1-seg(p,16.10,16.50))).toFixed(3);
   rtext.style.transform=rise(rup);
   if(bloom>=1&&!rung){rung=1;if(!jump)ting(3,.07);} else if(bloom<.9)rung=0;
 

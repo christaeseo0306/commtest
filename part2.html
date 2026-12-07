@@ -115,6 +115,11 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 #part2 .flood{z-index:4;background:var(--blue);clip-path:inset(100% 0 0 0)}
 #part2 .copyw{z-index:5;clip-path:inset(100% 0 0 0)}
 #part2 .copyw .panel{color:#fff}
+/* the closing panel carries a full sentence per line, so it is given the
+   width the longer of the two needs (690px) rather than the 500 the side
+   panels use -- otherwise both sentences wrap and "hands-on" breaks in half */
+#part2 .copy .panel:last-child,
+#part2 .copyw .panel{width:720px}
 </style>
 
 <section class="track" id="part2">
@@ -280,9 +285,9 @@ const COPY=[
   ['Manufacturing'],['Construction']],
  [904,329,'Assumption 3','Are repetitive workflows being replaced by AI automation?',
   [],['Retail','Wholesale','Manufacturing','Admin & waste services']],
- [904,329,'Assumption 3','Construction employment grew by 3.78%.',
+ [904,329,'Assumption 3','But construction is using more AI too, and it still added jobs: up 3.78%.',
   ['Retail','Wholesale','Manufacturing','Admin & waste services'],['Construction']],
- [470,386,'What does this mean?','Whether the work is high-skill, hands-on, or repetitive,\nmore AI does not reliably mean fewer jobs.',
+ [360,426,'What does this mean?','Whether the work is high-skill, hands-on, or repetitive,\nmore AI does not reliably mean fewer jobs.',
   [],[]]
 ];
 /* Each sentence is its own span, so a panel can hand the reader one line,
@@ -346,7 +351,10 @@ const xax=q('.xax'), yax=q('.yax');
 const xtip=q('.xax i'), ytip=q('.yax i');
 const aiside=q('.aiside'), jobside=q('.jobside'), row=q('.row'), glyphL=q('.glyphs');
 const xtickL=q('.xticks'), pin=sec.querySelector('.pin');
-panelW.style.transformOrigin=panels[panels.length-1].style.transformOrigin='250px 99px';
+/* The closing panel's zoom used to be pinned to '250px 99px' -- the middle
+   of the old 500x198 box, written out by hand.  That is simply the default
+   origin, and it stops being the middle the moment the copy changes, so it
+   is left to the browser. */
 
 /* ---- scenes -----------------------------------------------------------
    Scroll only says which scene you have reached; each scene then plays
@@ -551,7 +559,10 @@ function frame(p){
      white on top clipped to whatever the blue has already reached -- so they
      are never the colour of the ground behind them.  Part 3 opens on this
      same blue, so the two parts meet without a cut.                      */
-  const zoom=1+1.25*ease(seg(p,26.35,27.15));
+  /* 2.25x suited the old 500px panel, whose widest line ended up 1125px
+     across.  The line is 690px on one line now, so 1.65x lands the closing
+     frame at that same size instead of running off the edges. */
+  const zoom=1+0.65*ease(seg(p,26.35,27.15));
   const ftf='translateY('+px((1-easeOut(seg(p,T[LAST]+.35,T[LAST]+.95)))*22)+
             ') scale('+zoom.toFixed(4)+')';
   panels[LAST].style.transform=panelW.style.transform=ftf;
