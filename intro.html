@@ -75,6 +75,12 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 .card .bullet{display:flex;align-items:center;gap:22px;font-weight:400;font-style:italic;
               font-size:48px;line-height:40px;letter-spacing:-.96px;color:#000}
 .card .bullet img{display:block;image-rendering:pixelated}
+/* the second of these two cards sets the first one's list against what
+   replaced it, so the old three are struck through and an arrow points
+   across to the one line that now covers them all */
+.card .swap{display:flex;align-items:center;gap:64px}
+.card .bullet{white-space:nowrap}
+.card .gone{text-decoration:line-through;text-decoration-skip-ink:none}
 
 /* ---- news clippings -----------------------------------------------------*/
 .news img{position:absolute;display:block;opacity:0;transform:translateY(26px) scale(.97);
@@ -142,18 +148,26 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
       <div class="t2 c" id="t2025" style="left:191px;top:328px;width:1056px;height:160px">
         <p>By 2025, that number had<br>increased to <b id="n2025">10%</b>.</p></div>
 
-      <div class="card" id="cardA" style="top:203px">
-        <div class="title">The beginning was simple</div>
+      <div class="card" id="cardA" style="left:170px;width:1100px;top:133px">
+        <div class="title">AI helped us<br>with individual tasks.</div>
         <div class="bullets">
           <div class="bullet">writing emails <img src="assets/icon-mail.png" width="54" height="38" alt=""></div>
-          <div class="bullet">Summarizing information <img src="assets/icon-mail.png" width="54" height="38" alt=""></div>
+          <div class="bullet">Summarizing information <img src="assets/icon-info.png" width="54" height="54" alt=""></div>
           <div class="bullet">reminding users <img src="assets/icon-bell.png" width="46" height="54" alt=""></div>
         </div>
       </div>
 
-      <div class="card" id="cardB" style="top:203px;align-items:flex-start">
-        <div class="title" style="text-align:left;font-size:64px;line-height:80px;letter-spacing:0">
-          Today, AI can automate workflows<br>and complete activities that<br>previously required human<br>involvement.</div>
+      <div class="card" id="cardB" style="left:40px;width:1360px;top:140px">
+        <div class="title">AI can handle<br>entire workflows.</div>
+        <div class="swap">
+          <div class="bullets">
+            <div class="bullet gone">writing emails</div>
+            <div class="bullet gone">Summarizing information</div>
+            <div class="bullet gone">reminding users</div>
+          </div>
+          <div class="bullet">&rarr;</div>
+          <div class="bullet">automating workflows</div>
+        </div>
       </div>
 
       <div class="card" id="cardC" style="top:420px">
@@ -179,8 +193,8 @@ const W=1440, H=970, STORY=16, BAND=240, CELL=4;   /* CELL = dither grain, to ma
    Each entry is [story time to pause at, screens of scroll to pause for].  */
 const HOLDS=[[ 3.00,1.4],  /* Do you remember the 2023, where it all began? */
              [ 4.85,1.0],  /* the four products and their user counts       */
-             [ 6.15,1.4],  /* The beginning was simple                      */
-             [ 7.40,1.4],  /* Today, AI can automate workflows...           */
+             [ 6.15,1.4],  /* AI helped us with individual tasks            */
+             [ 7.40,1.4],  /* AI can handle entire workflows                */
              [ 8.70,1.4],  /* As AI becomes more capable  (+ the clippings) */
              [10.20,1.4],  /* Should we actually be concerned?              */
              [11.35,1.4],  /* First, is AI usage increasing?                */
