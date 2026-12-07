@@ -114,15 +114,29 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
 #intro .card .title{font-weight:600;font-size:96px;line-height:126px;letter-spacing:-3.84px;
              color:#000;text-align:center}
 #intro .card .bullets{display:flex;flex-direction:column;align-items:center;gap:20px}
-#intro .card .bullet{display:flex;align-items:center;gap:22px;font-weight:400;font-style:italic;
-              font-size:48px;line-height:40px;letter-spacing:-.96px;color:#000}
-#intro .card .bullet img{display:block;image-rendering:pixelated}
-/* the second of these two cards sets the first one's list against what
-   replaced it, so the old three are struck through and an arrow points
-   across to the one line that now covers them all */
-#intro .card .swap{display:flex;align-items:center;gap:64px}
-#intro .card .bullet{white-space:nowrap}
-#intro .card .gone{text-decoration:line-through;text-decoration-skip-ink:none}
+#intro .card .bullet{display:flex;align-items:center;font-weight:400;font-style:italic;
+              font-size:48px;line-height:40px;letter-spacing:-.96px;color:#000;
+              white-space:nowrap}
+#intro .card .bullet img{display:block;image-rendering:pixelated;margin-left:22px}
+
+/* ---- the card that becomes the next card --------------------------------
+   These were two cards saying the same thing twice: the same white box,
+   the same three lines, one list replacing the other.  They are one card
+   now, and the change happens inside it -- the three get struck through
+   one after another, their icons fold away, the title turns over, and the
+   line that replaced all three opens out to the right of them.
+   The strike is a background rule rather than text-decoration, because a
+   rule can be drawn across the words and a decoration can only be on or
+   off.  48% puts it through the middle of a 48px italic lowercase.      */
+#intro .card .w{background-image:linear-gradient(#000,#000);background-repeat:no-repeat;
+         background-position:0 48%;background-size:0 3px}
+#intro .card .titles{position:relative;width:100%;height:252px}
+#intro .card .titles .title{position:absolute;left:0;top:0;width:100%}
+#intro .card .swap{display:flex;align-items:center;justify-content:center}
+#intro .card .to{display:flex;align-items:center;gap:64px;overflow:hidden;flex:none;width:0;
+          padding:14px 0;margin:-14px 0}
+#intro .card .to>*{flex:none}
+#intro .card .to>:first-child{margin-left:64px}
 
 /* ---- news clippings -----------------------------------------------------*/
 #intro .news img{position:absolute;display:block;opacity:0;transform:translateY(26px) scale(.97);
@@ -588,24 +602,20 @@ body{margin:0;background:#fff;font-family:Inter,'Helvetica Neue',Arial,sans-seri
         <p>By 2025, that number had<br>increased to <b id="n2025">10%</b>.</p></div>
 
       <div class="card" id="cardA" style="left:170px;width:1100px;top:133px">
-        <div class="title">AI helped us<br>with individual tasks.</div>
-        <div class="bullets">
-          <div class="bullet">writing emails <img src="assets/icon-mail.png" width="54" height="38" alt=""></div>
-          <div class="bullet">Summarizing information <img src="assets/icon-info.png" width="54" height="54" alt=""></div>
-          <div class="bullet">reminding users <img src="assets/icon-bell.png" width="46" height="54" alt=""></div>
+        <div class="titles">
+          <div class="title ta">AI helped us<br>with individual tasks.</div>
+          <div class="title tb" style="opacity:0">AI can handle<br>entire workflows.</div>
         </div>
-      </div>
-
-      <div class="card" id="cardB" style="left:40px;width:1360px;top:140px">
-        <div class="title">AI can handle<br>entire workflows.</div>
         <div class="swap">
           <div class="bullets">
-            <div class="bullet gone">writing emails</div>
-            <div class="bullet gone">Summarizing information</div>
-            <div class="bullet gone">reminding users</div>
+            <div class="bullet"><span class="w">writing emails</span><img src="assets/icon-mail.png" width="54" height="38" alt=""></div>
+            <div class="bullet"><span class="w">Summarizing information</span><img src="assets/icon-info.png" width="54" height="54" alt=""></div>
+            <div class="bullet"><span class="w">reminding users</span><img src="assets/icon-bell.png" width="46" height="54" alt=""></div>
           </div>
-          <div class="bullet">&rarr;</div>
-          <div class="bullet">automating workflows</div>
+          <div class="to">
+            <span class="bullet">&rarr;</span>
+            <span class="bullet">automating workflows</span>
+          </div>
         </div>
       </div>
 
@@ -1013,8 +1023,50 @@ const track=document.getElementById('intro'),stage=$('stage'),hero=$('hero'),big
       bowlPath=$('bowlPath'),brands=$('brands'),news=$('news'),
       tRemember=$('tRemember'),tBlue=$('tBlue'),tConcerned=$('tConcerned'),
       tFirst=$('tFirst'),t2023=$('t2023'),t2025=$('t2025'),cite=$('cite'),
-      cardA=$('cardA'),cardB=$('cardB'),cardC=$('cardC'),
+      cardA=$('cardA'),cardC=$('cardC'),
       n2023=$('n2023'),n2025=$('n2025');
+
+/* ---- the card that becomes the next card ------------------------------
+   Its two titles are stacked, its three icons fold away to nothing, and
+   the line that replaced the three opens out from behind them.  TOW is
+   measured once, before anything is hidden, so the opening knows how far
+   it has to go; the icons keep their drawn sizes for the same reason. */
+const titleA=cardA.querySelector('.ta'), titleB=cardA.querySelector('.tb'),
+      strikes=[].map.call(cardA.querySelectorAll('.w'),x=>x),
+      icons  =[].map.call(cardA.querySelectorAll('.bullet img'),x=>x),
+      toBox  =cardA.querySelector('.to');
+const ICON=icons.map(im=>[im.width,im.height]);
+toBox.style.width='auto';
+const TOW=toBox.offsetWidth;
+toBox.style.width='0';
+/* 1100x704 at 170,133 becomes 1360x676 at 40,140: the box the design
+   draws for each of the two, grown from one into the other */
+const CBOX=[[170,1100,133],[40,1360,140]];
+function morph(p){
+  for(let i=0;i<strikes.length;i++){
+    const a=6.25+i*.17;                     /* struck off one at a time */
+    strikes[i].style.backgroundSize=(100*ease(seg(p,a,a+.30))).toFixed(1)+'% 3px';
+  }
+  const fold=1-ease(seg(p,6.80,7.05));      /* the icons go with the list */
+  for(let i=0;i<icons.length;i++){
+    icons[i].style.width =(ICON[i][0]*fold).toFixed(1)+'px';
+    icons[i].style.height=(ICON[i][1]*fold).toFixed(1)+'px';
+    icons[i].style.marginLeft=(22*fold).toFixed(1)+'px';
+    icons[i].style.opacity=fold.toFixed(3);
+  }
+  /* one title at a time: half of each at once is a double exposure, not
+     a change of mind.  The old one goes, then the new one comes up the
+     way every other line in the intro does. */
+  const up=easeOut(seg(p,7.12,7.30));
+  titleA.style.opacity=(1-ease(seg(p,6.95,7.12))).toFixed(3);
+  titleB.style.opacity=up.toFixed(3);
+  titleB.style.transform=up<1?'translateY('+((1-up)*RISE).toFixed(1)+'px)':'none';
+  const grow=ease(seg(p,7.00,7.30));
+  cardA.style.left =lerp(CBOX[0][0],CBOX[1][0],grow).toFixed(1)+'px';
+  cardA.style.width=lerp(CBOX[0][1],CBOX[1][1],grow).toFixed(1)+'px';
+  cardA.style.top  =lerp(CBOX[0][2],CBOX[1][2],grow).toFixed(1)+'px';
+  toBox.style.width=(TOW*ease(seg(p,7.05,7.32))).toFixed(1)+'px';
+}
 
 let lastS=0;
 function apply(s){lastS=s;frame(story(s));}
@@ -1116,8 +1168,8 @@ function frame(p){
 
   /* ---- copy ---- */
   say(tRemember ,'rem',p, 2.30,  3.55, 3.75);
-  say(cardA     ,'cA' ,p, 5.35,  6.72, 6.90);
-  say(cardB     ,'cB' ,p, 6.90,  7.78, 7.96);
+  say(cardA     ,'cA' ,p, 5.35,  7.78, 7.96);
+  morph(p);
   say(tBlue     ,'blu',p, 7.96,  9.25, 9.45);
   say(tConcerned,'cnc',p, 9.55, 10.70,10.88);
   say(tFirst    ,'fst',p,10.88, 11.70,11.88);
