@@ -460,7 +460,7 @@ const CBOX=[[170,1100,133],[40,1360,140]];
 /* It is armed by the card's own arrival, not by scrolling off the card:
    the reader gets MORPHWAIT to read the three tasks, and then the change
    plays itself whether or not the wheel has moved since.             */
-const MORPHMS=3200, MORPHWAIT=3600;
+const MORPHMS=2400, MORPHWAIT=2000;
 function morph(p){
   const u=cue('mrp',p,5.35,MORPHMS,MORPHWAIT);
   for(let i=0;i<strikes.length;i++){
