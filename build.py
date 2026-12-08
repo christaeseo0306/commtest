@@ -347,7 +347,7 @@ function invalidate(){
   buildBands(innerWidth);
 }
 return {el:document.getElementById('intro'), stages:UNITS,
-        locate:function(f){apply(f*UNITS);}, tick:tick,
+        locate:function(f){apply(f*UNITS);}, tick:tick, cap:cap,
         frame:apply, invalidate:invalidate};
 })();
 

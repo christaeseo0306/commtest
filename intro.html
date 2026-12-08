@@ -203,8 +203,6 @@ const W=1440, H=970, STORY=16, BAND=240, CELL=4;   /* CELL = dither grain, to ma
    Each entry is [story time to pause at, screens of scroll to pause for].  */
 const HOLDS=[[ 3.00,1.4],  /* Do you remember the 2023, where it all began? */
              [ 4.85,1.0],  /* the four products and their user counts       */
-             [ 6.15,0.6],  /* AI helped us with individual tasks (the card  */
-                           /*   now reads and changes on its own clock)     */
              [ 7.40,1.4],  /* AI can handle entire workflows                */
              [ 8.70,1.4],  /* As AI becomes more capable  (+ the clippings) */
              [10.20,1.4],  /* Should we actually be concerned?              */
@@ -494,6 +492,26 @@ let lastS=0;
 function apply(s){lastS=s;frame(story(s));}
 /* a fall in the air has to be redrawn even when the page is not moving */
 function tick(){if(falling()||cueing())frame(story(lastS));}
+
+/* --- the one place the intro stops the page -----------------------------
+   The change IS the card: a reader who keeps the wheel down through it
+   arrives at "AI can handle entire workflows" having never seen the three
+   tasks struck off, and the beat is spent for nothing.  So from the moment
+   the card lands until the change has finished playing, the page goes no
+   further.  The joined page asks every part for a cap on each frame, will
+   not scroll past the one it is given, and stops the wheel outright while
+   one is standing -- the same hold the later parts use between scenes.
+   MORPHIN is where the card lands; MORPHCAP is how far past it the reader
+   may still get -- enough that the page answers the wheel, not enough to
+   take the card off the screen.  It is armed by scroll position rather
+   than by the cue, so a reader who jumps into the middle of the card is
+   held too.  Scrolling back above it re-arms the whole beat.         */
+const MORPHIN=5.35+2.4, MORPHCAP=MORPHIN+0.80;      /* scroll units */
+function cap(){
+  if(cueT['mrp']===-1)return null;                  /* already played out */
+  if(lastS<MORPHIN)return null;                     /* not reached yet    */
+  return MORPHCAP/UNITS;
+}
 function frame(p){
   /* ---- background: blue floods in, then white takes it back ---- */
   const phaseA = p<9.35;
